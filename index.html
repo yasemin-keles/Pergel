@@ -63,6 +63,7 @@ h1{font-size:2.4rem;font-weight:800;margin:0;letter-spacing:-.02em;line-height:1
 .note{color:var(--soft);font-size:.85rem;margin-top:18px}
 button:focus-visible{outline:3px solid var(--pencil);outline-offset:2px}
 .share{margin-top:16px;text-align:center}
+.res{max-width:380px;text-align:center;position:relative}.res .big{font-size:2.4rem;font-weight:800;line-height:1.1;margin:6px 0 2px}.res .lv{display:flex;justify-content:center;gap:14px;margin:12px 0;font-size:1.1rem}.res .lv span{display:flex;flex-direction:column;align-items:center;gap:2px}.res .lv .ico{margin:0}.res .st{display:flex;justify-content:center;gap:16px;color:var(--soft);margin:8px 0 14px}.res .nx{color:var(--soft);font-size:.9rem;margin-top:12px}.res .nx b{color:var(--ink);font-variant-numeric:tabular-nums}.res .x{position:absolute;top:6px;right:8px;border:0;background:none;color:var(--soft);font-size:1.3rem;cursor:pointer}
 .share pre{font:inherit;background:var(--card);border:1px dashed var(--ink);padding:10px;margin:0 0 10px;white-space:pre-wrap}
 @media (max-width:380px){.opts{grid-template-columns:1fr}}
 @media (max-width:600px){main{padding:12px 8px 40px}.card{padding:12px}}
@@ -103,7 +104,7 @@ button:focus-visible{outline:3px solid var(--pencil);outline-offset:2px}
 <div class="tabs" id="tabs" role="tablist"></div>
 <section class="card" id="card" aria-live="polite"></section>
 <div class="share" id="share"></div>
-<p class="note">Her gün herkese aynı 3 yeni soru: kolay, orta, zor. Her gün gel, serini sürdür.</p>
+<p class="note">Her gün gel, serini sürdür.</p>
 <footer class="foot"><button class="lnk" id="howBtn">Nasıl oynanır?</button> · <a href="gizlilik.html" style="color:inherit">Gizlilik</a> · © 2026 Pergel</footer>
 </main>
 
@@ -1218,6 +1219,71 @@ const ansRow = q => `<div class="ansrow"><input id="ansIn" inputmode="decimal" a
 function markSolved(i, st) {
   S.st[i] = st; if (st !== "fail") burst();
   save(KEY, S);
+  if (S.st.every(Boolean)) setTimeout(resultModal, st === "fail" ? 300 : 1200);
+}
+// Hikâye görseli (1080x1920): telefonda paylaşım menüsü açılır (Instagram → Hikâye), bilgisayarda görsel indirilir
+function storyCanvas() {
+  // Spotify tarzı: degrade zemin, ortada gölgeli kart; kartın üstünde "kapak" yerine pergel çizimi ve puan
+  const W = 1080, H = 1920, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
+  const F = (w, z) => `${w} ${z}px "Bricolage Grotesque", system-ui, sans-serif`, ok = S.st.filter(s => s && s !== "fail").length;
+  const top = ["#1f6b4c", "#2f5aa8", "#9c2f42"][Math.max(0, ok - 1)] || "#2f5aa8";
+  let gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, top); gr.addColorStop(1, "#0f1727"); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  const blob = (x, y, r, col) => { const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, col); rg.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = rg; g.fillRect(x - r, y - r, 2 * r, 2 * r); };
+  blob(180, 260, 520, "rgba(92,199,154,.35)"); blob(940, 1500, 600, "rgba(111,155,232,.30)");
+  const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  const cx = 150, cy = 330, cw = 780, ch = 1180;
+  g.save(); g.shadowColor = "rgba(0,0,0,.45)"; g.shadowBlur = 70; g.shadowOffsetY = 30; g.fillStyle = "#fbfcfe"; rr(cx, cy, cw, ch, 44); g.fill(); g.restore();
+  // kapak
+  g.save(); rr(cx + 30, cy + 30, cw - 60, 660, 30); g.clip();
+  let cg = g.createLinearGradient(cx, cy, cx + cw, cy + 700); cg.addColorStop(0, "#17284a"); cg.addColorStop(1, top); g.fillStyle = cg; g.fillRect(cx, cy, cw, 720);
+  g.strokeStyle = "rgba(255,255,255,.08)"; g.lineWidth = 2; for (let x = cx; x < cx + cw; x += 48) { g.beginPath(); g.moveTo(x, cy); g.lineTo(x, cy + 720); g.stroke(); } for (let y = cy; y < cy + 720; y += 48) { g.beginPath(); g.moveTo(cx, y); g.lineTo(cx + cw, y); g.stroke(); }
+  const px = cx + cw / 2, py = cy + 120; g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 10; g.lineCap = "round";
+  g.beginPath(); g.moveTo(px, py); g.lineTo(px - 105, py + 270); g.moveTo(px, py); g.lineTo(px + 105, py + 270); g.stroke();
+  g.fillStyle = "rgba(255,255,255,.55)"; g.beginPath(); g.arc(px, py - 6, 16, 0, 7); g.fill();
+  g.strokeStyle = "#5cc79a"; g.lineWidth = 8; g.beginPath(); g.arc(px, py + 270, 210, -Math.PI * .95, -Math.PI * .05); g.stroke();
+  g.textAlign = "center"; g.fillStyle = "#fff"; g.font = F(800, 200); g.fillText(String(total()), px, cy + 560); g.font = F(600, 54); g.fillText("puan", px, cy + 630);
+  g.restore();
+  // başlık
+  g.textAlign = "left"; g.fillStyle = "#17284a"; g.font = F(800, 72); g.fillText(`Pergel #${dayNum}`, cx + 40, cy + 790);
+  g.fillStyle = "#5b6b8a"; g.font = F(400, 40); g.fillText(`Günlük geometri · ${dateKey.split("-").reverse().join(".")}`, cx + 40, cy + 845);
+  // seviyeler
+  const star = (x, y, r, col) => { g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .45 : r; g.lineTo(x + q * Math.cos(a), y + q * Math.sin(a)); } g.closePath(); g.fillStyle = col; g.fill(); };
+  const cols = ["#2a7a57", "#4a7bd0", "#b3384a"], em = { ok0: "✅", ok1: "💡", fail: "❌" };
+  S.st.forEach((st, i) => { const x0 = cx + 40 + i * 240, y = cy + 960; g.fillStyle = "#eef2f8"; rr(x0, y - 70, 220, 150, 24); g.fill(); for (let k = 0; k <= i; k++) star(x0 + 110 + (k - i / 2) * 44, y - 22, 20, cols[i]); g.textAlign = "center"; g.font = F(400, 56); g.fillText(em[st] || "", x0 + 110, y + 55); });
+  g.textAlign = "left"; g.fillStyle = "#5b6b8a"; g.font = F(600, 42);
+  g.fillText(`⏱ ${mmss(S.sec.reduce((a, b) => a + (b || 0), 0))}   💡 ${S.hints.reduce((a, b) => a + b, 0)}   🔥 ${streak.count} gün`, cx + 40, cy + 1115);
+  // alt
+  g.textAlign = "center"; g.fillStyle = "rgba(255,255,255,.85)"; g.font = F(400, 46); g.fillText("Sen de çöz", W / 2, 1680);
+  g.fillStyle = "#fff"; g.font = F(800, 76); g.fillText(location.host && !/^$|claude/.test(location.host) ? location.host : "heypergel.com", W / 2, 1775);
+  return c;
+}
+async function shareStory(btn) {
+  try { if (document.fonts && document.fonts.load) await Promise.all([document.fonts.load('800 100px "Bricolage Grotesque"'), document.fonts.load('400 40px "Bricolage Grotesque"')]); } catch (e) {}
+  const blob = await new Promise(r => storyCanvas().toBlob(r, "image/png")), name = `pergel-${dayNum}.png`;
+  try { const file = new File([blob], name, { type: "image/png" }); if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  btn.textContent = "Görsel indirildi";
+}
+// Wordle gibi sonuç penceresi: üç soru bitince ekranın ortasında açılır
+let resTimer = 0;
+function resultModal() {
+  if (document.getElementById("resModal")) return;
+  const e = { ok0: "✅", ok1: "💡", fail: "❌" }, sec = S.sec.reduce((a, b) => a + (b || 0), 0), hn = S.hints.reduce((a, b) => a + b, 0), ok = S.st.filter(s => s && s !== "fail").length;
+  const o = document.createElement("div"); o.className = "ad"; o.id = "resModal";
+  o.innerHTML = `<div class="adc res" role="dialog" aria-label="Bugünün sonucu"><button class="x" id="resX" aria-label="Kapat">✕</button>
+    <b>${ok === 3 ? "Tebrikler, üçü de tamam!" : ok ? "Bugünlük bu kadar!" : "Yarın yeni sorular var!"}</b>
+    <div class="big">${total()} puan</div><div class="note" style="margin:0">Pergel #${dayNum}</div>
+    <div class="lv">${S.st.map((s, i) => `<span>${ICO[i]}${e[s] || ""}</span>`).join("")}</div>
+    <div class="st"><span>⏱ ${mmss(sec)}</span><span>💡 ${hn}</span><span>🔥 ${streak.count}</span></div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn main" id="resCopy">${T.share}</button><button class="btn" id="resStory">📸 Hikâyede paylaş</button></div>
+    <div class="nx">Yeni sorular: <b id="resNext"></b></div></div>`;
+  document.body.appendChild(o);
+  const tick = () => { const n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1), d = Math.max(0, Math.floor((m - n) / 1000)), el = document.getElementById("resNext"); if (el) el.textContent = `${pad(Math.floor(d / 3600))}:${pad(Math.floor(d / 60) % 60)}:${pad(d % 60)}`; };
+  tick(); clearInterval(resTimer); resTimer = setInterval(tick, 1000);
+  const close = () => { clearInterval(resTimer); o.remove(); };
+  o.addEventListener("click", ev => { if (ev.target === o || ev.target.id === "resX") close(); });
+  o.querySelector("#resStory").onclick = ev => shareStory(ev.currentTarget);
+  o.querySelector("#resCopy").onclick = ev => { const b = ev.currentTarget, done = () => { b.textContent = T.copied; }; try { navigator.clipboard.writeText(shareText()).then(done, done); } catch (er) { done(); } };
 }
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const paths = list => list.map(s => `<path d="${s.d}" style="${SS};stroke:${PC[s.c]}"/>`).join("");
@@ -1258,7 +1324,7 @@ function render(f) {
     </div>`}
     ${padHtml()}`;
   const all = S.st.every(Boolean);
-  $("share").innerHTML = all ? `<pre>${shareText()}</pre><button class="btn main" id="shareBtn">${T.share}</button>` : "";
+  $("share").innerHTML = all ? `<button class="btn main" id="resBtn">📊 Sonucu göster</button>` : "";
   if (f && kb && $("txt")) { const t = $("txt"); t.focus(); t.setSelectionRange(t.value.length, t.value.length); }
   document.body.style.overflow = big ? "hidden" : "";
 }
@@ -1294,6 +1360,7 @@ document.addEventListener("click", ev => {
   else if (t.id === "clearBtn") { inkList().length = 0; save(KEY, S); render(); }
   else if (t.id === "hintBtn") { const go = () => { S.hints[cur] = Math.min(3, S.hints[cur] + 1); save(KEY, S); render(); }; if (!ADS_ON || S.hints[cur] === 0) go(); else playAd(go); }
   else if (t.id === "giveBtn") { markSolved(cur, "fail"); render(); }
+  else if (t.id === "resBtn") resultModal();
   else if (t.id === "shareBtn") {
     const done = () => { t.textContent = T.copied; };
     try { navigator.clipboard.writeText(shareText()).then(done, done); } catch (e) { done(); }
@@ -1416,7 +1483,7 @@ const endStroke = () => { if (!live) return; if (!live.era) { if (live.pts.lengt
 document.addEventListener("pointerup", endStroke);
 const cancelStroke = () => { if (!live) return; if (live.path) live.path.remove(); live = null; };
 document.addEventListener("pointercancel", cancelStroke);
-document.addEventListener("keydown", ev => { if (ev.key === "Escape" && big) { big = false; render(); } });
+document.addEventListener("keydown", ev => { if (ev.key === "Escape") { const m = document.getElementById("resModal"); if (m) { clearInterval(resTimer); m.remove(); return; } if (big) { big = false; render(); } } });
 setInterval(() => { if (document.hidden || S.st[cur] || document.querySelector(".ad")) return; S.sec[cur] = (S.sec[cur] || 0) + 1; if (S.sec[cur] % 5 === 0) save(KEY, S); const e = $("tm"); if (e) e.textContent = "⏱ " + mmss(S.sec[cur]); }, 1000);
 document.addEventListener("keydown", ev => { if (ev.key === "Enter" && ev.target.id === "ansIn") $("ansBtn").click(); });
 document.addEventListener("input", ev => { if (ev.target.id === "txt") { page().t = ev.target.value; save(KEY, S); } });
@@ -1428,7 +1495,7 @@ function howTo() {
   document.body.appendChild(o); o.querySelector("#howOk").onclick = () => { o.remove(); save("pergel:seen", true); };
 }
 (function prune() { try { const ks = Object.keys(localStorage).filter(k => /^pergel:\d{4}-\d{2}-\d{2}$/.test(k)).sort(); ks.slice(0, Math.max(0, ks.length - 10)).forEach(k => localStorage.removeItem(k)); } catch (e) {} })();
-if (!load("pergel:seen", false)) howTo();
+if (!load("pergel:seen", false)) howTo(); else if (S.st.every(Boolean)) setTimeout(resultModal, 400);
 window.addEventListener("hashchange", () => location.reload());
 render();
 </script>
