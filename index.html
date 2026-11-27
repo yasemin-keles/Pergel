@@ -1223,56 +1223,6 @@ function markSolved(i, st) {
   save(KEY, S);
   if (S.st.every(Boolean)) setTimeout(resultModal, st === "fail" ? 300 : 1200);
 }
-// Hikâye görseli (1080x1920): telefonda paylaşım menüsü açılır (Instagram → Hikâye), bilgisayarda görsel indirilir
-function storyCanvas() {
-  // Spotify tarzı: degrade zemin, ortada gölgeli kart; kartın üstünde "kapak" yerine pergel çizimi ve puan
-  const W = 1080, H = 1920, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
-  const F = (w, z) => `${w} ${z}px "Bricolage Grotesque", system-ui, sans-serif`, ok = S.st.filter(s => s && s !== "fail").length;
-  const top = ["#1f6b4c", "#2f5aa8", "#9c2f42"][Math.max(0, ok - 1)] || "#2f5aa8";
-  let gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, top); gr.addColorStop(1, "#0f1727"); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-  const blob = (x, y, r, col) => { const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, col); rg.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = rg; g.fillRect(x - r, y - r, 2 * r, 2 * r); };
-  blob(180, 260, 520, "rgba(92,199,154,.35)"); blob(940, 1500, 600, "rgba(111,155,232,.30)");
-  const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
-  const cx = 150, cy = 330, cw = 780, ch = 1180;
-  g.save(); g.shadowColor = "rgba(0,0,0,.45)"; g.shadowBlur = 70; g.shadowOffsetY = 30; g.fillStyle = "#fbfcfe"; rr(cx, cy, cw, ch, 44); g.fill(); g.restore();
-  // kapak
-  g.save(); rr(cx + 30, cy + 30, cw - 60, 660, 30); g.clip();
-  let cg = g.createLinearGradient(cx, cy, cx + cw, cy + 700); cg.addColorStop(0, "#17284a"); cg.addColorStop(1, top); g.fillStyle = cg; g.fillRect(cx, cy, cw, 720);
-  g.strokeStyle = "rgba(255,255,255,.08)"; g.lineWidth = 2; for (let x = cx; x < cx + cw; x += 48) { g.beginPath(); g.moveTo(x, cy); g.lineTo(x, cy + 720); g.stroke(); } for (let y = cy; y < cy + 720; y += 48) { g.beginPath(); g.moveTo(cx, y); g.lineTo(cx + cw, y); g.stroke(); }
-  const px = cx + cw / 2, py = cy + 120; g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 10; g.lineCap = "round";
-  g.beginPath(); g.moveTo(px, py); g.lineTo(px - 105, py + 270); g.moveTo(px, py); g.lineTo(px + 105, py + 270); g.stroke();
-  g.fillStyle = "rgba(255,255,255,.55)"; g.beginPath(); g.arc(px, py - 6, 16, 0, 7); g.fill();
-  g.strokeStyle = "#5cc79a"; g.lineWidth = 8; g.beginPath(); g.arc(px, py + 270, 210, -Math.PI * .95, -Math.PI * .05); g.stroke();
-  g.textAlign = "center"; g.fillStyle = "#fff"; g.font = F(800, 200); g.fillText(String(total()), px, cy + 560); g.font = F(600, 54); g.fillText("puan", px, cy + 630);
-  g.restore();
-  // başlık
-  g.textAlign = "left"; g.fillStyle = "#17284a"; g.font = F(800, 72); g.fillText(`Pergel #${dayNum}`, cx + 40, cy + 790);
-  g.fillStyle = "#5b6b8a"; g.font = F(400, 40); g.fillText(`Günlük geometri · ${dateKey.split("-").reverse().join(".")}`, cx + 40, cy + 845);
-  // seviyeler
-  const star = (x, y, r, col) => { g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .45 : r; g.lineTo(x + q * Math.cos(a), y + q * Math.sin(a)); } g.closePath(); g.fillStyle = col; g.fill(); };
-  const cols = ["#2a7a57", "#4a7bd0", "#b3384a"], em = { ok0: "✅", ok1: "💡", fail: "❌" };
-  S.st.forEach((st, i) => { const x0 = cx + 40 + i * 240, y = cy + 960; g.fillStyle = "#eef2f8"; rr(x0, y - 70, 220, 150, 24); g.fill(); for (let k = 0; k <= i; k++) star(x0 + 110 + (k - i / 2) * 44, y - 22, 20, cols[i]); g.textAlign = "center"; g.font = F(400, 56); g.fillText(em[st] || "", x0 + 110, y + 55); });
-  g.textAlign = "left"; g.fillStyle = "#5b6b8a"; g.font = F(600, 42);
-  g.fillText(`⏱ ${mmss(S.sec.reduce((a, b) => a + (b || 0), 0))}   💡 ${S.hints.reduce((a, b) => a + b, 0)}   🔥 ${streak.count} gün`, cx + 40, cy + 1115);
-  // alt
-  g.textAlign = "center"; g.fillStyle = "rgba(255,255,255,.85)"; g.font = F(400, 46); g.fillText("Sen de çöz", W / 2, 1680);
-  g.fillStyle = "#fff"; g.font = F(800, 76); g.fillText(location.host && !/^$|claude/.test(location.host) ? location.host : "heypergel.com", W / 2, 1775);
-  return c;
-}
-const SITE = "https://heypergel.com";
-const canStory = () => { try { return !!(navigator.canShare && navigator.canShare({ files: [new File([new Blob(["x"])], "p.png", { type: "image/png" })] })); } catch (e) { return false; } };
-async function shareStory(btn) {
-  // Bağlantı önce panoya: Instagram'da "Bağlantı" çıkartmasına yapıştırılabilsin (web siteleri çıkartmayı kendisi ekleyemiyor)
-  try { navigator.clipboard.writeText(SITE); } catch (e) {}
-  try { if (document.fonts && document.fonts.load) await Promise.all([document.fonts.load('800 100px "Bricolage Grotesque"'), document.fonts.load('400 40px "Bricolage Grotesque"')]); } catch (e) {}
-  const blob = await new Promise(r => storyCanvas().toBlob(r, "image/png")), file = new File([blob], `pergel-${dayNum}.png`, { type: "image/png" });
-  try { await navigator.share({ files: [file] }); } catch (e) { if (e && e.name === "AbortError") return; }
-  storyTip();
-}
-function storyTip() {
-  const t = document.createElement("div"); t.className = "fixtoast"; t.style.zIndex = 95;
-  t.innerHTML = "<span>🔗 heypergel.com kopyalandı. Hikâyede <b>Bağlantı</b> çıkartmasına yapıştır.</span>"; document.body.appendChild(t); setTimeout(() => t.remove(), 7000);
-}
 // Wordle gibi sonuç penceresi: üç soru bitince ekranın ortasında açılır
 let resTimer = 0;
 function resultModal() {
@@ -1284,14 +1234,13 @@ function resultModal() {
     <div class="big">${total()} puan</div><div class="note" style="margin:0">Pergel #${dayNum}</div>
     <div class="lv">${S.st.map((s, i) => `<span>${ICO[i]}${e[s] || ""}</span>`).join("")}</div>
     <div class="st"><span>⏱ ${mmss(sec)}</span><span>💡 ${hn}</span><span>🔥 ${streak.count}</span></div>
-    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn main" id="resCopy">${T.share}</button>${canStory() ? `<button class="btn" id="resStory">📸 Hikâyede paylaş</button>` : ""}</div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn main" id="resCopy">${T.share}</button></div>
     <div class="nx">Yeni sorular: <b id="resNext"></b></div></div>`;
   document.body.appendChild(o);
   const tick = () => { const n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1), d = Math.max(0, Math.floor((m - n) / 1000)), el = document.getElementById("resNext"); if (el) el.textContent = `${pad(Math.floor(d / 3600))}:${pad(Math.floor(d / 60) % 60)}:${pad(d % 60)}`; };
   tick(); clearInterval(resTimer); resTimer = setInterval(tick, 1000);
   const close = () => { clearInterval(resTimer); o.remove(); };
   o.addEventListener("click", ev => { if (ev.target === o || ev.target.id === "resX") close(); });
-  const sb = o.querySelector("#resStory"); if (sb) sb.onclick = ev => shareStory(ev.currentTarget);
   o.querySelector("#resCopy").onclick = ev => { const b = ev.currentTarget, done = () => { b.textContent = T.copied; }; try { navigator.clipboard.writeText(shareText()).then(done, done); } catch (er) { done(); } };
 }
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
