@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pergel · Günlük geometri</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f5fa;--grid:#d9e2ef;--ink:#17284a;--soft:#5b6b8a;--card:#fbfcfe;--line:#b9c6dc;--pencil:#2a7a57;--good:#1b3a78;--ok:#2a7a57;--bad:#b3384a;--fill:#dbe6f7;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1727;--grid:#1c2b45;--ink:#dce6f7;--soft:#93a4c4;--card:#14203a;--line:#33466a;--pencil:#5cc79a;--good:#3157a8;--ok:#5cc79a;--bad:#ef7a8b;--fill:#233a63;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1727;--grid:#1c2b45;--ink:#dce6f7;--soft:#93a4c4;--card:#14203a;--line:#33466a;--pencil:#5cc79a;--good:#3157a8;--ok:#5cc79a;--bad:#ef7a8b;--fill:#233a63;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5;
+background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;min-height:100vh}
+main{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:18px}
+h1{font-size:2.4rem;font-weight:800;margin:0;letter-spacing:-.02em;line-height:1}
+.meta{color:var(--soft);font-size:.9rem;text-align:right}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.tab{font:inherit;font-size:.92rem;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:5px 4px;border-radius:4px;cursor:pointer;font-weight:600;display:flex;align-items:center;justify-content:center;gap:5px;min-height:36px}
+.tab[aria-selected="true"]{border-color:var(--ink);box-shadow:3px 3px 0 var(--pencil)}
+.tab small{font-weight:400;color:var(--soft);font-size:.85em}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:4px;padding:18px}
+.q{font-size:1.15rem;margin:0 0 12px}
+.fig{border:1px dashed var(--line);border-radius:4px;background:var(--bg);margin-bottom:14px}
+.fig svg{display:block;width:100%;height:auto}
+.fig{position:relative;overflow:hidden}
+.fig svg.ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.fig.draw svg.ink{pointer-events:auto;cursor:crosshair;touch-action:pinch-zoom}
+.pad{position:relative;overflow:hidden;border:1px dashed var(--line);border-radius:4px;background-color:var(--card);background-image:linear-gradient(var(--grid) 1px,transparent 1px);background-size:100% 30px;aspect-ratio:4/5;min-height:340px;margin-bottom:10px}
+.pad textarea{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;color:var(--ink);font:inherit;font-size:1.15rem;line-height:30px;padding:0 12px;resize:none;outline:none;pointer-events:none}
+.pad.kb textarea{pointer-events:auto}
+.pad svg.ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pad.draw svg.ink{pointer-events:auto;cursor:crosshair;touch-action:pinch-zoom}
+.padbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:16px 0 8px}
+.padbar .lbl{font-weight:600;flex:1;min-width:110px}
+.syms{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.sym{font:inherit;min-width:38px;padding:6px 8px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:4px;cursor:pointer;font-weight:600}
+.ico{width:24px;height:24px;display:block;margin:0 auto 3px}
+.tab .ico{width:23px;height:23px;margin:0;flex:none}
+.btn:disabled{opacity:.4;cursor:default}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px}
+.sw{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.sw[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
+.btn.sm{padding:5px 10px;font-size:.9rem}
+.btn.on{background:var(--pencil);color:var(--bg);border-color:var(--pencil)}
+.fig text{fill:var(--ink);font-family:inherit;font-size:11px;font-weight:600}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{font:inherit;font-size:1.05rem;font-weight:600;padding:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:4px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt.bad{border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.opt.good{border-color:var(--good);background:var(--good);color:#fff}
+.opt:disabled{cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{font:inherit;padding:9px 14px;border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:4px;cursor:pointer;font-weight:600}
+.btn.main{background:var(--ink);color:var(--bg)}
+.btn.ghost{border-color:var(--line);color:var(--soft)}
+.hint{margin:12px 0 0;padding:10px 12px;border-left:4px solid var(--pencil);background:var(--fill)}
+.sol{margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:4px}
+.sol b{display:block;margin-bottom:4px}
+.note{color:var(--soft);font-size:.85rem;margin-top:18px}
+button:focus-visible{outline:3px solid var(--pencil);outline-offset:2px}
+.share{margin-top:16px;text-align:center}
+.res{max-width:380px;text-align:center;position:relative}.res .big{font-size:2.4rem;font-weight:800;line-height:1.1;margin:6px 0 2px}.res .lv{display:flex;justify-content:center;gap:14px;margin:12px 0;font-size:1.1rem}.res .lv span{display:flex;flex-direction:column;align-items:center;gap:2px}.res .lv .ico{margin:0}.res .st{display:flex;justify-content:center;gap:16px;color:var(--soft);margin:8px 0 14px}.res .nx{color:var(--soft);font-size:.9rem;margin-top:12px}.res .nx b{color:var(--ink);font-variant-numeric:tabular-nums}.res .x{position:absolute;top:6px;right:8px;border:0;background:none;color:var(--soft);font-size:1.3rem;cursor:pointer}
+.share pre{font:inherit;background:var(--card);border:1px dashed var(--ink);padding:10px;margin:0 0 10px;white-space:pre-wrap}
+@media (max-width:380px){.opts{grid-template-columns:1fr}}
+@media (max-width:600px){main{padding:12px 8px 40px}.card{padding:12px}}
+.figin{position:relative}
+.fig .figbtn{position:absolute;top:6px;right:6px;z-index:3;background:var(--card)}
+.fig.big{position:fixed;inset:0;z-index:50;margin:0;border:0;border-radius:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:auto;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.fig.big .figin{width:min(100vw,calc((100vh - 70px) * 1.5))}
+.bigbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px;width:100%;justify-content:center}
+[hidden]{display:none!important}
+.adl{font-size:.8em;font-weight:400}
+.fixtoast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;background:var(--card);border:2px solid var(--ink);border-radius:4px;padding:6px 10px;display:flex;gap:10px;align-items:center;font-size:.9rem}
+.fixtoast button{font:inherit;cursor:pointer;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px;padding:4px 8px}
+.foot{text-align:center;color:var(--soft);font-size:.85rem;margin:18px 0}
+.lnk{background:none;border:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;padding:0}
+.tmr{float:right;color:var(--soft);font-size:.9rem;font-variant-numeric:tabular-nums;margin-left:8px}
+.ansrow{display:flex;gap:8px;align-items:center}
+.ansrow input{flex:1;min-width:0;font:inherit;font-size:1.1rem;padding:11px;border:2px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink)}
+.ansrow input:focus{border-color:var(--ink);outline:none}
+.wrong{color:var(--bad);font-size:.85rem;margin-top:6px}
+.cf{position:fixed;top:-14px;width:8px;height:14px;z-index:99;pointer-events:none;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+@keyframes pop{from{transform:scale(.97);opacity:.4}}
+.sol{animation:pop .25s}
+.ad{position:fixed;inset:0;z-index:90;background:rgba(10,16,30,.8);display:flex;align-items:center;justify-content:center;padding:16px}
+.adc{background:var(--card);border:2px solid var(--ink);border-radius:4px;padding:18px;max-width:360px;width:100%;text-align:center}
+.adslot{height:150px;border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;color:var(--soft);margin:10px 0}
+.bar{height:6px;background:var(--grid);margin:8px 0 12px}.bar i{display:block;height:100%;background:var(--pencil);width:0;transition:width 5s linear}
+.rep{background:none;border:0;color:var(--soft);font:inherit;font-size:.8rem;text-decoration:underline;cursor:pointer;padding:0;margin-top:14px}
+@media (prefers-reduced-motion:reduce){.cf,.sol{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Pergel</h1>
+  <div class="meta" id="meta"></div>
+</header>
+<div class="tabs" id="tabs" role="tablist"></div>
+<section class="card" id="card" aria-live="polite"></section>
+<div class="share" id="share"></div>
+<p class="note">Her gün gel, serini sürdür.</p>
+<footer class="foot"><button class="lnk" id="howBtn">Nasıl oynanır?</button> · <a href="gizlilik.html" style="color:inherit">Gizlilik</a> · © 2026 Pergel</footer>
+</main>
+
+<script>
+// ---------- Metinler (ileride İngilizce eklemek için buradan çevrilir) ----------
+const T = {
+  levels: ["Kolay", "Orta", "Zor"], icons: ["★", "★★", "★★★"],
+  hint: "İpucu al", giveUp: "Çözemedim", share: "Sonucu kopyala", copied: "Kopyalandı",
+  right: "Doğru!", solution: "Çözüm", hintLeft: "ipucu kaldı", noHint: "Tüm ipuçları açıldı",
+  today: "Bugün", streak: "Seri"
+};
+const ICO_ATTR = 'class="ico" viewBox="0 0 24 24" aria-hidden="true"', ICO_ST = 'stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"';
+// Seviye simgeleri: 1, 2, 3 yıldız; üç seviyede de yıldız boyutu aynı
+const STAR = (x, y, c) => `<g transform="translate(${x},${y}) scale(.6)"><polygon points="12,3 14.5,9.2 21,9.6 16,13.8 17.6,20.3 12,16.7 6.4,20.3 8,13.8 3,9.6 9.5,9.2" fill="${c}"/></g>`;
+const ICO = [
+  `<svg ${ICO_ATTR}>${STAR(4.8, 5, "var(--ok)")}</svg>`,
+  `<svg ${ICO_ATTR}>${STAR(-0.6, 5, "#4a7bd0")}${STAR(10.2, 5, "#4a7bd0")}</svg>`,
+  `<svg ${ICO_ATTR}>${STAR(4.8, -0.2, "var(--bad)")}${STAR(-0.6, 10.2, "var(--bad)")}${STAR(10.2, 10.2, "var(--bad)")}</svg>`
+];
+const SYMS = ["²", "√", "π", "°", "∠", "×", "÷", "½", "≈", "△", "⊥", "∥"];
+
+// ---------- Yardımcılar ----------
+const mul = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const ri = (r, a, b) => a + Math.floor(r() * (b - a + 1));
+const shuffle = (r, arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pad = n => String(n).padStart(2, "0");
+const now = new Date();
+const dateKey = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+// Test için true yap: #gunN adresiyle ileri günler açılır. Yayında false kalmalı.
+const DEV_PREVIEW = false;
+const hashDay = DEV_PREVIEW ? (location.hash.match(/^#gun(\d+)$/) || [])[1] : undefined;
+const PREVIEW = !!hashDay;
+const dayNum = hashDay ? +hashDay : Math.max(1, Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(2026, 10, 28)) / 864e5) + 1);
+
+// ---------- Şekil çizimi ----------
+const svg = body => `<svg viewBox="0 0 300 200" role="img" aria-label="Soru şekli" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" style="color:var(--ink)">${body}</svg>`;
+const P = (pts, extra = "") => `<polygon points="${pts}" fill="var(--fill)" ${extra}/>`;
+const tx = (x, y, s, a = "middle") => `<text x="${x}" y="${y}" text-anchor="${a}" stroke="none">${s}</text>`;
+const sq = (x, y, d1 = 1, d2 = 1) => `<path d="M${x + 12 * d1},${y} v${-12 * d2} h${-12 * d1}" stroke-width="1.5" stroke-dasharray="none"/>`;
+
+// ---------- Soru şablonları (cevabı kod hesaplar) ----------
+const G = {
+  e1(r) {
+    const [a, b, c] = [[3, 4, 5], [5, 12, 13], [6, 8, 10]][ri(r, 0, 2)], k = ri(r, 1, 3);
+    const A = a * k, B = b * k, C = c * k;
+    return { text: `Dik kenarları ${A} cm ve ${B} cm olan bir dik üçgenin hipotenüsü kaç cm’dir?`, unit: " cm", ans: C,
+      wrong: [A + B, C + 1, C - 2, C + 3],
+      fig: svg(P("50,165 250,165 50,45") + sq(50, 165) + tx(150, 188, A + " cm") + tx(30, 110, B + " cm", "end") + tx(165, 95, "?")),
+      hints: ["Üçgende bir dik açı var. Bu hangi teoremi çağrıştırıyor?", "Pisagor: a² + b² = c².", `${A}² + ${B}² = ${A * A + B * B}, şimdi karekökünü düşün.`],
+      sol: `Pisagor’dan c² = ${A}² + ${B}² = ${A * A + B * B}, yani c = ${C} cm.` };
+  },
+  e2(r) {
+    const b = 2 * ri(r, 3, 9), h = ri(r, 4, 12);
+    return { text: `Tabanı ${b} cm, bu tabana ait yüksekliği ${h} cm olan üçgenin alanı kaç cm²’dir?`, unit: " cm²", ans: b * h / 2,
+      wrong: [b * h, b + h, b * h / 2 + b, b * h / 2 - h],
+      fig: svg(P("40,165 260,165 195,45") + `<path d="M195,45 V165" stroke-dasharray="6 5"/>` + sq(195, 165, -1) + tx(150, 188, b + " cm") + tx(205, 110, h + " cm", "start")),
+      hints: ["Üçgenin alanı bir dikdörtgenin alanıyla ilişkili.", "Alan = taban × yükseklik / 2.", `${b} × ${h} = ${b * h}, bunu ikiye böl.`],
+      sol: `Alan = (${b} × ${h}) / 2 = ${b * h / 2} cm².` };
+  },
+  m1(r) {
+    const al = 2 * ri(r, 10, 40), x = (180 - al) / 2;
+    return { text: `İkizkenar bir üçgenin tepe açısı ${al}° ise taban açılarından biri (x) kaç derecedir?`, unit: "°", ans: x,
+      wrong: [180 - al, x + 10, x - 10, al / 2],
+      fig: svg(P("150,40 55,165 245,165") + `<path d="M96,95 l8,-6 M196,89 l8,6" stroke-width="2"/>` + tx(150, 82, al + "°") + tx(88, 155, "x") + tx(212, 155, "x")),
+      hints: ["İkizkenarda eşit kenarların karşısındaki açılar da eşittir.", "Üçgenin iç açıları toplamı 180°.", `180 − ${al} = ${180 - al}, bu iki taban açısının toplamı.`],
+      sol: `İki taban açısı eşit ve toplamları 180 − ${al} = ${180 - al}°. Her biri ${x}°.` };
+  },
+  m2(r) {
+    const a = ri(r, 30, 80), b = ri(r, 30, 80);
+    return { text: `Bir üçgenin A açısı ${a}°, C açısı ${b}° dir. AB kenarı B’ye doğru uzatılırsa oluşan dış açı (x) kaç derece olur?`, unit: "°", ans: a + b,
+      wrong: [180 - a - b, 180 - a, a + b + 10, 180 - b, a + b - 10, a + b + 20],
+      fig: svg(P("45,150 190,150 125,50") + `<path d="M190,150 H275"/>` + tx(75, 142, a + "°") + tx(125, 82, b + "°") + tx(222, 140, "x") + tx(40, 172, "A") + tx(125, 40, "C") + tx(190, 172, "B")),
+      hints: ["B köşesinde iç açı ile dış açı yan yana ve düz bir doğru oluşturuyor.", "İç açılar toplamı 180°, dış açı + iç açı = 180°.", "Dış açı, kendisine komşu olmayan iki iç açının toplamına eşittir."],
+      sol: `B açısı = 180 − ${a} − ${b} = ${180 - a - b}°. Dış açı x = 180 − ${180 - a - b} = ${a + b}°. Kısayol: dış açı = ${a} + ${b}.` };
+  },
+  h1(r) {
+    const R = ri(r, 3, 9), q = R * R;
+    const d = (a, b) => `${a}π − ${b}`;
+    return { text: `Yarıçapı ${R} cm olan çemberin içine, dört köşesi çember üzerinde olacak şekilde bir kare çizilmiştir. Çember ile kare arasında kalan boyalı bölgenin alanı kaç cm²’dir?`, unit: " cm²", ans: d(q, 2 * q),
+      wrong: [d(q, q), d(4 * q, 2 * q), d(2 * q, q), d(q, 2 * q + 2)],
+      fig: svg(`<path fill-rule="evenodd" fill="var(--fill)" d="M65,100 a85,85 0 1,0 170,0 a85,85 0 1,0 -170,0 Z M150,15 L235,100 L150,185 L65,100 Z"/>` + `<path d="M150,100 H235" stroke="var(--pencil)" stroke-width="3"/>` + tx(192, 92, "r = " + R)),
+      hints: ["Karenin köşegeni çemberin neresinden geçiyor?", "Köşegen çemberin çapıdır: 2r. Karenin alanı köşegenden bulunur.", `Köşegeni d olan karenin alanı d²/2. Burada d = ${2 * R}.`],
+      sol: `Çemberin alanı ${q}π. Karenin köşegeni çapa eşit (${2 * R}), alanı ${2 * R}²/2 = ${2 * q}. Fark: ${q}π − ${2 * q}.` };
+  },
+  h2(r) {
+    const m = ri(r, 2, 6);
+    return { text: `Dik kenar uzunlukları ${3 * m} cm ve ${4 * m} cm olan dik üçgenin iç teğet çemberinin yarıçapı kaç cm’dir?`, unit: " cm", ans: m,
+      wrong: [m + 1, m + 2, 2 * m + 3],
+      fig: svg(P("50,170 250,170 50,20") + sq(50, 170) + `<circle cx="100" cy="120" r="50" stroke="var(--pencil)" stroke-width="3"/>` + tx(150, 192, 4 * m + " cm") + tx(30, 100, 3 * m + " cm", "end")),
+      hints: ["Çemberin değme noktalarından köşelere çizilen teğet parçaları eşittir.", "Dik açı köşesinde, merkez ve iki değme noktası bir kare oluşturur. Kenarı r.", `Hipotenüs = ${5 * m}. Dik kenarlar: (${3 * m} − r) + (${4 * m} − r) = ${5 * m}.`],
+      sol: `Hipotenüs ${5 * m}. Teğet parçaları eşit olduğundan (${3 * m} − r) + (${4 * m} − r) = ${5 * m}, buradan r = ${m} cm.` };
+  }
+};
+G.e3 = function (r) {
+  const a = ri(r, 3, 9), b = ri(r, a + 1, 15), p = 2 * (a + b);
+  return { text: `Bir dikdörtgenin çevresi ${p} cm, kısa kenarı ${a} cm’dir. Bu dikdörtgenin alanı kaç cm²’dir?`, unit: " cm²", ans: a * b,
+    wrong: [p, a + b, a * b + a, a * b - b],
+    fig: svg(`<rect x="50" y="45" width="200" height="110" fill="var(--fill)"/>` + tx(150, 178, a + " cm") + tx(150, 105, "?")),
+    hints: ["Önce uzun kenarı bulman gerekiyor.", "Çevre = 2 × (kısa kenar + uzun kenar).", `${p} / 2 = ${a + b}, buradan uzun kenarı çıkar.`],
+    sol: `Yarım çevre ${p} / 2 = ${a + b}. Uzun kenar ${a + b} − ${a} = ${b} cm. Alan = ${a} × ${b} = ${a * b} cm².` };
+};
+G.m3 = function (r) {
+  const n = [5, 6, 8, 9, 10, 12][ri(r, 0, 5)], x = (n - 2) * 180 / n;
+  const pts = Array.from({ length: n }, (_, i) => { const t = -Math.PI / 2 + 2 * Math.PI * i / n; return (150 + 85 * Math.cos(t)).toFixed(1) + "," + (100 + 85 * Math.sin(t)).toFixed(1); }).join(" ");
+  return { text: `Bir düzgün ${n}-genin bir iç açısı (x) kaç derecedir?`, unit: "°", ans: x,
+    wrong: [360 / n, x + 9, x - 9, (n - 2) * 90],
+    fig: svg(P(pts) + tx(150, 42, "x")),
+    hints: ["Çokgeni köşelerinden üçgenlere bölmeyi dene.", `n kenarlı çokgenin iç açıları toplamı (n − 2) × 180°. Burada n = ${n}.`, `Toplam ${(n - 2) * 180}°, bunu ${n} eşit açıya böl.`],
+    sol: `İç açılar toplamı (${n} − 2) × 180 = ${(n - 2) * 180}°. Düzgün çokgende açılar eşit: ${(n - 2) * 180} / ${n} = ${x}°.` };
+};
+G.h3 = function (r) {
+  const S = 12 * ri(r, 3, 12);
+  return { text: `Alanı ${S} cm² olan bir ABC üçgeninde üç kenarortay çizilmiştir. Oluşan 6 küçük üçgenden birinin alanı kaç cm²’dir?`, unit: " cm²", ans: S / 6,
+    wrong: [S / 3, S / 4, S / 2],
+    fig: svg(P("50,165 250,165 120,35") + `<path d="M50,165 L185,100 M250,165 L85,100 M120,35 L150,165" stroke="var(--pencil)" stroke-width="2.5"/>` + tx(40, 182, "A") + tx(260, 182, "B") + tx(120, 28, "C")),
+    hints: ["Bir kenarortay üçgeni alanca nasıl böler?", "Kenarortay, üçgeni eşit alanlı iki parçaya ayırır. Ağırlık merkezi de kenarortayları 2:1 böler.", "Üç kenarortay üçgeni birbirine eşit alanlı 6 parçaya ayırır."],
+    sol: `Üç kenarortay üçgeni 6 eşit alanlı üçgene böler. ${S} / 6 = ${S / 6} cm².` };
+};
+G.m4 = function (r) {
+  const [hf, h, L] = [[3, 4, 5], [5, 12, 13], [8, 15, 17]][ri(r, 0, 2)], k = ri(r, 1, 2);
+  const Hf = hf * k, H = h * k, LL = L * k, B = 2 * Hf, A = Hf * H;
+  return { text: `Kenar uzunlukları ${LL} cm, ${LL} cm ve ${B} cm olan ikizkenar üçgenin alanı kaç cm²’dir?`, unit: ' cm²', ans: A,
+    wrong: [B * LL / 2, B * LL, A + B, A - LL],
+    fig: svg(P('150,40 50,165 250,165') + '<path d="M96,95 l8,-6 M196,89 l8,6" stroke-width="2"/>' + tx(88, 92, LL + ' cm', 'end') + tx(212, 92, LL + ' cm', 'start') + tx(150, 188, B + ' cm')),
+    aux: '<path d="M150,40 V165"/>' + sq(150, 165, -1) + tx(158, 112, 'h', 'start'),
+    hints: ['Alan için taban ve yükseklik lazım, ama yükseklik verilmemiş.', 'Yardımcı çizgi eklendi: tepeden tabana dikme. İkizkenarda bu dikme tabanı ortalar ve açıyı ikiye böler (muhteşem üçlü: yükseklik, kenarortay, açıortay).', `Tabanın yarısı ${Hf}, kenar ${LL}: yüksekliği Pisagor’la bul.`],
+    sol: `Tepeden tabana inen dikme tabanı ikiye böler (${Hf} + ${Hf}). Pisagor: h² = ${LL}² − ${Hf}² = ${H * H}, h = ${H}. Alan = ${B} × ${H} / 2 = ${A} cm².` };
+};
+G.c1 = function (r) {
+  const x = ri(r, 20, 40), phi = 180 - 2 * x, y = 90 - x;
+  const pt = d => [150 + 85 * Math.cos(d * Math.PI / 180), 100 + 85 * Math.sin(d * Math.PI / 180)].map(v => +v.toFixed(1));
+  const A = pt(90 + phi / 2), B = pt(90 - phi / 2), C = pt(270);
+  return { text: `O merkezli çemberde A, B ve C noktaları çember üzerindedir. ∠OAB = ${x}° ise ∠ACB (y) kaç derecedir?`, unit: '°', ans: y,
+    wrong: [x, phi, 90 + x, 2 * x, y + 10, y - 10],
+    fig: svg('<circle cx="150" cy="100" r="85" fill="var(--fill)"/>' + `<path d="M${C} L${A} L${B} Z"/>` + '<circle cx="150" cy="100" r="3" fill="currentColor" stroke="none"/>' + tx(160, 94, 'O', 'start') + tx(A[0] - 14, A[1] + 14, 'A') + tx(B[0] + 14, B[1] + 14, 'B') + tx(150, 9, 'C') + tx(150, 52, 'y')),
+    aux: `<path d="M150,100 L${A} M150,100 L${B}"/>` + tx(A[0] + 26, A[1] - 6, x + '°') + tx(B[0] - 26, B[1] - 6, x + '°'),
+    hints: ['Merkez O’yu A ve B ile birleştirmeyi dene. OA ve OB neye eşit?', `Yardımcı çizgi eklendi: OA ve OB yarıçap, yani OAB ikizkenar. Taban açıları ${x}° olduğundan tepe açısı AOB = ${phi}°.`, 'Çevre açı, aynı yayı gören merkez açının yarısıdır.'],
+    sol: `OA = OB (yarıçap) olduğundan OAB ikizkenar: ∠AOB = 180 − 2·${x} = ${phi}°. ACB çevre açısı aynı yayı gördüğü merkez açının yarısıdır: ${phi} / 2 = ${y}°.` };
+};
+G.h4 = function (r) {
+  const [R, hf, d] = [[5, 4, 3], [13, 12, 5], [17, 15, 8], [10, 8, 6], [25, 24, 7]][ri(r, 0, 4)];
+  const s = 85 / R, hp = hf * s, dp = d * s, y = 100 + dp;
+  const Ax = (150 - hp).toFixed(1), Bx = (150 + hp).toFixed(1);
+  return { text: `Yarıçapı ${R} cm olan çemberde uzunluğu ${2 * hf} cm olan bir AB kirişi vardır. Çemberin merkezi O’nun AB kirişine uzaklığı kaç cm’dir?`, unit: ' cm', ans: d,
+    wrong: [hf, R - hf, d + 1, d + 2],
+    fig: svg('<circle cx="150" cy="100" r="85" fill="var(--fill)"/>' + `<path d="M${Ax},${y} H${Bx}"/>` + '<circle cx="150" cy="100" r="3" fill="currentColor" stroke="none"/>' + tx(160, 94, 'O', 'start') + tx(+Ax - 8, y + 4, 'A', 'end') + tx(+Bx + 8, y + 4, 'B', 'start') + tx(150, y + 20, 2 * hf + ' cm')),
+    aux: `<path d="M150,100 L${Ax},${y} M150,100 V${y}"/>` + sq(150, y, 1) + tx((150 + +Ax) / 2 - 6, 100 + dp / 2 - 6, 'r', 'end') + tx(158, 100 + dp / 2 + 4, '?', 'start'),
+    hints: ['Yarıçap OA’yı ve O’dan kirişe inen dikmeyi düşün.', `Yardımcı çizgi eklendi: O’dan AB’ye dikme. OAB ikizkenar olduğundan bu dikme AB’yi ortalar (muhteşem üçlü), yani yarım kiriş ${hf}.`, `Dik üçgenin hipotüsü ${R}, bir dik kenarı ${hf}. Diğer dik kenar uzaklıktır.`],
+    sol: `O’dan AB’ye inen dikme kirişi ortalar: yarım kiriş ${hf} cm. OA = ${R} yarıçaptır. Pisagor: d² = ${R}² − ${hf}² = ${d * d}, d = ${d} cm.` };
+};
+// ---- Yeni şablonlar (hikâyesiz) ----
+const X = x => 30 + 24 * x, Y = y => 175 - 15 * y;
+const grid = (pts, extra = "") => svg(extra + '<path d="M20,175 H285 M30,185 V12" stroke-width="1.5"/>' + pts.map(([n, x, y]) => `<circle cx="${X(x)}" cy="${Y(y)}" r="4" fill="currentColor" stroke="none"/>` + tx(X(x) + (x > 6 ? -8 : 8), Y(y) - 7, `${n}(${x},${y})`, x > 6 ? "end" : "start")).join("") + tx(292, 170, "x", "end") + tx(40, 20, "y", "start"));
+const TRI = P("150,35 55,165 245,165"), LB = tx(150, 26, "A") + tx(45, 182, "B") + tx(255, 182, "C");
+G.e4 = function (r) {
+  const [p, q] = [[2, 1], [3, 2], [4, 1], [5, 4], [7, 2], [3, 1]][ri(r, 0, 5)], x = 180 / (p + q), qq = q === 1 ? "" : q;
+  return { text: `Komşu bütünler iki açıdan birinin ölçüsü ${p}x°, diğerinin ölçüsü ${qq}x° ise x kaç derecedir?`, unit: "°", ans: x,
+    wrong: [p * x, q * x, 2 * x, x + 10, x - 10, x + 20],
+    fig: svg('<path d="M30,150 H270 M150,150 L215,55"/>' + tx(205, 138, qq + "x") + tx(100, 138, p + "x")),
+    hints: ["Komşu bütünler açılar yan yana ve düz bir doğru oluşturur.", "İki açının toplamı 180°.", `${p}x + ${qq}x = ${p + q}x = 180°. Buradan x’i bul.`],
+    sol: `${p}x + ${qq}x = 180° ⇒ ${p + q}x = 180° ⇒ x = ${x}°.` };
+};
+G.e5 = function (r) {
+  const a = ri(r, 10, 40), b = a + ri(r, 10, 40), x = b - a;
+  return { text: "d₁ ∥ d₂ olduğuna göre x kaç derecedir?", unit: "°", ans: x,
+    wrong: [a + b, b, x + 10, x + 5, 2 * x, x + 15],
+    fig: svg('<path d="M25,60 H275 M25,140 H275 M90,160 L210,40"/><path d="M212,60 A22,22 0 0 1 174.4,75.6 M88,140 A22,22 0 0 1 125.6,124.4" stroke="var(--pencil)" stroke-width="3"/>' + tx(20, 52, "d₁", "start") + tx(20, 132, "d₂", "start") + tx(214, 92, `(2x+${a})°`, "start") + tx(84, 114, `(x+${b})°`, "end")),
+    hints: ["İki paralel doğruyu kesen doğru eşit açılar oluşturur. Hangileri eşit?", "Z şeklindeki iç ters açılar eşittir.", `2x + ${a} = x + ${b} denklemini çöz.`],
+    sol: `Z kuralı: iç ters açılar eşittir. 2x + ${a} = x + ${b} ⇒ x = ${x}°.` };
+};
+G.e6 = function (r) {
+  const k = ri(r, 2, 9);
+  return { text: `ABC üçgeninde G ağırlık merkezi, D ise [BC]’nin orta noktasıdır. |GD| = ${k} cm ise |AD| kaç cm’dir?`, unit: " cm", ans: 3 * k,
+    wrong: [2 * k, 4 * k, 3 * k + 2, k + 3, 3 * k - 1],
+    fig: svg(TRI + '<path d="M150,35 V165"/><circle cx="150" cy="122" r="3" fill="currentColor" stroke="none"/>' + LB + tx(150, 182, "D") + tx(160, 120, "G", "start")),
+    hints: ["Ağırlık merkezi kenarortayı belli bir oranda böler.", "G, kenarortayı köşeden itibaren 2:1 böler: |AG| = 2|GD|.", `|AG| = ${2 * k}. |AD| = |AG| + |GD|.`],
+    sol: `|AG| = 2|GD| = ${2 * k}. |AD| = ${2 * k} + ${k} = ${3 * k} cm.` };
+};
+G.m5 = function (r) {
+  const [c, b] = [[3, 2], [4, 3], [5, 3], [2, 1], [3, 1]][ri(r, 0, 4)], u = ri(r, 1, 2), t = ri(r, 1, 3), a = (c + b) * t, x = c * t, rt = u > 1 ? `${c * u} / ${b * u} = ${c} / ${b}` : `${c} / ${b}`, Nx = Math.round(55 + 190 * c / (c + b));
+  return { text: `ABC üçgeninde [AN] açıortaydır, N ∈ [BC]. |AB| = ${c * u} cm, |AC| = ${b * u} cm, |BC| = ${a} cm ise |BN| kaç cm’dir?`, unit: " cm", ans: x,
+    wrong: [b * t, x + 1, x + 2, x - 1, a - 1],
+    fig: svg(TRI + `<path d="M150,35 L${Nx},165"/>` + LB + tx(Nx, 182, "N")),
+    hints: ["Açıortay, karşı kenarı komşu kenarların oranında böler.", "|BN| / |NC| = |AB| / |AC|.", `|BN| : |NC| = ${c} : ${b} ve |BN| + |NC| = ${a}.`],
+    sol: `Açıortay teoremi: |BN| / |NC| = |AB| / |AC| = ${rt}. |BN| + |NC| = ${a} cm olduğundan |BN| = ${a} · ${c} / ${c + b} = ${x} cm.` };
+};
+G.m6 = function (r) {
+  const a = ri(r, 2, 5), b = ri(r, 1, 5), k = ri(r, 1, 4), x = (a + b) * k, f = a / (a + b), yy = +(35 + 130 * f).toFixed(1), dx = +(95 * f).toFixed(1);
+  return { text: `ABC üçgeninde [DE] ∥ [BC], D ∈ [AB], E ∈ [AC]. |AD| = ${a} cm, |DB| = ${b} cm, |DE| = ${a * k} cm ise |BC| kaç cm’dir?`, unit: " cm", ans: x,
+    wrong: [a * k + b, x + 2, x - 1, 2 * a * k, a + b, x + 5, x + 3],
+    fig: svg(TRI + `<path d="M${150 - dx},${yy} H${150 + dx}"/>` + LB + tx(150 - dx - 8, yy, "D", "end") + tx(150 + dx + 8, yy, "E", "start")),
+    hints: ["[DE] ∥ [BC] olduğundan ADE ve ABC üçgenleri benzerdir.", "Benzer üçgenlerde karşılıklı kenar oranları eşittir: |AD| / |AB| = |DE| / |BC|.", `|AB| = ${a} + ${b} = ${a + b}. ${a} / ${a + b} = ${a * k} / x oranını kur.`],
+    sol: `ADE ~ ABC. |AD| / |AB| = |DE| / |BC| ⇒ ${a} / ${a + b} = ${a * k} / x ⇒ x = ${x} cm.` };
+};
+G.m7 = function (r) {
+  const k = ri(r, 1, 4);
+  return { text: `Köşegen uzunlukları ${6 * k} cm ve ${8 * k} cm olan eşkenar dörtgenin çevresi kaç cm’dir?`, unit: " cm", ans: 20 * k,
+    wrong: [14 * k, 10 * k, 24 * k, 5 * k, 20 * k + 4],
+    fig: svg(P("150,30 235,100 150,170 65,100") + '<path d="M150,30 V170 M65,100 H235" stroke-dasharray="6 5"/>' + tx(158, 62, 8 * k + " cm", "start") + tx(195, 92, 6 * k + " cm")),
+    hints: ["Eşkenar dörtgenin köşegenleri birbirini dik ortalar.", "Köşegenlerin yarıları bir dik üçgenin dik kenarlarıdır, kenar da hipotenüstür.", `Dik kenarlar ${3 * k} ve ${4 * k}. Hipotenüs ${5 * k}. Çevre = 4 · kenar.`],
+    sol: `Yarı köşegenler ${3 * k} ve ${4 * k}. Kenar = √(${9 * k * k} + ${16 * k * k}) = ${5 * k}. Çevre = 4 · ${5 * k} = ${20 * k} cm.` };
+};
+G.m8 = function (r) {
+  const c = ri(r, 2, 8), a = c + 2 * ri(r, 1, 6), x = (a + c) / 2;
+  return { text: `Alt tabanı ${a} cm, üst tabanı ${c} cm olan yamuğun orta tabanı kaç cm’dir?`, unit: " cm", ans: x,
+    wrong: [a - c, a + c, x + 1, x - 1, (a - c) / 2],
+    fig: svg(P("110,50 190,50 255,165 45,165") + '<path d="M77,107 H222" stroke-dasharray="6 5"/>' + tx(150, 40, c + " cm") + tx(150, 188, a + " cm") + tx(150, 100, "?")),
+    hints: ["Orta taban, yan kenarların orta noktalarını birleştirir ve tabanlara paraleldir.", "Orta taban uzunluğu, tabanlar toplamının yarısıdır.", `(${a} + ${c}) / 2 işlemini yap.`],
+    sol: `Orta taban = (${a} + ${c}) / 2 = ${x} cm.` };
+};
+G.a1 = function (r) {
+  const k = ri(r, 1, 2), f = ri(r, 0, 1), dx = (f ? 4 : 3) * k, dy = (f ? 3 : 4) * k, x1 = ri(r, 0, 10 - dx), y1 = ri(r, 0, 10 - dy), x2 = x1 + dx, y2 = y1 + dy, d = 5 * k;
+  return { text: `Dik koordinat düzleminde A(${x1}, ${y1}) ve B(${x2}, ${y2}) noktaları veriliyor. |AB| kaç birimdir?`, unit: " birim", ans: d,
+    wrong: [dx + dy, d + 1, d - 1, d + 2, d + 3],
+    fig: grid([["A", x1, y1], ["B", x2, y2]], `<path d="M${X(x1)},${Y(y1)} L${X(x2)},${Y(y2)}" stroke="var(--pencil)"/>`),
+    aux: `<path d="M${X(x1)},${Y(y1)} H${X(x2)} V${Y(y2)}"/>` + tx(X((x1 + x2) / 2), Y(y1) + 14, dx) + tx(X(x2) + 6, Y((y1 + y2) / 2), dy, "start"),
+    hints: ["İki nokta arasındaki uzaklığı bir dik üçgenin hipotenüsü gibi düşün.", "Yardımcı çizgi eklendi: yatay ve dikey farklar dik üçgeni oluşturur. |AB| = √(Δx² + Δy²).", `Δx = ${dx}, Δy = ${dy}. √(${dx * dx} + ${dy * dy}) kaç?`],
+    sol: `Δx = ${dx}, Δy = ${dy}. |AB| = √(${dx}² + ${dy}²) = √${dx * dx + dy * dy} = ${d} birim.` };
+};
+G.a2 = function (r) {
+  const x1 = ri(r, 0, 4), y1 = ri(r, 0, 4), a = ri(r, 1, 3), b = ri(r, 1, 3), x2 = x1 + 2 * a, y2 = y1 + 2 * b, ans = x1 + a + y1 + b;
+  return { text: `A(${x1}, ${y1}) ve B(${x2}, ${y2}) noktaları veriliyor. [AB] doğru parçasının orta noktasının koordinatları toplamı kaçtır?`, unit: "", ans,
+    wrong: [x1 + x2 + y1 + y2, ans + 1, ans - 1, ans + 2, a + b + 5],
+    fig: grid([["A", x1, y1], ["B", x2, y2]], `<path d="M${X(x1)},${Y(y1)} L${X(x2)},${Y(y2)}" stroke="var(--pencil)"/>`),
+    aux: `<circle cx="${X(x1 + a)}" cy="${Y(y1 + b)}" r="5" fill="var(--pencil)"/>`,
+    hints: ["Orta nokta, iki ucun tam ortasıdır.", "Yardımcı nokta eklendi: orta noktanın koordinatları, uç noktaların ortalamasıdır.", `x = (${x1} + ${x2}) / 2, y = (${y1} + ${y2}) / 2. Sonra ikisini topla.`],
+    sol: `Orta nokta ((${x1} + ${x2}) / 2, (${y1} + ${y2}) / 2) = (${x1 + a}, ${y1 + b}). Toplam: ${ans}.` };
+};
+const sg = v => String(v).replace("-", "−");
+G.a3 = function (r) {
+  const m = ri(r, 1, 3), dx = ri(r, 2, 3), s = ri(r, 0, 1), x1 = ri(r, 0, 10 - dx), y1 = ri(r, 0, 10 - m * dx), x2 = x1 + dx, y2 = y1 + m * dx, ans = s ? -m : m;
+  const A = s ? [x1, y2] : [x1, y1], B = s ? [x2, y1] : [x2, y2];
+  return { text: `A(${A[0]}, ${A[1]}) ve B(${B[0]}, ${B[1]}) noktalarından geçen doğrunun eğimi kaçtır?`, unit: "", ans: sg(ans),
+    wrong: [-ans, ans + 1, ans - 1, ans + 2, ans * 2].map(sg),
+    fig: grid([["A", ...A], ["B", ...B]], `<path d="M${X(A[0])},${Y(A[1])} L${X(B[0])},${Y(B[1])}" stroke="var(--pencil)"/>`),
+    aux: `<path d="M${X(A[0])},${Y(A[1])} H${X(B[0])} V${Y(B[1])}"/>`,
+    hints: ["Eğim, dikey değişimin yatay değişime oranıdır.", "Yardımcı çizgi eklendi: yatay ve dikey farklar. Eğim = (y₂ − y₁) / (x₂ − x₁).", `Δy = ${sg(B[1] - A[1])}, Δx = ${dx}.`],
+    sol: `Eğim = (${B[1]} − ${A[1]}) / (${B[0]} − ${A[0]}) = ${sg(B[1] - A[1])} / ${dx} = ${sg(ans)}.` };
+};
+G.a4 = function (r) {
+  const a = ri(r, 2, 9); let b = ri(r, 2, 9); if ((a * b) % 2) b = b === 9 ? 8 : b + 1;
+  const ans = a * b / 2;
+  return { text: `x/${a} + y/${b} = 1 doğrusunun eksenlerle oluşturduğu üçgenin alanı kaç birimkaredir?`, unit: " birimkare", ans,
+    wrong: [a * b, a + b, ans + 1, ans - 1, ans + a],
+    fig: grid([["", a, 0], ["", 0, b]], `<polygon points="${X(0)},${Y(0)} ${X(a)},${Y(0)} ${X(0)},${Y(b)}" fill="var(--fill)"/>`),
+    hints: ["Doğru eksenleri hangi noktalarda kesiyor? Önce bunları bul.", "x/a + y/b = 1 doğrusu x eksenini a’da, y eksenini b’de keser.", `Kesim noktaları (${a}, 0) ve (0, ${b}). Üçgen dik üçgen, dik kenarlar ${a} ve ${b}.`],
+    sol: `Doğru eksenleri (${a}, 0) ve (0, ${b}) noktalarında keser. Dik kenarlar ${a} ve ${b}: alan = ${a} · ${b} / 2 = ${ans}.` };
+};
+// ---- Parti 1: üçgenler (Pisagor, özel üçgenler, alan, Tales, iç teğet) ----
+const rad = (c, n) => c === 1 ? `√${n}` : `${c}√${n}`;
+// Kenarları a=|BC|, b=|AC|, c=|AB| olan üçgeni şekle sığdırır; iç teğet merkezi ve yarıçapı da döner
+function triFig(a, b, c) {
+  const ax = (c * c + a * a - b * b) / (2 * a), ay = Math.sqrt(c * c - ax * ax);
+  const xs = [ax, 0, a], x0 = Math.min(...xs), w = Math.max(...xs) - x0, k = Math.min(220 / w, 130 / ay);
+  const ox = 150 - (x0 + w / 2) * k, m = ([x, y]) => [+(ox + x * k).toFixed(1), +(168 - y * k).toFixed(1)];
+  const A = m([ax, ay]), B = m([0, 0]), C = m([a, 0]), p = a + b + c, s = p / 2;
+  const I = [(a * A[0] + b * B[0] + c * C[0]) / p, (a * A[1] + b * B[1] + c * C[1]) / p].map(v => +v.toFixed(1));
+  const ar = Math.sqrt(s * (s - a) * (s - b) * (s - c)), G = [(A[0] + B[0] + C[0]) / 3, (A[1] + B[1] + C[1]) / 3];
+  const at = (V, U, d) => { const L = Math.hypot(U[0] - V[0], U[1] - V[1]); return [+(V[0] + (U[0] - V[0]) * d / L).toFixed(1), +(V[1] + (U[1] - V[1]) * d / L).toFixed(1)]; };
+  return { A, B, C, I, G, r: +(ar / s * k).toFixed(1), D: at(A, B, (s - a) * k), E: at(A, C, (s - a) * k), F: at(B, C, (s - b) * k) };
+}
+// Bir noktanın, ağırlık merkezinden dışarı doğru kaydırılmış etiketi
+const lbl = (P, G, s, d = 12) => { const dx = P[0] - G[0], dy = P[1] - G[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L; return tx(+(P[0] + ux * d).toFixed(1), +(P[1] + uy * d + 4).toFixed(1), s, ux > 0.35 ? "start" : ux < -0.35 ? "end" : "middle"); };
+const mid = (P, Q) => [(P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2];
+G.e7 = function (r) {
+  const [a, b, c] = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [6, 8, 10], [9, 12, 15]][ri(r, 0, 5)], k = c > 15 ? 1 : ri(r, 1, 2);
+  const s = ri(r, 0, 1), C = c * k, known = (s ? a : b) * k, x = (s ? b : a) * k;
+  return { text: `Bir dik üçgenin hipotenüsü ${C} cm, dik kenarlarından biri ${known} cm’dir. Diğer dik kenar kaç cm’dir?`, unit: " cm", ans: x,
+    wrong: [C - known, x + 1, x - 2, x + 3, known],
+    fig: svg(P("50,165 250,165 50,45") + sq(50, 165) + tx(150, 188, known + " cm") + tx(38, 110, "?", "end") + tx(162, 94, C + " cm", "start")),
+    hints: ["Hangi kenar hipotenüs, hangileri dik kenar? Önce bunu ayır.", "Pisagor: (dik kenar)² + (dik kenar)² = (hipotenüs)².", `x² = ${C}² − ${known}² = ${C * C - known * known}. Karekökünü düşün.`],
+    sol: `Pisagor: x² + ${known}² = ${C}². x² = ${C * C} − ${known * known} = ${x * x}, yani x = ${x} cm.` };
+};
+G.e8 = function (r) {
+  const a = ri(r, 2, 12), s = ri(r, 0, 1), H = rad(a, 2);
+  const f = svg(P("75,170 225,170 75,20") + sq(75, 170) + '<path d="M70,90 h10 M70,96 h10 M147,165 v10 M153,165 v10" stroke-width="2"/>' + tx(196, 163, "45°") + tx(86, 56, "45°", "start"));
+  return s === 0 ? { text: `İkizkenar bir dik üçgenin dik kenarlarından biri ${a} cm’dir. Hipotenüsü kaç cm’dir?`, unit: " cm", ans: H,
+      wrong: [rad(a, 3), String(2 * a), rad(2 * a, 2), String(a + 1), rad(a + 1, 2)],
+      fig: f.replace("</svg>", tx(150, 192, a + " cm") + tx(160, 88, "?", "start") + "</svg>"),
+      hints: ["İki dik kenarı eşit olan dik üçgenin dar açıları kaçar derecedir?", "45-45-90 üçgeninde kenarlar a, a, a√2 oranındadır.", `Dik kenar ${a} ise hipotenüs ${a} × √2.`],
+      sol: `Dar açılar 45° ve 45°. Kenarlar a, a, a√2 oranında: hipotenüs = ${H} cm. (Pisagor’la da: ${a}² + ${a}² = ${2 * a * a}, √${2 * a * a} = ${H}.)` }
+    : { text: `İkizkenar bir dik üçgenin hipotenüsü ${H} cm’dir. Dik kenarlarından biri kaç cm’dir?`, unit: " cm", ans: a,
+      wrong: [2 * a, a + 1, a - 1, rad(a, 3), a + 2],
+      fig: f.replace("</svg>", tx(150, 192, "?") + tx(160, 88, H + " cm", "start") + "</svg>"),
+      hints: ["İki dik kenarı eşit olan dik üçgenin dar açıları kaçar derecedir?", "45-45-90 üçgeninde kenarlar a, a, a√2 oranındadır.", `a√2 = ${H} ise a kaç?`],
+      sol: `Kenarlar a, a, a√2 oranında. a√2 = ${H} ⇒ a = ${a} cm.` };
+};
+G.e9 = function (r) {
+  const a = ri(r, 2, 10), s = ri(r, 0, 2);
+  const L = [[`${2 * a} cm`, "?", ""], [`${2 * a} cm`, "", "?"], ["?", `${a} cm`, ""]][s];
+  const ans = [a, rad(a, 3), 2 * a][s];
+  const ask = ["30° açının karşısındaki kenar", "60° açının karşısındaki kenar", "hipotenüs"][s];
+  const given = s === 2 ? `30° açının karşısındaki kenar ${a} cm` : `hipotenüs ${2 * a} cm`;
+  return { text: `Bir dik üçgende dar açılardan biri 30°, ${given} ise ${ask} kaç cm’dir?`, unit: " cm", ans,
+    wrong: [[rad(a, 3), rad(a, 2), a + 1, a + 2], [String(a), rad(2 * a, 3), rad(a, 2), String(2 * a)], [rad(a, 3), 3 * a, a + 2, rad(2 * a, 3)]][s],
+    fig: svg(P("60,170 240,170 60,66") + sq(60, 170) + tx(206, 163, "30°") + tx(70, 96, "60°", "start") + tx(160, 108, L[0], "start") + tx(48, 122, L[1], "end") + tx(150, 190, L[2])),
+    hints: ["Dik üçgende 30° ve 60° açılar varsa kenarlar arasında sabit bir oran vardır.", "30-60-90 üçgeninde: 30° karşısı a, 60° karşısı a√3, hipotenüs 2a.", [`Hipotenüs 2a = ${2 * a}. 30° karşısı a.`, `Hipotenüs 2a = ${2 * a}, a = ${a}. 60° karşısı a√3.`, `30° karşısı a = ${a}. Hipotenüs 2a.`][s]],
+    sol: [`30-60-90 üçgeninde hipotenüs 2a = ${2 * a}, yani a = ${a}. 30° karşısındaki kenar a = ${a} cm.`, `Hipotenüs 2a = ${2 * a}, a = ${a}. 60° karşısındaki kenar a√3 = ${rad(a, 3)} cm.`, `30° karşısındaki kenar a = ${a}. Hipotenüs 2a = ${2 * a} cm.`][s] };
+};
+G.e10 = function (r) {
+  const b = ri(r, 4, 16); let h = ri(r, 3, 12); if ((b * h) % 2) h++;
+  const S = b * h / 2;
+  return { text: `Alanı ${S} cm² olan bir üçgenin bir kenarı ${b} cm’dir. Bu kenara ait yükseklik kaç cm’dir?`, unit: " cm", ans: h,
+    wrong: [2 * h, h + 2, h - 1, h + 1, b],
+    fig: svg(P("40,165 260,165 195,45") + '<path d="M195,45 V165" stroke-dasharray="6 5"/>' + sq(195, 165, -1) + tx(150, 188, b + " cm") + tx(205, 110, "?", "start") + tx(135, 145, `A = ${S} cm²`)),
+    hints: ["Alan formülünü tersten kullanmayı düşün.", "Alan = taban × yükseklik / 2.", `${b} × h / 2 = ${S} ⇒ ${b} × h = ${2 * S}.`],
+    sol: `${b} × h / 2 = ${S} ⇒ ${b} × h = ${2 * S} ⇒ h = ${h} cm.` };
+};
+G.e11 = function (r) {
+  const [p, q] = [[1, 2], [2, 1], [2, 3], [3, 2], [1, 3], [3, 4], [3, 1], [4, 3]][ri(r, 0, 7)], u = ri(r, 1, 3); let t = ri(r, 1, 3); if (t === u) t = t % 3 + 1;
+  const x = q * t, A = [150, 35], B = [55, 165], C = [245, 165], f = p / (p + q), D = [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f].map(v => +v.toFixed(1)), E = [300 - D[0], D[1]];
+  return { text: `ABC üçgeninde [DE] ∥ [BC], D ∈ [AB], E ∈ [AC]. |AD| = ${p * u} cm, |DB| = ${q * u} cm, |AE| = ${p * t} cm ise |EC| kaç cm’dir?`, unit: " cm", ans: x,
+    wrong: [q * u, (p + q) * t, x + 1, x + 2, x + 3],
+    fig: svg(TRI + `<path d="M${D} L${E}"/>` + LB + tx(D[0] - 8, D[1] + 4, "D", "end") + tx(E[0] + 8, E[1] + 4, "E", "start") + tx((A[0] + D[0]) / 2 - 10, (A[1] + D[1]) / 2, p * u, "end") + tx((D[0] + B[0]) / 2 - 10, (D[1] + B[1]) / 2, q * u, "end") + tx((A[0] + E[0]) / 2 + 10, (A[1] + E[1]) / 2, p * t, "start") + tx((E[0] + C[0]) / 2 + 10, (E[1] + C[1]) / 2, "?", "start")),
+    hints: ["[DE] ∥ [BC] olduğunda iki kenar üzerindeki parçalar aynı oranda bölünür.", "Temel orantı (Tales): |AD| / |DB| = |AE| / |EC|.", `${p * u} / ${q * u} = ${p * t} / x orantısını kur.`],
+    sol: `Tales: |AD| / |DB| = |AE| / |EC| ⇒ ${p * u} / ${q * u} = ${p * t} / x ⇒ x = ${p * t} · ${q * u} / ${p * u} = ${x} cm.` };
+};
+G.m9 = function (r) {
+  const t = ri(r, 2, 7), a = 2 * t, ans = rad(t * t, 3), v = ri(r, 0, 1);
+  return { text: v ? `Yüksekliği ${rad(t, 3)} cm olan eşkenar üçgenin alanı kaç cm²’dir?` : `Bir kenarı ${a} cm olan eşkenar üçgenin alanı kaç cm²’dir?`, unit: " cm²", ans,
+    wrong: [rad(2 * t * t, 3), rad(4 * t * t, 3), String(a * a), rad(t * t, 2), rad(t * t + 1, 3)],
+    fig: svg(P("150,30 70,168.6 230,168.6") + '<path d="M104,99 l9,5 M187,104 l9,-5 M150,163 v11" stroke-width="2"/>' + (v ? '<path d="M150,30 V168.6" stroke-dasharray="6 5"/>' + sq(150, 168.6) + tx(145, 128, rad(t, 3) + " cm", "end") : tx(150, 190, a + " cm"))),
+    aux: v ? "" : '<path d="M150,30 V168.6"/>' + sq(150, 168.6) + tx(158, 120, "h", "start"),
+    hints: v ? ["Alan için kenar uzunluğu lazım. Yükseklik ile kenar arasında sabit bir oran var.", "Yükseklik tabanı ortalar. Oluşan dik üçgen 30-60-90: h = a√3 / 2.", `a√3 / 2 = ${rad(t, 3)} ⇒ a = ${a}. Alan = taban × h / 2.`]
+      : ["Eşkenar üçgenin yüksekliğini bulmak için üçgeni ikiye böl.", `Yardımcı çizgi eklendi: yükseklik tabanı ortalar. Oluşan dik üçgen 30-60-90: h = a√3 / 2.`, `h = ${a}√3 / 2 = ${rad(t, 3)}. Alan = taban × h / 2.`],
+    sol: v ? `Eşkenar üçgende h = a√3 / 2. ${rad(t, 3)} = a√3 / 2 ⇒ a = ${a} cm. Alan = ${a} × ${rad(t, 3)} / 2 = ${ans} cm².`
+      : `Yükseklik h = ${a}√3 / 2 = ${rad(t, 3)} cm. Alan = ${a} × ${rad(t, 3)} / 2 = ${ans} cm². (Kısayol: a²√3 / 4 = ${a * a}√3 / 4.)` };
+};
+// Öklit şekli: A dik, AH ⊥ BC, |BH| = p, |HC| = q
+const oklFig = (p, q, mark) => {
+  const n = p + q, Hx = +(40 + 220 * p / n).toFixed(1), Ay = +(170 - 220 * Math.sqrt(p * q) / n).toFixed(1), my = (170 + Ay) / 2;
+  const m = mark === "h" ? (p < q ? tx(Hx + 6, my, "?", "start") : tx(Hx - 6, my, "?", "end")) : tx((40 + Hx) / 2 - 8, (170 + Ay) / 2, "?", "end");
+  return svg(P(`${Hx},${Ay} 40,170 260,170`) + `<path d="M${Hx},${Ay} V170"/>` + sq(Hx, 170, p < q ? 1 : -1) + tx(Hx, Ay - 8, "A") + tx(32, 174, "B", "end") + tx(268, 174, "C", "start") + tx(p < q ? Hx - 5 : Hx + 5, 162, "H", p < q ? "end" : "start") + tx((40 + Hx) / 2, 188, p) + tx((Hx + 260) / 2, 188, q) + m);
+};
+G.m10 = function (r) {
+  let [p, q] = [[1, 9], [4, 9], [2, 8], [3, 12], [4, 16], [9, 16], [1, 4], [2, 18], [8, 18], [4, 25], [5, 20], [3, 27]][ri(r, 0, 11)]; if (ri(r, 0, 1)) [p, q] = [q, p];
+  const h = Math.round(Math.sqrt(p * q));
+  return { text: `ABC dik üçgeninde m(∠A) = 90°, [AH] ⊥ [BC], H ∈ [BC]. |BH| = ${p} cm, |HC| = ${q} cm ise |AH| kaç cm’dir?`, unit: " cm", ans: h,
+    wrong: [h + 1, h - 1, h + 2, p + q, h + 3],
+    fig: oklFig(p, q, "h"),
+    hints: ["Dik açıdan hipotenüse inen yükseklik, üçgeni birbirine benzer iki dik üçgene ayırır.", "Öklit bağıntısı: |AH|² = |BH| · |HC|.", `|AH|² = ${p} · ${q} = ${p * q}.`],
+    sol: `Öklit: |AH|² = |BH| · |HC| = ${p} · ${q} = ${p * q}, yani |AH| = ${h} cm.` };
+};
+G.m11 = function (r) {
+  const [p, c] = [[1, 4], [1, 9], [2, 8], [4, 9], [3, 12], [4, 16], [9, 16], [4, 25], [9, 25], [16, 25], [5, 20], [8, 18], [2, 18], [1, 16]][ri(r, 0, 13)], q = c - p, x = Math.round(Math.sqrt(p * c));
+  return { text: `ABC dik üçgeninde m(∠A) = 90°, [AH] ⊥ [BC], H ∈ [BC]. |BH| = ${p} cm, |HC| = ${q} cm ise |AB| kaç cm’dir?`, unit: " cm", ans: x,
+    wrong: [x + 1, x - 1, x + 2, c, x + 3],
+    fig: oklFig(p, q, "c"),
+    hints: ["Dik kenar, hipotenüs ve dik kenarın hipotenüs üzerindeki izdüşümü arasında bir bağıntı var.", "Öklit bağıntısı: |AB|² = |BH| · |BC|.", `|BC| = ${p} + ${q} = ${c}. |AB|² = ${p} · ${c}.`],
+    sol: `|BC| = ${p} + ${q} = ${c}. Öklit: |AB|² = |BH| · |BC| = ${p} · ${c} = ${p * c}, yani |AB| = ${x} cm.` };
+};
+G.m12 = function (r) {
+  // Geniş açılı (100°+) üçgenleri ele: şekil okunaklı kalsın
+  const cs = (p, q, o) => (p * p + q * q - o * o) / (2 * p * q);
+  let x, y, z, a, b, c;
+  do { x = ri(r, 2, 8); y = ri(r, 2, 8); z = ri(r, 2, 8); a = y + z; b = x + z; c = x + y; } while (Math.min(cs(b, c, a), cs(a, c, b), cs(a, b, c)) < -0.17);
+  const s = x + y + z, F = triFig(a, b, c);
+  return { text: `ABC üçgeninin iç teğet çemberi [AB] kenarına D noktasında değiyor. |AB| = ${c} cm, |AC| = ${b} cm, |BC| = ${a} cm ise |AD| kaç cm’dir?`, unit: " cm", ans: x,
+    wrong: [y, z, x + 1, x + 2, x - 1],
+    fig: svg(P(`${F.A} ${F.B} ${F.C}`) + `<circle cx="${F.I[0]}" cy="${F.I[1]}" r="${F.r}" stroke="var(--pencil)" stroke-width="2.5"/>` + `<circle cx="${F.D[0]}" cy="${F.D[1]}" r="3" fill="currentColor" stroke="none"/>` + lbl(F.A, F.G, "A") + lbl(F.B, F.G, "B") + lbl(F.C, F.G, "C") + lbl(F.D, F.I, "D", 10) + lbl(x > y ? mid(F.A, F.D) : mid(F.D, F.B), F.G, c) + lbl(mid(F.A, F.C), F.G, b) + lbl(mid(F.B, F.C), F.G, a)),
+    aux: `<circle cx="${F.E[0]}" cy="${F.E[1]}" r="3" fill="var(--pencil)"/><circle cx="${F.F[0]}" cy="${F.F[1]}" r="3" fill="var(--pencil)"/>`,
+    hints: ["Dışarıdaki bir noktadan çembere çizilen iki teğet parçası eşittir.", "Yardımcı noktalar eklendi: diğer değme noktaları. A’dan çıkan teğet parçaları x, B’den y, C’den z olsun. Kenarlar x + y, x + z, y + z olur.", `x + y = ${c}, x + z = ${b}, y + z = ${a}. Üçünü toplayıp ikiye böl, sonra ${a}’yı çıkar.`],
+    sol: `Teğet parçaları A’dan x, B’den y, C’den z olsun. x + y = ${c}, x + z = ${b}, y + z = ${a}. Toplarsak 2(x + y + z) = ${2 * s}, x + y + z = ${s}. x = ${s} − ${a} = ${x} cm.` };
+};
+G.h5 = function (r) {
+  const base = [[15, 13, 14], [12, 10, 10], [20, 11, 13], [28, 17, 25], [24, 15, 15], [36, 25, 29], [26, 25, 17]][ri(r, 0, 6)], k = base[0] <= 15 ? ri(r, 1, 2) : 1;
+  const [a, b, c] = [base[0], ...shuffle(r, base.slice(1))].map(v => v * k), s = (a + b + c) / 2, A = Math.round(Math.sqrt(s * (s - a) * (s - b) * (s - c))), R = A / s, F = triFig(a, b, c);
+  return { text: `Kenar uzunlukları ${a} cm, ${b} cm ve ${c} cm olan üçgenin iç teğet çemberinin yarıçapı kaç cm’dir?`, unit: " cm", ans: R,
+    wrong: [R + 1, R - 1, R + 2, 2 * R, R + 3],
+    fig: svg(P(`${F.A} ${F.B} ${F.C}`) + `<circle cx="${F.I[0]}" cy="${F.I[1]}" r="${F.r}" stroke="var(--pencil)" stroke-width="2.5"/>` + lbl(mid(F.A, F.B), F.G, c) + lbl(mid(F.A, F.C), F.G, b) + lbl(mid(F.B, F.C), F.G, a)),
+    aux: `<path d="M${F.I} L${F.F}"/>` + tx(F.I[0] + 5, (F.I[1] + F.F[1]) / 2 + 4, "r", "start"),
+    hints: ["İç teğet çemberin yarıçapını üçgenin alanına bağlayan bir formül var.", "Yardımcı çizgi eklendi: yarıçap kenara diktir. Alan = r · u (u: yarı çevre). Alanı Heron’la bul: √(u(u − a)(u − b)(u − c)).", `u = ${s}. Alan = √(${s} · ${s - a} · ${s - b} · ${s - c}) = ${A}.`],
+    sol: `Yarı çevre u = (${a} + ${b} + ${c}) / 2 = ${s}. Heron: Alan = √(${s} · ${s - a} · ${s - b} · ${s - c}) = √${A * A} = ${A} cm². Alan = r · u ⇒ r = ${A} / ${s} = ${R} cm.` };
+};
+G.h6 = function (r) {
+  let pts, det = 0;
+  for (let i = 0; i < 300; i++) {
+    pts = [0, 1, 2].map(() => [ri(r, 0, 10), ri(r, 0, 10)]);
+    const [[x1, y1], [x2, y2], [x3, y3]] = pts; det = x1 * (y2 - y3) + x2 * (y3 - y1) + x3 * (y1 - y2);
+    const far = (p, q) => Math.abs(p[0] - q[0]) >= 3 || Math.abs(p[1] - q[1]) >= 3;
+    if (det % 2 === 0 && Math.abs(det) >= 12 && Math.abs(det) <= 80 && far(pts[0], pts[1]) && far(pts[0], pts[2]) && far(pts[1], pts[2])) break;
+  }
+  if (!(det % 2 === 0 && Math.abs(det) >= 12)) { pts = [[1, 1], [7, 2], [3, 8]]; det = 1 * (2 - 8) + 7 * (8 - 1) + 3 * (1 - 2); }
+  const [[x1, y1], [x2, y2], [x3, y3]] = pts, S = Math.abs(det) / 2, xs = [x1, x2, x3], ys = [y1, y2, y3];
+  const bx0 = Math.min(...xs), bx1 = Math.max(...xs), by0 = Math.min(...ys), by1 = Math.max(...ys);
+  return { text: `Köşeleri A(${x1}, ${y1}), B(${x2}, ${y2}) ve C(${x3}, ${y3}) olan ABC üçgeninin alanı kaç birimkaredir?`, unit: " birimkare", ans: S,
+    wrong: [2 * S, S + 1, S - 1, S + 2, S + 3],
+    fig: (() => { const V = pts.map(([x, y]) => [X(x), Y(y)]), Gc = [(V[0][0] + V[1][0] + V[2][0]) / 3, (V[0][1] + V[1][1] + V[2][1]) / 3];
+      return svg(`<polygon points="${V.join(" ")}" fill="var(--fill)"/>` + '<path d="M20,175 H285 M30,185 V12" stroke-width="1.5"/>' + V.map((v, i) => `<circle cx="${v[0]}" cy="${v[1]}" r="4" fill="currentColor" stroke="none"/>` + tx(v[0] > 200 ? v[0] + 4 : v[0] < 100 ? v[0] - 4 : v[0], v[1] >= Gc[1] ? v[1] + 16 : v[1] - 9, `${"ABC"[i]}(${pts[i][0]},${pts[i][1]})`, v[0] > 200 ? "end" : v[0] < 100 ? "start" : "middle")).join("") + tx(292, 170, "x", "end") + tx(22, 16, "y", "end")); })(),
+    aux: `<rect x="${X(bx0)}" y="${Y(by1)}" width="${X(bx1) - X(bx0)}" height="${Y(by0) - Y(by1)}"/>`,
+    hints: ["Üçgeni çevreleyen bir dikdörtgen düşün.", "Yardımcı çizgi eklendi: üçgeni çevreleyen dikdörtgen. Dikdörtgenin alanından üçgenin dışında kalan dik üçgenlerin alanlarını çıkar.", "Ya da formül: Alan = |x₁(y₂ − y₃) + x₂(y₃ − y₁) + x₃(y₁ − y₂)| / 2."],
+    sol: `Alan = |${x1} · (${sg(y2 - y3)}) + ${x2} · (${sg(y3 - y1)}) + ${x3} · (${sg(y1 - y2)})| / 2 = |${sg(det)}| / 2 = ${S} birimkare.` };
+};
+G.h7 = function (r) {
+  const a = ri(r, 2, 9), v = ri(r, 0, 1), ans = v ? rad(a, 2) : `${a} + ${rad(a, 3)}`;
+  return { text: `ABC üçgeninde m(∠B) = 45°, m(∠C) = 30° ve |AC| = ${2 * a} cm ise |${v ? "AB" : "BC"}| kaç cm’dir?`, unit: " cm", ans,
+    wrong: v ? [rad(a, 3), String(a), rad(2 * a, 2), String(2 * a), rad(a + 1, 2)] : [`${a} + ${rad(a, 2)}`, `${2 * a} + ${rad(a, 3)}`, `${rad(a, 2)} + ${rad(a, 3)}`, String(3 * a), rad(2 * a, 3)],
+    fig: svg(P("125,95 55,165 246.2,165") + tx(80, 159, "45°") + tx(214, 159, "30°") + tx(125, 85, "A") + tx(47, 170, "B", "end") + tx(254, 170, "C", "start") + tx(192, 122, 2 * a + " cm", "start") + (v ? tx(84, 126, "?", "end") : tx(150, 186, "?"))),
+    aux: '<path d="M125,95 V165"/>' + sq(125, 165) + tx(125, 180, "H"),
+    hints: ["45° ve 30° açılar özel dik üçgenleri çağrıştırıyor. Onları elde etmek için bir dikme çiz.", "Yardımcı çizgi eklendi: A’dan BC’ye dikme AH. ABH bir 45-45-90, AHC bir 30-60-90 üçgeni.", v ? `AHC’de hipotenüs ${2 * a}: |AH| = ${a}. ABH’de |AB| hipotenüstür.` : `AHC’de hipotenüs ${2 * a}: |AH| = ${a}, |HC| = ${rad(a, 3)}. ABH’de |BH| = |AH|.`],
+    sol: v ? `A’dan [BC]’ye AH dikmesi çizilir. AHC üçgeni 30-60-90: |AH| = ${2 * a} / 2 = ${a}. ABH üçgeni 45-45-90: |AB| = |AH| · √2 = ${ans} cm.`
+      : `A’dan [BC]’ye AH dikmesi çizilir. AHC üçgeni 30-60-90: |AH| = ${2 * a} / 2 = ${a}, |HC| = ${rad(a, 3)}. ABH üçgeni 45-45-90: |BH| = |AH| = ${a}. |BC| = ${ans} cm.` };
+};
+// ---- Parti 2: çember (açı, uzunluk, çevre, alan) ----
+const piS = k => k === 1 ? "π" : `${k}π`;
+const piM = (k, b) => `${piS(k)} − ${b}`;
+// Matematik açısıyla (saat yönü tersi, y yukarı) çember üzerindeki nokta
+const cp = (deg, R = 80, cx = 150, cy = 100) => [+(cx + R * Math.cos(deg * Math.PI / 180)).toFixed(1), +(cy - R * Math.sin(deg * Math.PI / 180)).toFixed(1)];
+const circ = (c, R, x = "") => `<circle cx="${c[0]}" cy="${c[1]}" r="${(+R).toFixed(1)}" ${x}/>`;
+const dot = p => `<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="currentColor" stroke="none"/>`;
+const seg = (...p) => `<path d="M${p.map(q => q[0] + "," + q[1]).join(" L")}"/>`;
+const unit = (P, Q) => { const dx = Q[0] - P[0], dy = Q[1] - P[1], L = Math.hypot(dx, dy) || 1; return [dx / L, dy / L]; };
+const rmk = (V, P1, P2, s = 10) => { const u = unit(V, P1), w = unit(V, P2), f = v => v.toFixed(1); return `<path d="M${f(V[0] + u[0] * s)},${f(V[1] + u[1] * s)} L${f(V[0] + u[0] * s + w[0] * s)},${f(V[1] + u[1] * s + w[1] * s)} L${f(V[0] + w[0] * s)},${f(V[1] + w[1] * s)}" stroke-width="1.5"/>`; };
+// Açının içine, açıortay yönünde etiket
+const angLbl = (V, P1, P2, s, d = 22) => { const u = unit(V, P1), w = unit(V, P2); let bx = u[0] + w[0], by = u[1] + w[1]; const L = Math.hypot(bx, by) || 1; bx /= L; by /= L; return tx(+(V[0] + bx * d).toFixed(1), +(V[1] + by * d + 4).toFixed(1), s); };
+// Doğru parçasının yanına (normal yönde) etiket; side = ±1
+const sideLbl = (P, Q, s, side = 1, d = 10) => { const u = unit(P, Q), n = [-u[1] * side, u[0] * side], M = mid(P, Q); return tx(+(M[0] + n[0] * d).toFixed(1), +(M[1] + n[1] * d + 4).toFixed(1), s, n[0] > 0.4 ? "start" : n[0] < -0.4 ? "end" : "middle"); };
+const ARC = (A, B, R, large, sw, x = "") => `<path d="M${A[0]},${A[1]} A${R.toFixed(1)},${R.toFixed(1)} 0 ${large} ${sw} ${B[0]},${B[1]}" ${x}/>`;
+const PEN = 'stroke="var(--pencil)" stroke-width="3.5"';
+const CIRF = (c, R) => circ(c, R, 'fill="var(--fill)"');
+G.e12 = function (r) {
+  const k = ri(r, 20, 75), v = ri(r, 0, 1), O = [150, 100], A = cp(270 - k), B = cp(270 + k), C = cp(90);
+  return { text: v ? `O merkezli çemberde m(∠ACB) = ${k}° ise m(∠AOB) = x kaç derecedir?` : `O merkezli çemberde m(∠AOB) = ${2 * k}° ise m(∠ACB) = x kaç derecedir?`, unit: "°", ans: v ? 2 * k : k,
+    wrong: v ? [k, 180 - k, 360 - 2 * k, 2 * k + 10, 2 * k - 10] : [2 * k, 180 - 2 * k, 90 - k, k + 10, 180 - k],
+    fig: svg(CIRF(O, 80) + seg(A, O, B) + seg(A, C, B) + dot(O) + tx(150, 90, "O") + lbl(A, O, "A") + lbl(B, O, "B") + lbl(C, O, "C") + angLbl(O, A, B, v ? "x" : 2 * k + "°", 20) + angLbl(C, A, B, v ? k + "°" : "x", 30)),
+    hints: ["∠ACB ve ∠AOB aynı yayı, yani AB yayını görüyor.", "Çevre açı, aynı yayı gören merkez açının yarısıdır.", v ? `Merkez açı, çevre açının iki katı: 2 × ${k}.` : `x = ${2 * k} / 2.`],
+    sol: v ? `∠ACB çevre açı, ∠AOB merkez açı ve ikisi de AB yayını görüyor. Merkez açı çevre açının iki katıdır: x = 2 · ${k} = ${2 * k}°.` : `∠AOB merkez açı, ∠ACB çevre açı ve ikisi de AB yayını görüyor. Çevre açı merkez açının yarısıdır: x = ${2 * k} / 2 = ${k}°.` };
+};
+G.e13 = function (r) {
+  const a = ri(r, 20, 70), O = [150, 100], A = cp(180), B = cp(0), C = cp(2 * a), x = 90 - a;
+  return { text: `[AB] çaplı O merkezli çemberde C noktası çember üzerindedir. m(∠CAB) = ${a}° ise m(∠ABC) = x kaç derecedir?`, unit: "°", ans: x,
+    wrong: [a, 2 * a, 180 - 2 * a, x + 10, x - 10],
+    fig: svg(CIRF(O, 80) + seg(A, B) + seg(A, C, B) + dot(O) + tx(150, 116, "O") + lbl(A, O, "A") + lbl(B, O, "B") + lbl(C, O, "C") + angLbl(A, C, B, a + "°", 30) + angLbl(B, A, C, "x", 26)),
+    aux: rmk(C, A, B),
+    hints: ["[AB] çemberin çapı. Çapı gören çevre açı kaç derecedir?", "Yardımcı işaret eklendi: çapı gören çevre açı 90°, yani m(∠ACB) = 90°.", `ABC üçgeninde x = 180 − 90 − ${a}.`],
+    sol: `Çapı gören çevre açı 90° olduğundan m(∠ACB) = 90°. ABC üçgeninde x = 180 − 90 − ${a} = ${x}°.` };
+};
+G.e14 = function (r) {
+  const v = ri(r, 0, 1), O = [150, 100], A = cp(200), B = cp(110), C = cp(20), D = cp(290), base = CIRF(O, 80) + `<polygon points="${A} ${B} ${C} ${D}" fill="none"/>` + lbl(A, O, "A") + lbl(B, O, "B") + lbl(C, O, "C") + lbl(D, O, "D");
+  if (!v) {
+    const a = ri(r, 60, 130), x = 180 - a;
+    return { text: `ABCD dörtgeninin köşeleri çember üzerindedir. m(∠A) = ${a}° ise m(∠C) = x kaç derecedir?`, unit: "°", ans: x,
+      wrong: [a, x + 10, x - 10, x + 20, 2 * x],
+      fig: svg(base + angLbl(A, B, D, a + "°", 26) + angLbl(C, B, D, "x", 24)),
+      hints: ["Köşeleri çember üzerinde olan dörtgene kirişler dörtgeni denir.", "Kirişler dörtgeninde karşılıklı açıların toplamı 180°’dir.", `x + ${a} = 180.`],
+      sol: `Kirişler dörtgeninde karşılıklı açılar bütünlerdir: x = 180 − ${a} = ${x}°.` };
+  }
+  const x = ri(r, 20, 40), p = 5 * ri(r, 1, 4), q = 180 - 3 * x - p;
+  return { text: `ABCD dörtgeninin köşeleri çember üzerindedir. m(∠A) = (2x + ${p})°, m(∠C) = (x + ${q})° ise x kaç derecedir?`, unit: "°", ans: x,
+    wrong: [x + 5, x - 5, x + 10, 2 * x + p],
+    fig: svg(base + angLbl(A, B, D, `2x+${p}`, 30) + angLbl(C, B, D, `x+${q}`, 30)),
+    hints: ["Köşeleri çember üzerinde olan dörtgene kirişler dörtgeni denir.", "Kirişler dörtgeninde karşılıklı açıların toplamı 180°’dir.", `2x + ${p} + x + ${q} = 180 ⇒ 3x = ${180 - p - q}.`],
+    sol: `Karşılıklı açılar bütünler: (2x + ${p}) + (x + ${q}) = 180 ⇒ 3x = ${3 * x} ⇒ x = ${x}°.` };
+};
+G.e15 = function (r) {
+  const [a, b, c] = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [6, 8, 10]][ri(r, 0, 4)], k = c <= 10 ? ri(r, 1, 2) : 1, v = ri(r, 0, 1);
+  const R0 = a * k, t = b * k, d = c * k, O = [95, 100], P = [235, 100], Rp = 140 * a / c, th = Math.acos(a / c), T = [+(O[0] + Rp * Math.cos(th)).toFixed(1), +(O[1] - Rp * Math.sin(th)).toFixed(1)];
+  return { text: v ? `O merkezli çemberin yarıçapı ${R0} cm’dir. Dışarıdaki P noktasından çizilen teğet çembere T noktasında değiyor. |PT| = ${t} cm ise |OP| kaç cm’dir?` : `O merkezli çemberin yarıçapı ${R0} cm’dir. Dışarıdaki P noktasından çizilen teğet çembere T noktasında değiyor. |OP| = ${d} cm ise |PT| kaç cm’dir?`, unit: " cm", ans: v ? d : t,
+    wrong: v ? [R0 + t, d + 1, d - 1, d + 2] : [d - R0, t + 1, t - 1, t + 2, d + R0],
+    fig: svg(CIRF(O, Rp) + seg(O, T, P) + seg(O, P) + dot(O) + dot(T) + dot(P) + tx(O[0], O[1] + 16, "O") + lbl(T, O, "T") + tx(P[0] + 8, P[1] + 4, "P", "start") + sideLbl(O, T, R0, 1) + sideLbl(T, P, v ? t : "?", -1, 9) + tx((O[0] + P[0]) / 2 + 20, P[1] + 16, v ? "?" : d)),
+    aux: rmk(T, O, P),
+    hints: ["Yarıçap ile teğet arasındaki açıyı düşün.", "Yardımcı işaret eklendi: teğet, değme noktasındaki yarıçapa diktir. OTP bir dik üçgen.", v ? `|OP|² = ${R0}² + ${t}².` : `|PT|² = ${d}² − ${R0}².`],
+    sol: v ? `OT ⊥ PT. Pisagor: |OP|² = ${R0}² + ${t}² = ${d * d}, |OP| = ${d} cm.` : `OT ⊥ PT. Pisagor: |PT|² = ${d}² − ${R0}² = ${t * t}, |PT| = ${t} cm.` };
+};
+G.e16 = function (r) {
+  const x = ri(r, 2, 9), p = ri(r, 1, 5), q = x + p, ans = 2 * x + p, O = [195, 100], P = [45, 100], th = Math.acos(60 / 150), A = cp(180 - th * 180 / Math.PI, 60, 195, 100), B = cp(180 + th * 180 / Math.PI, 60, 195, 100);
+  return { text: `P noktasından çizilen teğetler çembere A ve B noktalarında değiyor. |PA| = (2x + ${p}) cm, |PB| = (x + ${q}) cm ise |PA| kaç cm’dir?`, unit: " cm", ans,
+    wrong: [x, q + 1, ans + 1, ans - 1, ans + 2],
+    fig: svg(CIRF(O, 60) + seg(A, P, B) + dot(P) + dot(A) + dot(B) + tx(P[0] - 8, P[1] + 4, "P", "end") + lbl(A, O, "A") + lbl(B, O, "B") + sideLbl(P, A, `2x + ${p}`, -1, 10) + sideLbl(P, B, `x + ${q}`, 1, 10)),
+    hints: ["Dışarıdaki bir noktadan çembere çizilen iki teğet parçasını karşılaştır.", "Bir noktadan çembere çizilen teğet parçaları eşittir: |PA| = |PB|.", `2x + ${p} = x + ${q} ⇒ x = ${x}.`],
+    sol: `Teğet parçaları eşit: 2x + ${p} = x + ${q} ⇒ x = ${x}. |PA| = 2 · ${x} + ${p} = ${ans} cm.` };
+};
+// Teğetler dörtgeni: köşelerden teğet uzunlukları t[0..3] (A, B, C, D) ile gerçek şekil
+function tanQuad(t) {
+  let lo = 0.01, hi = 100; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2, s = t.reduce((a, x) => a + Math.atan(x / m), 0); if (s > Math.PI) lo = m; else hi = m; }
+  const rr = (lo + hi) / 2, be = t.map(x => Math.atan(x / rr)); let ph = 3 * Math.PI / 4; const V = [];
+  for (let i = 0; i < 4; i++) { if (i) ph -= be[i - 1] + be[i]; const L = Math.hypot(rr, t[i]); V.push([L * Math.cos(ph), L * Math.sin(ph)]); }
+  const xs = V.map(p => p[0]), ys = V.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), k = Math.min(230 / (x1 - x0), 160 / (y1 - y0));
+  const m = p => [+(150 + (p[0] - (x0 + x1) / 2) * k).toFixed(1), +(100 - (p[1] - (y0 + y1) / 2) * k).toFixed(1)];
+  return { V: V.map(m), I: m([0, 0]), R: rr * k };
+}
+G.e17 = function (r) {
+  const t = [0, 1, 2, 3].map(() => ri(r, 3, 8)), AB = t[0] + t[1], BC = t[1] + t[2], CD = t[2] + t[3], ans = t[3] + t[0], Q = tanQuad(t), [A, B, C, D] = Q.V;
+  return { text: `ABCD dörtgeninin dört kenarı da içteki çembere teğettir. |AB| = ${AB} cm, |BC| = ${BC} cm, |CD| = ${CD} cm ise |DA| kaç cm’dir?`, unit: " cm", ans,
+    wrong: [ans + 1, ans - 1, ans + 2, CD, AB + BC - CD + 2],
+    fig: svg(`<polygon points="${A} ${B} ${C} ${D}" fill="var(--fill)"/>` + circ(Q.I, Q.R, 'stroke="var(--pencil)" stroke-width="2.5"') + lbl(A, Q.I, "A") + lbl(B, Q.I, "B") + lbl(C, Q.I, "C") + lbl(D, Q.I, "D") + lbl(mid(A, B), Q.I, AB, 10) + lbl(mid(B, C), Q.I, BC, 10) + lbl(mid(C, D), Q.I, CD, 10) + lbl(mid(D, A), Q.I, "?", 10)),
+    hints: ["Bir köşeden çembere çizilen iki teğet parçası eşittir.", "Teğet parçalarını topla: karşılıklı kenarların toplamları eşit çıkar. |AB| + |CD| = |BC| + |DA|.", `${AB} + ${CD} = ${BC} + |DA|.`],
+    sol: `Her köşeden çizilen teğet parçaları eşit olduğundan karşılıklı kenarların toplamı eşittir: |AB| + |CD| = |BC| + |DA|. ${AB} + ${CD} = ${BC} + |DA| ⇒ |DA| = ${ans} cm.` };
+};
+G.e18 = function (r) {
+  const M = { 30: 6, 45: 4, 60: 3, 90: 2, 120: 3, 135: 4, 150: 6, 240: 3, 270: 2 }, al = +Object.keys(M)[ri(r, 0, 8)], m = M[al];
+  let R0 = m * ri(r, 1, Math.floor(18 / m)); if (R0 * al / 180 < 2) R0 += m;
+  const k = R0 * al / 180, O = [150, 105], s0 = 90 - al / 2, A = cp(s0, 80, 150, 105), B = cp(s0 + al, 80, 150, 105);
+  return { text: `Yarıçapı ${R0} cm olan çemberde ${al}°’lik merkez açının gördüğü yayın uzunluğu kaç cm’dir?`, unit: " cm", ans: piS(k),
+    wrong: [piS(2 * k), piS(k + 1), piS(k + 2), piS(3 * k)],
+    fig: svg(circ(O, 80, 'stroke-dasharray="4 5" stroke-width="1.5"') + seg(A, O, B) + ARC(A, B, 80, al > 180 ? 1 : 0, 0, PEN) + dot(O) + tx(O[0], O[1] + 16, "O") + tx(...cp(s0 + al / 2, al > 180 ? 22 : 24, 150, 105).map((v, i) => i ? v + 4 : v), al + "°") + sideLbl(O, A, R0, -1) + lbl(cp(s0 + al / 2, 80, 150, 105), O, "?", 12)),
+    hints: ["Yay, çemberin bir parçasıdır. Çemberin hangi kesri?", "Yay uzunluğu = 2πr × (α / 360).", `Çemberin tamamı 2π · ${R0} = ${2 * R0}π. Bunun ${al}/360’ı.`],
+    sol: `Yay uzunluğu = 2π · ${R0} · ${al} / 360 = ${piS(k)} cm.` };
+};
+const ringP = (c, R, r0) => `<path fill-rule="evenodd" fill="var(--fill)" d="M${c[0] - R},${c[1]} a${R},${R} 0 1,0 ${2 * R},0 a${R},${R} 0 1,0 ${-2 * R},0 Z M${c[0] - r0},${c[1]} a${r0},${r0} 0 1,0 ${2 * r0},0 a${r0},${r0} 0 1,0 ${-2 * r0},0 Z"/>`;
+G.e19 = function (r) {
+  const R0 = ri(r, 4, 12), r0 = ri(r, 2, R0 - 1), k = R0 * R0 - r0 * r0, O = [150, 100], rp = +(85 * r0 / R0).toFixed(1), A = cp(30, 85), B = cp(-40, rp);
+  return { text: `Merkezleri aynı olan iki çemberin yarıçapları ${R0} cm ve ${r0} cm’dir. İki çember arasında kalan bölgenin alanı kaç cm²’dir?`, unit: " cm²", ans: piS(k),
+    wrong: [piS((R0 - r0) ** 2), piS(R0 * R0 + r0 * r0), piS(R0 * R0), piS(2 * k)],
+    fig: svg(ringP(O, 85, rp) + seg(O, A) + seg(O, B) + dot(O) + tx(150, 92, "O") + sideLbl(O, A, R0, -1) + sideLbl(O, B, r0, 1)),
+    hints: ["Büyük dairenin alanından küçük dairenin alanını çıkar.", "Daire alanı = πr².", `π · ${R0}² − π · ${r0}² = ${R0 * R0}π − ${r0 * r0}π.`],
+    sol: `Alan = π · ${R0}² − π · ${r0}² = ${R0 * R0}π − ${r0 * r0}π = ${piS(k)} cm².` };
+};
+G.m13 = function (r) {
+  const k = ri(r, 25, 75), v = ri(r, 0, 1), O = [150, 88], R = 68, A = cp(270, R, 150, 88), B = cp(270 + 2 * k, R, 150, 88), C = cp(90 + k, R, 150, 88), T1 = [40, A[1]], T2 = [262, A[1]];
+  return { text: v ? `Şekilde d doğrusu çembere A noktasında teğettir. C çember üzerinde ve m(∠ACB) = ${k}° ise d ile [AB] arasındaki x açısı kaç derecedir?` : `Şekilde d doğrusu çembere A noktasında teğettir. Boyalı AB yayının ölçüsü ${2 * k}° ise d ile [AB] arasındaki x açısı kaç derecedir?`, unit: "°", ans: k,
+    wrong: [2 * k, 180 - 2 * k, 90 - k, k + 10, 180 - k],
+    fig: svg(CIRF(O, R) + seg(T1, T2) + seg(A, B) + (v ? seg(A, C, B) + lbl(C, O, "C") + angLbl(C, A, B, k + "°", 26) : ARC(A, B, R, 0, 0, PEN) + lbl(cp(270 + k, R, 150, 88), O, 2 * k + "°", 12)) + dot(A) + tx(A[0], A[1] + 16, "A") + lbl(B, O, "B") + tx(258, A[1] - 6, "d", "end") + angLbl(A, T2, B, "x", 30)),
+    hints: ["Teğet ile kiriş arasındaki açı hangi yayı görüyor?", "Teğet–kiriş açısı, gördüğü yayın yarısıdır. Aynı yayı gören çevre açıya da eşittir.", v ? "x ile ∠ACB aynı AB yayını görüyor." : `x = ${2 * k} / 2.`],
+    sol: v ? `Teğet–kiriş açısı x ile çevre açı ∠ACB aynı AB yayını görür, ikisi de bu yayın yarısıdır: x = ${k}°.` : `Teğet–kiriş açısı gördüğü yayın yarısıdır: x = ${2 * k} / 2 = ${k}°.` };
+};
+G.m14 = function (r) {
+  const a = 2 * ri(r, 20, 70); let b = 2 * ri(r, 20, 70); if (a + b > 280) b = 280 - a;
+  const m = (360 - a - b) / 2, R = 75, O = [150, 100], A = cp(90 + a / 2, R), B = cp(90 - a / 2, R), C = cp(90 - a / 2 - m, R), D = cp(90 - a / 2 - m - b, R), x = (a + b) / 2;
+  const den = (A[0] - C[0]) * (B[1] - D[1]) - (A[1] - C[1]) * (B[0] - D[0]), tt = ((A[0] - B[0]) * (B[1] - D[1]) - (A[1] - B[1]) * (B[0] - D[0])) / den, E = [+(A[0] + tt * (C[0] - A[0])).toFixed(1), +(A[1] + tt * (C[1] - A[1])).toFixed(1)];
+  return { text: `Çemberde [AC] ve [BD] kirişleri E noktasında kesişiyor. m(AB yayı) = ${a}°, m(CD yayı) = ${b}° ise m(∠AEB) = x kaç derecedir?`, unit: "°", ans: x,
+    wrong: [a + b, 180 - x, x + 10, x - 10, x + 20],
+    fig: svg(CIRF(O, R) + ARC(A, B, R, 0, 1, PEN) + ARC(C, D, R, 0, 1, PEN) + seg(A, C) + seg(B, D) + dot(E) + lbl(A, O, "A") + lbl(B, O, "B") + lbl(C, O, "C") + lbl(D, O, "D") + angLbl(E, A, B, "x", 16) + tx(150, 100 - R - 6, a + "°") + tx(150, 100 + R + 16, b + "°") + tx(E[0] + 10, E[1] + 16, "E", "start")),
+    hints: ["Kesişen iki kirişin oluşturduğu açı, karşısındaki yaylarla ilişkili.", "Çemberin içinde kesişen kirişlerin açısı, gördüğü iki yayın toplamının yarısıdır.", `x = (${a} + ${b}) / 2.`],
+    sol: `İç açı kuralı: x = (m(AB) + m(CD)) / 2 = (${a} + ${b}) / 2 = ${x}°.` };
+};
+G.m15 = function (r) {
+  const a = 2 * ri(r, 50, 90), b = 2 * ri(r, Math.max(10, a / 2 - 45), a / 2 - 20), x = (a - b) / 2, v = ri(r, 0, 1), rd = d => d * Math.PI / 180;
+  const uA = [Math.cos(rd(180 - b / 2)), Math.sin(rd(180 - b / 2))], uB = [Math.cos(rd(a / 2)), Math.sin(rd(a / 2))], xP = uA[0] - uA[1] * (uB[0] - uA[0]) / (uB[1] - uA[1]);
+  const R = Math.min(78, 245 / (1 - xP)), cx = 272 - R, mp = p => [+(cx + p[0] * R).toFixed(1), +(100 - p[1] * R).toFixed(1)], O = [cx, 100];
+  const P = mp([xP, 0]), A = mp(uA), B = mp(uB), C = mp([uA[0], -uA[1]]), D = mp([uB[0], -uB[1]]);
+  return { text: v ? `P noktasından çizilen iki kesen çemberi A, B ve C, D noktalarında kesiyor. m(BD yayı) = ${a}°, m(∠BPD) = ${x}° ise m(AC yayı) = y kaç derecedir?` : `P noktasından çizilen iki kesen çemberi A, B ve C, D noktalarında kesiyor. m(BD yayı) = ${a}°, m(AC yayı) = ${b}° ise m(∠BPD) = x kaç derecedir?`, unit: "°", ans: v ? b : x,
+    wrong: v ? [a - x, 2 * x, b + 10, b + 20, a - b] : [(a + b) / 2, a - b, x + 10, x - 10, 180 - a / 2],
+    fig: svg(CIRF(O, R) + ARC(B, D, R, 0, 1, PEN) + ARC(A, C, R, 0, 0, PEN) + seg(P, B) + seg(P, D) + dot(P) + tx(P[0] - 6, P[1] + 4, "P", "end") + lbl(A, O, "A", 10) + lbl(B, O, "B", 10) + lbl(C, O, "C", 10) + lbl(D, O, "D", 10) + angLbl(P, B, D, v ? x + "°" : "x", 30) + tx(cx + R - 10, 104, a + "°", "end") + tx(cx - R + 10, 104, v ? "y" : b + "°", "start")),
+    hints: ["Açının köşesi çemberin dışında. Açı, gördüğü iki yayla ilişkili.", "Dış açı kuralı: açı, uzak yay ile yakın yayın farkının yarısıdır.", v ? `${x} = (${a} − y) / 2.` : `x = (${a} − ${b}) / 2.`],
+    sol: v ? `Dış açı: m(∠BPD) = (m(BD) − m(AC)) / 2 ⇒ ${x} = (${a} − y) / 2 ⇒ y = ${a} − ${2 * x} = ${b}°.` : `Dış açı: x = (m(BD) − m(AC)) / 2 = (${a} − ${b}) / 2 = ${x}°.` };
+};
+G.m16 = function (r) {
+  const c = 2 * ri(r, 30, 70), v = ri(r, 0, 1), x = 180 - c, h = c / 2 * Math.PI / 180, R = Math.min(70, 245 / (1 / Math.cos(h) + 1)), Ox = 272 - R, O = [+Ox.toFixed(1), 100], P = [+(Ox - R / Math.cos(h)).toFixed(1), 100], A = cp(180 - c / 2, R, Ox, 100), B = cp(180 + c / 2, R, Ox, 100);
+  return { text: v ? `P noktasından çizilen teğetler O merkezli çembere A ve B noktalarında değiyor. m(∠APB) = ${x}° ise m(∠AOB) = y kaç derecedir?` : `P noktasından çizilen teğetler O merkezli çembere A ve B noktalarında değiyor. m(∠AOB) = ${c}° ise m(∠APB) = x kaç derecedir?`, unit: "°", ans: v ? c : x,
+    wrong: v ? [x, 180 - x / 2, c + 10, c - 10, 360 - c] : [c, c / 2, 180 - c / 2, x + 10, x - 10],
+    fig: svg(CIRF(O, R) + seg(A, P, B) + seg(A, O, B) + dot(O) + dot(P) + tx(O[0] + 8, O[1] + 4, "O", "start") + tx(P[0] - 6, P[1] + 4, "P", "end") + lbl(A, O, "A") + lbl(B, O, "B") + angLbl(O, A, B, v ? "y" : c + "°", 20) + angLbl(P, A, B, v ? x + "°" : "x", 30)),
+    aux: rmk(A, O, P) + rmk(B, O, P),
+    hints: ["OAPB dörtgeninin açılarını düşün.", "Yardımcı işaret eklendi: teğet, değme noktasındaki yarıçapa diktir. A ve B açıları 90°.", v ? `Dörtgenin açıları toplamı 360°: ${x} + 90 + 90 + y = 360.` : `Dörtgenin açıları toplamı 360°: x + 90 + 90 + ${c} = 360.`],
+    sol: v ? `OA ⊥ PA ve OB ⊥ PB. OAPB dörtgeninde ${x} + 90 + 90 + y = 360 ⇒ y = ${c}°.` : `OA ⊥ PA ve OB ⊥ PB. OAPB dörtgeninde x + 90 + 90 + ${c} = 360 ⇒ x = ${x}°.` };
+};
+G.m17 = function (r) {
+  const a = 2 * ri(r, 20, 80); let b = 2 * ri(r, 20, 80); if (a + b > 300) b = 300 - a;
+  const x = (360 - a - b) / 2, R = 78, O = [150, 100], A = cp(90 + a / 2, R), B = cp(90 - a / 2, R), C = cp(270 - b / 2, R), D = cp(270 + b / 2, R);
+  return { text: `Çemberde [AB] ∥ [CD]. m(AB yayı) = ${a}°, m(CD yayı) = ${b}° ise m(AC yayı) = x kaç derecedir?`, unit: "°", ans: x,
+    wrong: [360 - a - b, (a + b) / 2, x + 10, x - 10, 180 - x],
+    fig: svg(CIRF(O, R) + seg(A, B) + seg(C, D) + ARC(A, C, R, 0, 0, PEN) + lbl(A, O, "A") + lbl(B, O, "B") + lbl(C, O, "C") + lbl(D, O, "D") + tx(150, 100 - R - 6, a + "°") + tx(150, 100 + R + 16, b + "°") + tx(150 - R - 8, 104, "x", "end")),
+    hints: ["Paralel iki kirişin arasında kalan iki yayı karşılaştır.", "Paralel kirişler arasında kalan yaylar eşittir: m(AC) = m(BD) = x.", `${a} + ${b} + 2x = 360.`],
+    sol: `Paralel kirişler arasındaki yaylar eşit: m(AC) = m(BD) = x. Tüm çember 360°: ${a} + ${b} + 2x = 360 ⇒ x = ${x}°.` };
+};
+G.m18 = function (r) {
+  const v = ri(r, 0, 1);
+  const [p, q] = v ? [[1, 9], [2, 8], [4, 16], [2, 18], [9, 25], [1, 25], [8, 18], [3, 27]][ri(r, 0, 7)] : [[1, 9], [4, 9], [2, 8], [3, 12], [4, 16], [9, 16], [1, 4], [2, 18], [8, 18], [4, 25], [5, 20], [3, 27]][ri(r, 0, 11)];
+  const h = Math.round(Math.sqrt(p * q)), n = p + q, A = [40, 175], B = [260, 175], O = [150, 175], H = [+(40 + 220 * p / n).toFixed(1), 175], C = [H[0], +(175 - 220 * h / n).toFixed(1)], R0 = n / 2;
+  return { text: v ? `[AB] çaplı yarım çemberde C noktası yay üzerinde ve [CH] ⊥ [AB]. |AH| = ${p} cm, |CH| = ${h} cm ise yarım çemberin yarıçapı kaç cm’dir?` : `[AB] çaplı yarım çemberde C noktası yay üzerinde ve [CH] ⊥ [AB]. |AH| = ${p} cm, |HB| = ${q} cm ise |CH| kaç cm’dir?`, unit: " cm", ans: v ? R0 : h,
+    wrong: v ? [n, R0 + 1, R0 - 1, h, R0 + 2] : [h + 1, h - 1, h + 2, n],
+    fig: svg(`<path d="M40,175 A110,110 0 0 1 260,175 Z" fill="var(--fill)"/>` + seg(C, H) + sq(H[0], 175, p < q ? 1 : -1) + dot(C) + tx(32, 179, "A", "end") + tx(268, 179, "B", "start") + tx(C[0], C[1] - 8, "C") + tx(H[0], 190, "H") + tx((40 + H[0]) / 2, 168, p) + (v ? tx(150, 190, "O") + dot(O) : tx((H[0] + 260) / 2, 168, q)) + tx(p < q ? H[0] + 6 : H[0] - 6, (175 + C[1]) / 2, v ? h : "?", p < q ? "start" : "end")),
+    aux: seg(A, C, B) + rmk(C, A, B),
+    hints: ["C’yi A ve B ile birleştir. Çapı gören çevre açı kaç derecedir?", "Yardımcı çizgi eklendi: ∠ACB = 90°. Bu dik üçgende hipotenüse inen yükseklik için Öklit: |CH|² = |AH| · |HB|.", v ? `${h}² = ${p} · |HB| ⇒ |HB| = ${q}. Çap = ${p} + ${q}.` : `|CH|² = ${p} · ${q}.`],
+    sol: v ? `Çapı gören açı 90° olduğundan ACB dik üçgen. Öklit: |CH|² = |AH| · |HB| ⇒ ${h * h} = ${p} · |HB| ⇒ |HB| = ${q}. Çap = ${n}, yarıçap = ${R0} cm.` : `Çapı gören açı 90° olduğundan ACB dik üçgen. Öklit: |CH|² = ${p} · ${q} = ${p * q}, |CH| = ${h} cm.` };
+};
+// İçten kesişen iki kiriş (E içeride): |AE|=a, |EB|=b, |CE|=c, |ED|=d gerçek ölçekte
+function chordFig(a, b, c, d) {
+  const e = Math.max(Math.abs(b - a), Math.abs(d - c)) / 2 + 0.12 * Math.sqrt(a * b), R = Math.sqrt(e * e + a * b), f1 = Math.acos((b - a) / (2 * e)), f2 = -Math.acos((d - c) / (2 * e));
+  const s = 80 / R, m = p => [+(150 + (p[0] - e) * s).toFixed(1), +(100 - p[1] * s).toFixed(1)], u1 = [Math.cos(f1), Math.sin(f1)], u2 = [Math.cos(f2), Math.sin(f2)];
+  return { O: [150, 100], E: m([0, 0]), A: m([-a * u1[0], -a * u1[1]]), B: m([b * u1[0], b * u1[1]]), C: m([-c * u2[0], -c * u2[1]]), D: m([d * u2[0], d * u2[1]]) };
+}
+G.m19 = function (r) {
+  let a = ri(r, 2, 8), b = ri(r, 2, 9), cs = []; for (let c = 2; c <= 12; c++) if ((a * b) % c === 0 && c !== a && c !== b && a * b / c <= 14 && a * b / c !== c) cs.push(c);
+  if (!cs.length) { a = 4; b = 6; cs = [3]; }
+  const c = cs[ri(r, 0, cs.length - 1)], x = a * b / c, F = chordFig(a, b, c, x);
+  return { text: `Çemberde [AB] ve [CD] kirişleri E noktasında kesişiyor. |AE| = ${a} cm, |EB| = ${b} cm, |CE| = ${c} cm ise |ED| kaç cm’dir?`, unit: " cm", ans: x,
+    wrong: [x + 1, x + 2, x + 3, a + b - c, x - 1].filter(w => w > 0),
+    fig: svg(CIRF(F.O, 80) + seg(F.A, F.B) + seg(F.C, F.D) + dot(F.E) + lbl(F.A, F.O, "A") + lbl(F.B, F.O, "B") + lbl(F.C, F.O, "C") + lbl(F.D, F.O, "D") + tx(F.E[0] + 10, F.E[1] + 4, "E", "start") + sideLbl(F.A, F.E, a, 1) + sideLbl(F.E, F.B, b, 1) + sideLbl(F.C, F.E, c, -1) + sideLbl(F.E, F.D, "?", -1)),
+    hints: ["Kesişen iki kirişin parçaları arasında bir çarpım ilişkisi var.", "Kirişler kesişince parçaların çarpımları eşittir: |AE| · |EB| = |CE| · |ED|.", `${a} · ${b} = ${c} · x.`],
+    sol: `|AE| · |EB| = |CE| · |ED| ⇒ ${a} · ${b} = ${c} · x ⇒ x = ${a * b} / ${c} = ${x} cm.` };
+};
+// Dış noktadan iki doğru: P'den uzaklıklar; L1: [t1, t2] kesim noktaları; L2: kesen [t3, t4] ya da teğet [t]
+function extFig(L1, L2, R) {
+  const pw = L1[0] * L1[1], e = Math.sqrt(pw + R * R), s = Math.min(235 / (e + R), 82 / R), m = p => [+(28 + p[0] * s).toFixed(1), +(100 - p[1] * s).toFixed(1)];
+  const ang = L => L.length === 2 ? Math.acos((L[0] + L[1]) / 2 / e) : Math.acos(L[0] / e);
+  const f1 = ang(L1), f2 = -ang(L2), u = f => [Math.cos(f), Math.sin(f)], U1 = u(f1), U2 = u(f2);
+  return { P: m([0, 0]), O: m([e, 0]), R: R * s, p1: L1.map(t => m([t * U1[0], t * U1[1]])), p2: L2.map(t => m([t * U2[0], t * U2[1]])) };
+}
+G.m20 = function (r) {
+  let a = ri(r, 2, 6), m = ri(r, 2, 8), pw = a * (a + m), cs = []; for (let c = 2; c * c < pw; c++) if (pw % c === 0 && c !== a && pw / c - c >= 1 && pw / c - c <= 9) cs.push(c);
+  if (!cs.length) { a = 3; m = 5; pw = 24; cs = [4]; }
+  const c = cs[ri(r, 0, cs.length - 1)], PD = pw / c, n = PD - c, F = extFig([a, a + m], [c, PD], Math.max(m, n) / 2 * 1.1 + 0.3), [A, B] = F.p1, [C, D] = F.p2;
+  return { text: `P noktasından çizilen iki kesen çemberi A, B ve C, D noktalarında kesiyor. |PA| = ${a} cm, |AB| = ${m} cm, |PC| = ${c} cm ise |CD| kaç cm’dir?`, unit: " cm", ans: n,
+    wrong: [n + 1, n + 2, n + 3, PD, n - 1].filter(w => w > 0),
+    fig: svg(CIRF(F.O, F.R) + seg(F.P, B) + seg(F.P, D) + dot(F.P) + dot(A) + dot(C) + tx(F.P[0] - 6, F.P[1] + 4, "P", "end") + lbl(A, F.O, "A", 10) + lbl(B, F.O, "B", 10) + lbl(C, F.O, "C", 10) + lbl(D, F.O, "D", 10) + sideLbl(F.P, A, a, -1) + sideLbl(A, B, m, -1) + sideLbl(F.P, C, c, 1) + sideLbl(C, D, "?", 1)),
+    hints: ["Dışarıdaki bir noktadan çizilen iki kesen için bir çarpım eşitliği var.", "|PA| · |PB| = |PC| · |PD|. B ve D uzaktaki kesim noktaları.", `|PB| = ${a + m}. ${a} · ${a + m} = ${c} · |PD|.`],
+    sol: `|PA| · |PB| = |PC| · |PD| ⇒ ${a} · ${a + m} = ${c} · |PD| ⇒ |PD| = ${PD}. |CD| = ${PD} − ${c} = ${n} cm.` };
+};
+G.m21 = function (r) {
+  const [a, b] = [[1, 4], [1, 9], [2, 8], [4, 9], [3, 12], [4, 16], [9, 16], [2, 18], [4, 25], [5, 20], [8, 18], [3, 27], [9, 25], [1, 16]][ri(r, 0, 13)], m = b - a, t = Math.round(Math.sqrt(a * b)), v = ri(r, 0, 1);
+  const F = extFig([a, b], [t], Math.max(m / 2 * 1.2, t * 0.55)), [A, B] = F.p1, [T] = F.p2;
+  return { text: v ? `P noktasından çizilen teğet çembere T noktasında değiyor, kesen ise çemberi A ve B noktalarında kesiyor. |PT| = ${t} cm, |PA| = ${a} cm ise |AB| kaç cm’dir?` : `P noktasından çizilen teğet çembere T noktasında değiyor, kesen ise çemberi A ve B noktalarında kesiyor. |PA| = ${a} cm, |AB| = ${m} cm ise |PT| kaç cm’dir?`, unit: " cm", ans: v ? m : t,
+    wrong: v ? [b, m + 1, m - 1, m + 2, t].filter(w => w > 0) : [t + 1, t - 1, t + 2, b, t + 3].filter(w => w > 0),
+    fig: svg(CIRF(F.O, F.R) + seg(F.P, B) + seg(F.P, T) + dot(F.P) + dot(A) + dot(B) + dot(T) + tx(F.P[0] - 6, F.P[1] + 4, "P", "end") + lbl(A, F.O, "A", 10) + lbl(B, F.O, "B", 10) + lbl(T, F.O, "T", 10) + sideLbl(F.P, A, a, -1) + sideLbl(A, B, v ? "?" : m, -1) + sideLbl(F.P, T, v ? t : "?", 1)),
+    hints: ["Teğet uzunluğu ile kesenin parçaları arasında bir ilişki var.", "|PT|² = |PA| · |PB|. B uzaktaki kesim noktası.", v ? `${t}² = ${a} · |PB| ⇒ |PB| = ${b}.` : `|PB| = ${a} + ${m} = ${b}.`],
+    sol: v ? `|PT|² = |PA| · |PB| ⇒ ${t * t} = ${a} · |PB| ⇒ |PB| = ${b}. |AB| = ${b} − ${a} = ${m} cm.` : `|PB| = ${b}. |PT|² = |PA| · |PB| = ${a} · ${b} = ${a * b}, |PT| = ${t} cm.` };
+};
+G.m22 = function (r) {
+  const r1 = ri(r, 2, 8), r2 = ri(r, 2, 8), r3 = ri(r, 2, 8), a = r2 + r3, b = r1 + r3, c = r1 + r2;
+  const ax = (c * c + a * a - b * b) / (2 * a), ay = Math.sqrt(c * c - ax * ax), pts = [[ax, ay, r1], [0, 0, r2], [a, 0, r3]];
+  const x0 = Math.min(...pts.map(p => p[0] - p[2])), x1 = Math.max(...pts.map(p => p[0] + p[2])), y0 = Math.min(...pts.map(p => p[1] - p[2])), y1 = Math.max(...pts.map(p => p[1] + p[2])), k = Math.min(270 / (x1 - x0), 180 / (y1 - y0));
+  const m = p => [+(150 + (p[0] - (x0 + x1) / 2) * k).toFixed(1), +(100 - (p[1] - (y0 + y1) / 2) * k).toFixed(1)], [A, B, C] = pts.map(m), Gc = [(A[0] + B[0] + C[0]) / 3, (A[1] + B[1] + C[1]) / 3];
+  return { text: `A, B ve C merkezli üç çember ikişer ikişer dıştan teğettir. |AB| = ${c} cm, |AC| = ${b} cm, |BC| = ${a} cm ise A merkezli çemberin yarıçapı kaç cm’dir?`, unit: " cm", ans: r1,
+    wrong: [r2, r3, r1 + 1, r1 + 2, r1 + 3],
+    fig: svg(pts.map((p, i) => circ([A, B, C][i], p[2] * k, 'fill="var(--fill)" fill-opacity=".6"')).join("") + `<polygon points="${A} ${B} ${C}" stroke-width="1.5"/>` + [A, B, C].map(dot).join("") + [A, B, C].map((p, i) => tx(p[0], p[1] - 7, "ABC"[i])).join("") + lbl(mid(A, B), Gc, c, 8) + lbl(mid(A, C), Gc, b, 8) + lbl(mid(B, C), Gc, a, 8)),
+    hints: ["Dıştan teğet iki çemberin merkezleri arasındaki uzaklık neye eşittir?", "Merkezler arası uzaklık yarıçaplar toplamıdır: |AB| = r₁ + r₂, |AC| = r₁ + r₃, |BC| = r₂ + r₃.", `Üçünü topla: 2(r₁ + r₂ + r₃) = ${a + b + c}. Sonra ${a}’yı çıkar.`],
+    sol: `r₁ + r₂ = ${c}, r₁ + r₃ = ${b}, r₂ + r₃ = ${a}. Toplam: r₁ + r₂ + r₃ = ${(a + b + c) / 2}. r₁ = ${(a + b + c) / 2} − ${a} = ${r1} cm.` };
+};
+const sector = (O, R, s0, al) => { const A = cp(s0, R, O[0], O[1]), B = cp(s0 + al, R, O[0], O[1]); return { A, B, d: `<path d="M${O[0]},${O[1]} L${A[0]},${A[1]} A${R},${R} 0 ${al > 180 ? 1 : 0} 0 ${B[0]},${B[1]} Z" fill="var(--fill)"/>` }; };
+G.m23 = function (r) {
+  const M = { 30: 6, 45: 4, 60: 6, 72: 5, 90: 2, 120: 3, 135: 4, 150: 6, 240: 3, 270: 2 }, al = +Object.keys(M)[ri(r, 0, 9)], mm = M[al], R0 = mm * ri(r, 1, Math.floor(12 / mm)), k = R0 * R0 * al / 360;
+  const O = [150, 105], s0 = 90 - al / 2, S = sector(O, 82, s0, al);
+  return { text: `Yarıçapı ${R0} cm olan dairede merkez açısı ${al}° olan daire diliminin alanı kaç cm²’dir?`, unit: " cm²", ans: piS(k),
+    wrong: [piS(2 * k), piS(R0 * R0), piS(k + 1), piS(k + 2)],
+    fig: svg(circ(O, 82, 'stroke-dasharray="4 5" stroke-width="1.5"') + S.d + dot(O) + tx(...cp(s0 + al / 2 + 180, 14, 150, 105).map((v, i) => i ? v + 4 : v), "O") + tx(...cp(s0 + al / 2, 26, 150, 105).map((v, i) => i ? v + 4 : v), al + "°") + sideLbl(O, S.A, R0, -1)),
+    hints: ["Daire dilimi, dairenin bir kesridir. Hangi kesir?", "Dilim alanı = πr² × (α / 360).", `Dairenin alanı ${R0 * R0}π. Bunun ${al}/360’ı.`],
+    sol: `Dilim alanı = π · ${R0}² · ${al} / 360 = ${R0 * R0}π · ${al} / 360 = ${piS(k)} cm².` };
+};
+G.m24 = function (r) {
+  const R0 = 2 * ri(r, 1, 6), q = R0 * R0, O = [150, 92], A = cp(225, 85, 150, 92), B = cp(315, 85, 150, 92);
+  return { text: `O merkezli, yarıçapı ${R0} cm olan çemberde m(∠AOB) = 90°’dir. [AB] kirişi ile küçük AB yayı arasında kalan boyalı bölgenin alanı kaç cm²’dir?`, unit: " cm²", ans: piM(q / 4, q / 2),
+    wrong: [piM(q / 2, q / 2), piM(q, q / 2), `${piS(q / 4)} + ${q / 2}`, piM(q / 4, q / 4), piM(q / 2, q)],
+    fig: svg(circ(O, 85) + `<path d="M${A[0]},${A[1]} A85,85 0 0 0 ${B[0]},${B[1]} Z" fill="var(--fill)"/>` + seg(A, O, B) + rmk(O, A, B) + dot(O) + tx(150, 82, "O") + lbl(A, O, "A") + lbl(B, O, "B") + sideLbl(O, A, R0, 1)),
+    hints: ["Boyalı bölgeyi, alanını bildiğin iki şeklin farkı olarak düşün.", "Boyalı alan = AOB daire dilimi − AOB üçgeni.", `Dilim: ${q}π / 4 = ${piS(q / 4)}. Üçgen: ${R0} · ${R0} / 2 = ${q / 2}.`],
+    sol: `Çeyrek daire dilimi: π · ${R0}² / 4 = ${piS(q / 4)}. AOB dik üçgeni: ${R0} · ${R0} / 2 = ${q / 2}. Boyalı alan = ${piM(q / 4, q / 2)} cm².` };
+};
+// İki çember ve ortak teğet (dış: ic = false, iç: ic = true)
+function tanFig(R, r0, d, ic) {
+  const k = Math.min(250 / (R + d + r0), 84 / Math.max(R, r0)), O1 = [+(150 - (R + d + r0) * k / 2 + R * k).toFixed(1), 104], O2 = [+(O1[0] + d * k).toFixed(1), 104];
+  const nx = (ic ? R + r0 : R - r0) / d, n = [nx, -Math.sqrt(1 - nx * nx)], f = v => +v.toFixed(1);
+  const A = [f(O1[0] + R * k * n[0]), f(O1[1] + R * k * n[1])], s = ic ? -1 : 1, B = [f(O2[0] + s * r0 * k * n[0]), f(O2[1] + s * r0 * k * n[1])];
+  const H = ic ? [f(O2[0] - (R + r0) * k * n[0]), f(O2[1] - (R + r0) * k * n[1])] : [f(O1[0] + (R - r0) * k * n[0]), f(O1[1] + (R - r0) * k * n[1])];
+  return { O1, O2, A, B, H, R: R * k, r: r0 * k };
+}
+const twoTan = (ic) => function (r) {
+  const L3 = ic ? [[3, 4, 5], [4, 3, 5], [5, 12, 13], [6, 8, 10], [8, 6, 10], [12, 5, 13], [8, 15, 17], [9, 12, 15], [12, 9, 15]] : [[5, 12, 13], [6, 8, 10], [9, 12, 15], [8, 15, 17], [12, 16, 20], [7, 24, 25]];
+  const [p, L, d] = L3[ri(r, 0, L3.length - 1)], v = ri(r, 0, 1);
+  let R0, r0; if (ic) { R0 = ri(r, Math.ceil(p / 2), p - 1); r0 = p - R0; } else { r0 = ri(r, 1, Math.max(1, Math.floor((d - p - 1) / 2))); R0 = r0 + p; }
+  const F = tanFig(R0, r0, d, ic), nm = ic ? "iç" : "dış", fm = ic ? `(${R0} + ${r0})` : `(${R0} − ${r0})`;
+  return { text: v ? `O₁ ve O₂ merkezli çemberlerin yarıçapları ${R0} cm ve ${r0} cm’dir. [AB] ortak ${nm} teğet ve |AB| = ${L} cm ise |O₁O₂| kaç cm’dir?` : `O₁ ve O₂ merkezli çemberlerin yarıçapları ${R0} cm ve ${r0} cm, merkezleri arasındaki uzaklık ${d} cm’dir. [AB] ortak ${nm} teğet olduğuna göre |AB| kaç cm’dir?`, unit: " cm", ans: v ? d : L,
+    wrong: v ? [d + 1, d - 1, d + 2, L + p, R0 + r0 + L] : [L + 1, L - 1, L + 2, d - p, d],
+    fig: svg(CIRF(F.O1, F.R) + CIRF(F.O2, F.r) + seg(F.O1, F.O2) + seg(F.A, F.B) + seg(F.O1, F.A) + seg(F.O2, F.B) + dot(F.O1) + dot(F.O2) + dot(F.A) + dot(F.B) + tx(F.O1[0], F.O1[1] + 15, "O₁") + tx(F.O2[0], F.O2[1] + 15, "O₂") + lbl(F.A, F.O1, "A", 10) + lbl(F.B, F.O2, "B", 10) + sideLbl(F.O1, F.A, R0, -1, 8) + sideLbl(F.O2, F.B, r0, ic ? -1 : 1, 8) + tx((F.O1[0] + F.O2[0]) / 2 + (ic ? 18 : 0), 104 + 15, v ? "?" : d) + sideLbl(F.A, F.B, v ? L : "?", ic ? 1 : -1, 9)),
+    aux: seg(F.O1, F.H) + seg(F.O2, F.H) + rmk(F.H, F.O1, F.O2, 8),
+    hints: ["Teğet, değme noktasındaki yarıçapa diktir. O₁A ve O₂B, AB’ye dik.", `Yardımcı çizgi eklendi: AB’ye paralel çizgi bir dik üçgen oluşturur. Dik kenarlar |AB| ve ${ic ? "R + r" : "R − r"}, hipotenüs |O₁O₂|.`, v ? `|O₁O₂|² = ${L}² + ${fm}².` : `|AB|² = ${d}² − ${fm}².`],
+    sol: v ? `Oluşan dik üçgende dik kenarlar |AB| = ${L} ve ${fm} = ${p}. |O₁O₂|² = ${L}² + ${p}² = ${d * d}, |O₁O₂| = ${d} cm.` : `Oluşan dik üçgende hipotenüs |O₁O₂| = ${d}, bir dik kenar ${fm} = ${p}. |AB|² = ${d}² − ${p}² = ${L * L}, |AB| = ${L} cm.` };
+};
+G.h8 = twoTan(false);
+G.h9 = twoTan(true);
+G.h10 = function (r) {
+  const k = ri(r, 1, 6), v = ri(r, 0, 1), s = 2 * 110 / Math.sqrt(5), x0 = +(150 - s / 2).toFixed(1), x1 = +(150 + s / 2).toFixed(1), yt = +(175 - s).toFixed(1);
+  return { text: v ? `Bir kenarı ${2 * k} cm olan kare, bir kenarı yarım dairenin çapı üzerinde, diğer iki köşesi yay üzerinde olacak şekilde yarım dairenin içine çizilmiştir. Yarım dairenin yarıçapı kaç cm’dir?` : `Yarıçapı ${rad(k, 5)} cm olan yarım dairenin içine, bir kenarı çap üzerinde, diğer iki köşesi yay üzerinde olan bir kare çiziliyor. Karenin alanı kaç cm²’dir?`, unit: v ? " cm" : " cm²", ans: v ? rad(k, 5) : 4 * k * k,
+    wrong: v ? [rad(2 * k, 5), rad(k, 3), String(2 * k), rad(k, 2), String(3 * k)] : [5 * k * k, 2 * k * k, 8 * k * k, 3 * k * k],
+    fig: svg(`<path d="M40,175 A110,110 0 0 1 260,175 Z" fill="none"/>` + `<rect x="${x0}" y="${yt}" width="${(x1 - x0).toFixed(1)}" height="${(175 - yt).toFixed(1)}" fill="var(--fill)"/>` + dot([150, 175]) + tx(150, 190, "O") + (v ? tx(150, yt + 16, 2 * k + " cm") : tx(150, 140, "?") + tx(52, 190, "r = " + rad(k, 5), "start"))),
+    aux: `<path d="M150,175 L${x1},${yt}"/>` + tx(214, 130, "r", "start"),
+    hints: ["O’dan karenin üst köşesine bir yarıçap çiz.", "Yardımcı çizgi eklendi: O, karenin alt kenarının orta noktası. Kenar a ise dik üçgenin dik kenarları a/2 ve a, hipotenüsü r.", v ? `r² = ${k}² + ${2 * k}².` : `a² + (a/2)² = r² = ${5 * k * k}.`],
+    sol: v ? `O, alt kenarın orta noktası. Dik üçgen: r² = ${k}² + ${2 * k}² = ${5 * k * k}, r = ${rad(k, 5)} cm.` : `Kenar a olsun. O alt kenarın orta noktası olduğundan a² + (a/2)² = r² ⇒ (5/4)a² = ${5 * k * k} ⇒ a² = ${4 * k * k}. Karenin alanı ${4 * k * k} cm².` };
+};
+G.h11 = function (r) {
+  const t = ri(r, 2, 12), q = t * t, O = [150, 100], A = [79.9, 148], B = [220.1, 148], T = [150, 148];
+  return { text: `Merkezleri aynı olan iki çemberden büyüğünün [AB] kirişi küçük çembere teğettir. |AB| = ${2 * t} cm ise iki çember arasında kalan bölgenin alanı kaç cm²’dir?`, unit: " cm²", ans: piS(q),
+    wrong: [piS(4 * q), piS(2 * q), String(q), piS(q + t), piS(t)],
+    fig: svg(ringP(O, 85, 48) + seg(A, B) + dot(A) + dot(B) + dot(O) + tx(150, 92, "O") + tx(A[0] - 6, A[1] + 4, "A", "end") + tx(B[0] + 6, B[1] + 4, "B", "start") + tx(150, 164, 2 * t + " cm")),
+    aux: seg(O, A) + seg(O, T) + rmk(T, O, B, 8) + tx(110, 120, "R", "end") + tx(155, 128, "r", "start"),
+    hints: ["Yarıçapları ayrı ayrı bilmiyorsun, ama halka alanı için R² − r² yeterli.", "Yardımcı çizgi eklendi: OT ⊥ AB ve T, AB’nin orta noktası. OTA dik üçgeninde R² − r² = |AT|².", `|AT| = ${t}. Halka alanı = π(R² − r²).`],
+    sol: `Halka alanı π(R² − r²). OT ⊥ AB olduğundan T orta nokta, |AT| = ${t}. OTA dik üçgeninde R² − r² = ${t}² = ${q}. Alan = ${piS(q)} cm².` };
+};
+G.h12 = function (r) {
+  const [a, b, c] = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15], [4, 3, 5], [12, 5, 13], [8, 6, 10], [12, 9, 15]][ri(r, 0, 8)], ans = a * b / 2, s = 180 / c;
+  const A = [60, 178], B = [240, 178], C = [+(60 + a * s * a / c).toFixed(1), +(178 - a * s * b / c).toFixed(1)], ra = (a * s / 2), rb = (b * s / 2);
+  const lune = `<path d="M${A} A${ra.toFixed(1)},${ra.toFixed(1)} 0 0 1 ${C} A90,90 0 0 0 ${A} Z M${C} A${rb.toFixed(1)},${rb.toFixed(1)} 0 0 1 ${B} A90,90 0 0 0 ${C} Z" fill="var(--fill)"/>`;
+  return { text: `ABC dik üçgeninde m(∠C) = 90°, |AC| = ${a} cm, |BC| = ${b} cm. Üçgenin üç kenarı çap kabul edilerek şekildeki yarım çemberler çiziliyor. Boyalı bölgelerin alanları toplamı kaç cm²’dir?`, unit: " cm²", ans,
+    wrong: [a * b, piS(ans), ans + 2, ans + c, ans - 1],
+    fig: svg(lune + `<path d="M${A} A90,90 0 0 1 ${B}" stroke-width="1.5" stroke-dasharray="5 4"/>` + `<polygon points="${A} ${B} ${C}"/>` + rmk(C, A, B, 8) + tx(A[0] - 6, A[1] + 4, "A", "end") + tx(B[0] + 6, B[1] + 4, "B", "start") + tx(C[0], C[1] + 18, "C") + sideLbl(A, C, a, -1, 8) + sideLbl(C, B, b, -1, 8)),
+    hints: ["Boyalı alanları tek tek bulmaya çalışma. Toplam alanları karşılaştır.", "Pisagor’dan: iki küçük yarım dairenin alanları toplamı, büyük yarım dairenin alanına eşittir.", "Küçük yarım daireler + üçgen = büyük yarım daire + boyalı bölgeler. Eşit parçaları sadeleştir."],
+    sol: `|AB| = ${c}. Küçük yarım dairelerin alanları toplamı π(${a}² + ${b}²)/8 = π · ${c}²/8, yani büyük yarım dairenin alanına eşit. Şekilde: küçük yarım daireler + üçgen = büyük yarım daire + boyalı bölgeler. Buradan boyalı alan = üçgen alanı = ${a} · ${b} / 2 = ${ans} cm².` };
+};
+G.h13 = function (r) {
+  const a = 2 * ri(r, 1, 6), q = a * a, A = [75, 22], B = [225, 22], C = [225, 172], D = [75, 172];
+  return { text: `ABCD karesinin bir kenarı ${a} cm’dir. A ve C merkezli, ${a} cm yarıçaplı çeyrek çember yayları çiziliyor. İki yay arasında kalan boyalı bölgenin alanı kaç cm²’dir?`, unit: " cm²", ans: piM(q / 2, q),
+    wrong: [piM(q / 4, q / 2), piM(q, q), `${q} − ${piS(q / 4)}`, piM(q / 2, q / 2)],
+    fig: svg(`<rect x="75" y="22" width="150" height="150" fill="none"/>` + `<path d="M${B} A150,150 0 0 1 ${D} A150,150 0 0 1 ${B} Z" fill="var(--fill)"/>` + tx(67, 18, "A", "end") + tx(233, 18, "B", "start") + tx(233, 184, "C", "start") + tx(67, 184, "D", "end") + tx(150, 190, a + " cm")),
+    aux: seg(B, D),
+    hints: ["Boyalı bölgeyi bir köşegenle ikiye ayırmayı dene.", "Yardımcı çizgi eklendi: BD köşegeni. Her parça = çeyrek daire − dik üçgen.", `Bir parça: ${piM(q / 4, q / 2)}. Bu parçalardan iki tane var.`],
+    sol: `BD köşegeni boyalı bölgeyi iki eş parçaya ayırır. Her parça: çeyrek daire − üçgen = π · ${a}² / 4 − ${a} · ${a} / 2 = ${piM(q / 4, q / 2)}. Toplam: ${piM(q / 2, q)} cm².` };
+};
+// ---- Düzgün beşgen (orta): içine eşkenar üçgen / kare, köşegen açısı, çevre ----
+G.m25 = function (r) {
+  const v = ri(r, 0, 4), pent = (R, cx, cy) => [234, 306, 18, 90, 162].map(d => cp(d, R, cx, cy));
+  if (v === 4) {
+    const s = ri(r, 2, 9), P5 = 5 * s, [A, B, C, D, E] = pent(58, 150, 78), M = mid(A, B), F = [M[0], +(M[1] + (B[0] - A[0]) * Math.sqrt(3) / 2).toFixed(1)], O = [150, 78];
+    return { text: `ABCDE düzgün beşgeninin çevresi ${P5} cm’dir. [AB] kenarı üzerine, beşgenin dışında kalacak şekilde ABF eşkenar üçgeni çiziliyor. AFBCDE şeklinin çevresi kaç cm’dir?`, unit: " cm", ans: 6 * s,
+      wrong: [P5 + 3 * s, 4 * s, 7 * s, 8 * s, P5 + s + 1],
+      fig: svg(`<polygon points="${A} ${B} ${C} ${D} ${E}" fill="var(--fill)"/>` + `<polygon points="${A} ${F} ${B}" fill="none" stroke-dasharray="none"/>` + [["A", A], ["B", B], ["C", C], ["D", D], ["E", E]].map(([n, p]) => lbl(p, O, n)).join("") + tx(F[0], F[1] + 4 > 190 ? 196 : F[1] + 14, "F")),
+      hints: ["Yeni şeklin çevresinde hangi kenarlar kalıyor? AB kenarı artık çevrede mi?", `Beşgenin bir kenarı ${P5} / 5 = ${s} cm. Eşkenar üçgenin kenarları da ${s} cm.`, "AB içeride kaldı. Çevrede beşgenin 4 kenarı ve üçgenin 2 kenarı var."],
+      sol: `Bir kenar ${P5} / 5 = ${s} cm. AB kenarı iki şeklin ortak kenarı, çevreye girmez. Çevre: beşgenden 4 kenar + üçgenden 2 kenar = 6 · ${s} = ${6 * s} cm.` };
+  }
+  const [A, B, C, D, E] = pent(82, 150, 98), O = [150, 98], s = B[0] - A[0], M = mid(A, B), f = x => +x.toFixed(1), L = [["A", A], ["B", B], ["C", C], ["D", D], ["E", E]].map(([n, p]) => lbl(p, O, n)).join(""), base = `<polygon points="${A} ${B} ${C} ${D} ${E}" fill="var(--fill)"/>` + L;
+  if (v <= 1) {
+    const F = [M[0], f(M[1] - s * Math.sqrt(3) / 2)];
+    return v === 0 ? { text: "ABCDE düzgün beşgen ve ABF eşkenar üçgendir. F noktası beşgenin içinde ise m(∠AEF) = x kaç derecedir?", unit: "°", ans: 66,
+        wrong: [48, 54, 72, 60, 84],
+        fig: svg(base + seg(A, F, B) + seg(E, F) + dot(F) + tx(F[0] + 9, F[1] - 3, "F", "start") + angLbl(E, A, F, "x", 22)),
+        hints: ["Önce düzgün beşgenin bir iç açısını bul. Sonra A köşesindeki açıyı parçalara ayır.", "İç açı 108°. m(∠EAF) = 108 − 60 = 48°. Ayrıca |AE| = |AB| = |AF|.", "AEF ikizkenar üçgen: tepe açısı 48°. Taban açılarından biri x."],
+        sol: "Düzgün beşgenin iç açısı (5 − 2) · 180 / 5 = 108°. m(∠EAF) = 108 − 60 = 48°. |AE| = |AB| = |AF| olduğundan AEF ikizkenar: x = (180 − 48) / 2 = 66°." }
+      : { text: "ABCDE düzgün beşgen ve ABF eşkenar üçgendir. F noktası beşgenin içinde ise m(∠EFD) = x kaç derecedir?", unit: "°", ans: 84,
+        wrong: [66, 72, 96, 108, 78],
+        fig: svg(base + seg(A, F, B) + seg(E, F, D) + dot(F) + tx(F[0] + 9, F[1] + 4, "F", "start") + angLbl(F, E, D, "x", 18)),
+        hints: ["F’nin etrafındaki açıları bulmaya çalış. Önce AEF üçgenine bak.", "m(∠EAF) = 108 − 60 = 48° ve |AE| = |AF|. Buradan m(∠AFE) = 66°. Simetriden m(∠BFC) = 66°.", "F etrafındaki açılar toplamı 360°. Şekil simetrik olduğundan ∠EFD = ∠DFC."],
+        sol: "İç açı 108°. AEF ikizkenar (|AE| = |AF|), tepe açısı 108 − 60 = 48°, yani m(∠AFE) = 66°. Simetriden m(∠BFC) = 66°. F etrafında: 66 + 60 + 66 + 2x = 360 ⇒ 2x = 168 ⇒ x = 84°." };
+  }
+  if (v === 2) {
+    const H = [A[0], f(A[1] - s)], Gq = [B[0], f(B[1] - s)];
+    return { text: "ABCDE düzgün beşgen ve ABGH karedir. G ve H beşgenin içinde ise m(∠AEH) = x kaç derecedir?", unit: "°", ans: 81,
+      wrong: [72, 18, 66, 99, 54],
+      fig: svg(base + `<polygon points="${A} ${B} ${Gq} ${H}" fill="none"/>` + seg(E, H) + tx(H[0] + 8, H[1] - 4, "H", "start") + tx(Gq[0] - 8, Gq[1] - 4, "G", "end") + angLbl(E, A, H, "x", 24)),
+      hints: ["A köşesindeki 108°’lik açıyı parçalara ayır.", "Karenin açısı 90°: m(∠EAH) = 108 − 90 = 18°. Ayrıca |AE| = |AB| = |AH|.", "AEH ikizkenar üçgen: tepe açısı 18°. Taban açılarından biri x."],
+      sol: "İç açı 108°. m(∠EAH) = 108 − 90 = 18°. |AE| = |AB| = |AH| olduğundan AEH ikizkenar: x = (180 − 18) / 2 = 81°." };
+  }
+  const den = (A[0] - C[0]) * (B[1] - E[1]) - (A[1] - C[1]) * (B[0] - E[0]), tt = ((A[0] - B[0]) * (B[1] - E[1]) - (A[1] - B[1]) * (B[0] - E[0])) / den, Pp = [f(A[0] + tt * (C[0] - A[0])), f(A[1] + tt * (C[1] - A[1]))];
+  return { text: "ABCDE düzgün beşgeninde [AC] ve [BE] köşegenleri P noktasında kesişiyor. m(∠APE) = x kaç derecedir?", unit: "°", ans: 72,
+    wrong: [108, 36, 54, 60, 90],
+    fig: svg(base + seg(A, C) + seg(B, E) + dot(Pp) + tx(Pp[0], Pp[1] - 8, "P") + angLbl(Pp, A, E, "x", 16)),
+    hints: ["ABC üçgenine bak: |AB| = |BC| ve tepe açısı 108°.", "ABC ikizkenar: m(∠BAC) = (180 − 108) / 2 = 36°. Aynı şekilde m(∠ABE) = 36°.", "ABP üçgeninde m(∠APB) = 180 − 36 − 36. x bunun bütünleri."],
+    sol: "İç açı 108°. ABC ikizkenar olduğundan m(∠BAC) = 36°, benzer şekilde m(∠ABE) = 36°. ABP üçgeninde m(∠APB) = 180 − 72 = 108°. x, ∠APB’nin bütünleri: x = 72°." };
+};
+// ---- Parti 3: doğruda açı, çokgen, uzunluk, analitik ----
+// Dört bölgeli koordinat düzlemi (birim 14 px, orijin 150,100)
+const X2 = x => 150 + 14 * x, Y2 = y => 100 - 14 * y;
+const ptS = (x, y) => `(${sg(x)}, ${sg(y)})`;
+const gridQ = (pts, extra = "", ticks = true) => svg('<path d="M10,100 H290 M150,194 V6" stroke-width="1.5"/>' + (ticks ? Array.from({ length: 19 }, (_, i) => i - 9).filter(v => v).map(v => `<path d="M${X2(v)},97 v6" stroke-width="1"/>`).join("") + Array.from({ length: 13 }, (_, i) => i - 6).filter(v => v).map(v => `<path d="M147,${Y2(v)} h6" stroke-width="1"/>`).join("") : "") + extra + pts.map(([n, x, y]) => `<circle cx="${X2(x)}" cy="${Y2(y)}" r="4" fill="currentColor" stroke="none"/>` + (n ? tx(X2(x) + (x > 4 ? -7 : 7), Y2(y) + (y > 4 ? 16 : -8), n, x > 4 ? "end" : "start") : "")).join("") + tx(286, 94, "x", "end") + tx(158, 14, "y", "start"));
+const lineEq = (a, b, c) => { let s = ""; const add = (k, v) => { if (!k) return; const m = Math.abs(k), t = (m === 1 && v ? "" : m) + v; s += s ? (k < 0 ? " − " : " + ") + t : (k < 0 ? "−" : "") + t; }; add(a, "x"); add(b, "y"); add(c, ""); return s + " = 0"; };
+const sqT = (v, n) => v === 0 ? `${n}²` : `(${n} ${v > 0 ? "−" : "+"} ${Math.abs(v)})²`;
+// Paraleller arasında kırık: A (d1 üzerinde) ve B (d2 üzerinde) sağa bakan açılar θ1, θ2; C kırık noktası
+function kink(t1, t2) {
+  const r = d => d * Math.PI / 180, t = 120 / (Math.sin(r(t1)) + Math.cos(r(t1)) * Math.tan(r(t2))), dx = t * Math.cos(r(t1)), x0 = Math.max(30, (300 - dx) / 2 - 30);
+  return { A: [+x0.toFixed(1), 40], B: [+x0.toFixed(1), 160], C: [+(x0 + dx).toFixed(1), +(40 + t * Math.sin(r(t1))).toFixed(1)] };
+}
+const PARL = '<path d="M15,40 H285 M15,160 H285"/>' + tx(282, 34, "d₁", "end") + tx(282, 154, "d₂", "end");
+G.e20 = function (r) {
+  const a = ri(r, 2, 4), x = ri(r, 10, 30), b = ri(r, 1, 6) * 5, d = (a - 1) * x + b, ang = a * x + b;
+  if (ang >= 170) return G.e20(mul(Math.floor(r() * 1e9)));
+  const O = [150, 100], P = [cp(25, 120), cp(205, 120)], Q = [cp(155, 120), cp(335, 120)];
+  return { text: `Kesişen iki doğrunun oluşturduğu ters açılardan biri (${a}x + ${b})°, diğeri (x + ${d})° ise x kaç derecedir?`, unit: "°", ans: x,
+    wrong: [x + 5, x - 5, x + 10, ang, 180 - ang].filter(w => w > 0),
+    fig: svg(seg(P[0], P[1]) + seg(Q[0], Q[1]) + dot(O) + tx(150, 66, `${a}x+${b}`) + tx(150, 146, `x+${d}`)),
+    hints: ["Kesişen iki doğrunun karşı karşıya duran açılarına ne denir?", "Ters açılar eşittir.", `${a}x + ${b} = x + ${d}.`],
+    sol: `Ters açılar eşittir: ${a}x + ${b} = x + ${d} ⇒ ${a - 1}x = ${d - b} ⇒ x = ${x}°.` };
+};
+G.e21 = function (r) {
+  const [p, q] = [[1, 2], [1, 4], [2, 3], [1, 5], [4, 5], [7, 8], [1, 8], [2, 7], [4, 11], [5, 13]][ri(r, 0, 9)], k = 90 / (p + q), v = ri(r, 0, 1), ans = v ? q * k : p * k;
+  const O = [70, 170], A = [270, 170], C = [70, 15], B = cp(p * k, 160, 70, 170);
+  return { text: `Şekilde [OA] ⊥ [OC] ve m(∠AOB) : m(∠BOC) = ${p} : ${q} ise m(∠${v ? "BOC" : "AOB"}) kaç derecedir?`, unit: "°", ans,
+    wrong: [v ? p * k : q * k, 90 - ans + 10, ans + 10, ans - 5, 180 - ans].filter(w => w > 0 && w !== ans),
+    fig: svg(seg(A, O, C) + seg(O, B) + rmk(O, A, C, 12) + tx(62, 184, "O", "end") + tx(276, 174, "A", "start") + tx(70, 10, "C") + lbl(B, O, "B") + angLbl(O, A, B, v ? "" : "?", 46) + angLbl(O, B, C, v ? "?" : "", 46)),
+    hints: ["[OA] ⊥ [OC]: iki açının toplamı kaç derece?", `Tümler açılar: m(∠AOB) + m(∠BOC) = 90°. Oran ${p} : ${q}.`, `90°’yi ${p + q} eşit parçaya böl: her parça ${k}°.`],
+    sol: `İki açı tümler ve oranları ${p} : ${q}. Bir parça 90 / ${p + q} = ${k}°. m(∠${v ? "BOC" : "AOB"}) = ${v ? q : p} · ${k} = ${ans}°.` };
+};
+G.e22 = function (r) {
+  const v = ri(r, 0, 1), P1 = [178.6, 40], P2 = [121.4, 160], T1 = [207.1, -20], T2 = [92.9, 220], f = svg(PARL + `<path d="M${T2} L${T1}"/>`);
+  if (!v) {
+    const a = ri(r, 40, 140), x = 180 - a;
+    return { text: `d₁ ∥ d₂ ve şekildeki açı ${a}° ise x kaç derecedir?`, unit: "°", ans: x,
+      wrong: [a, x + 10, x - 10, x + 20, 2 * x].filter(w => w > 0 && w !== x),
+      fig: f.replace("</svg>", angLbl(P1, [275, 40], P2, a + "°", 26) + angLbl(P2, [275, 160], P1, "x", 26) + "</svg>"),
+      hints: ["İki paralel doğru ile bir kesen var. İki açı da kesenin aynı tarafında ve paralellerin arasında.", "Paralellerin arasında, kesenin aynı tarafındaki iç açıların toplamı 180°’dir.", `x + ${a} = 180.`],
+      sol: `Kesenin aynı tarafındaki iç açılar bütünlerdir: x = 180 − ${a} = ${x}°.` };
+  }
+  const x = ri(r, 20, 45), p = 5 * ri(r, 1, 6), q = 180 - 3 * x - p;
+  return { text: `d₁ ∥ d₂ ve şekildeki açılar (2x + ${p})° ile (x + ${q})° ise x kaç derecedir?`, unit: "°", ans: x,
+    wrong: [x + 5, x - 5, x + 10, 2 * x + p].filter(w => w !== x),
+    fig: f.replace("</svg>", angLbl(P1, [275, 40], P2, `2x+${p}`, 34) + angLbl(P2, [275, 160], P1, `x+${q}`, 34) + "</svg>"),
+    hints: ["İki açı da kesenin aynı tarafında ve paralellerin arasında.", "Bu iç açıların toplamı 180°’dir.", `2x + ${p} + x + ${q} = 180.`],
+    sol: `Kesenin aynı tarafındaki iç açılar bütünler: (2x + ${p}) + (x + ${q}) = 180 ⇒ 3x = ${3 * x} ⇒ x = ${x}°.` };
+};
+G.e23 = function (r) {
+  const a = ri(r, 20, 60), b = ri(r, 20, 60), x = a + b, K = kink(a, b);
+  return { text: `d₁ ∥ d₂ olduğuna göre m(∠ACB) = x kaç derecedir?`, unit: "°", ans: x,
+    wrong: [180 - x, Math.abs(a - b) || x + 20, x + 10, x - 10, 2 * x].filter(w => w > 0 && w !== x && w < 360),
+    fig: svg(PARL + seg(K.A, K.C, K.B) + dot(K.A) + dot(K.B) + tx(K.A[0] - 6, 34, "A", "end") + tx(K.B[0] - 6, 176, "B", "end") + tx(K.C[0] + 8, K.C[1] + 4, "C", "start") + angLbl(K.A, [285, 40], K.C, a + "°", 40) + angLbl(K.B, [285, 160], K.C, b + "°", 44) + tx(K.C[0] - 22, K.C[1] - 8, "x")),
+    aux: `<path d="M${K.C[0] - 60},${K.C[1]} H${K.C[0] + 60}"/>`,
+    hints: ["C noktasından paralellere bir paralel çizmeyi dene.", "Yardımcı çizgi eklendi: C’den geçen paralel x’i iki parçaya böler. Her parça bir iç ters açıya (Z) eşittir.", `Üst parça ${a}°, alt parça ${b}°.`],
+    sol: `C’den d₁’e paralel çizilir. İç ters açılardan üst parça ${a}°, alt parça ${b}°. x = ${a} + ${b} = ${x}°.` };
+};
+G.e24 = function (r) {
+  const a = 2 * ri(r, 20, 70), ans = 90 + a / 2, O = [150, 160], A = [20, 160], C = [280, 160], B = cp(180 - a, 115, 150, 160), K = cp((180 - a) / 2, 115, 150, 160);
+  return { text: `A, O, C doğrusal ve [OK, ∠BOC’nin açıortayıdır. m(∠AOB) = ${a}° ise m(∠AOK) kaç derecedir?`, unit: "°", ans,
+    wrong: [180 - a / 2, a / 2, 90 - a / 2, ans + 10, ans - 10].filter(w => w !== ans && w > 0),
+    fig: svg(seg(A, C) + seg(O, B) + seg(O, K) + dot(O) + tx(150, 178, "O") + tx(24, 176, "A", "start") + tx(276, 176, "C", "end") + lbl(B, O, "B") + lbl(K, O, "K") + angLbl(O, A, B, a + "°", 30)),
+    hints: ["A, O, C doğrusal: m(∠AOB) + m(∠BOC) kaç derece?", `m(∠BOC) = 180 − ${a} = ${180 - a}°. Açıortay bu açıyı ikiye böler.`, `m(∠AOK) = m(∠AOB) + m(∠BOK) = ${a} + ${(180 - a) / 2}.`],
+    sol: `m(∠BOC) = 180 − ${a} = ${180 - a}°. Açıortay: m(∠BOK) = ${(180 - a) / 2}°. m(∠AOK) = ${a} + ${(180 - a) / 2} = ${ans}°.` };
+};
+// Düzgün n-genin dört ardışık köşesi; V[1]’de dış açı, V[2]’de iç açı işaretlenebilir
+function partPoly(n) {
+  const s = 360 / n, R = 60 / (2 * Math.sin(Math.PI / n)), cy = 62 + R, V = [-1, 0, 1, 2].map(k => cp(90 - (1.5 - k) * s, R, 150, cy)), W = [-2, 3].map(k => cp(90 - (1.5 - k) * s, R, 150, cy));
+  const E = [+(V[1][0] + (V[1][0] - V[2][0]) * 0.9).toFixed(1), +(V[1][1] + (V[1][1] - V[2][1]) * 0.9).toFixed(1)];
+  return { V, E, base: seg(...V) + `<path d="M${W[0]} L${V[0]} M${V[3]} L${W[1]}" stroke-dasharray="5 5"/>` + V.map(dot).join("") };
+}
+G.e25 = function (r) {
+  const n = [8, 9, 10, 12, 15, 18, 20, 24, 30, 36][ri(r, 0, 9)], e = 360 / n, v = ri(r, 0, 1), F = partPoly(n);
+  return { text: v ? `Düzgün bir çokgenin bir iç açısı ${180 - e}° ise bu çokgen kaç kenarlıdır?` : `Düzgün bir çokgenin bir dış açısı ${e}° ise bu çokgen kaç kenarlıdır?`, unit: "", ans: n,
+    wrong: [n + 1, n - 1, n + 2, 2 * n, n - 2],
+    fig: svg(F.base + (v ? angLbl(F.V[2], F.V[1], F.V[3], (180 - e) + "°", 26) : `<path d="M${F.V[1]} L${F.E}" stroke-dasharray="5 4"/>` + angLbl(F.V[1], F.E, F.V[0], e + "°", 34))),
+    hints: [v ? "İç açıdan dış açıya geçebilirsin: ikisi bir köşede yan yana." : "Bir çokgenin dış açılarının toplamını hatırla.", "Her çokgende dış açılar toplamı 360°’dir. Düzgün çokgende hepsi eşit.", v ? `Dış açı = 180 − ${180 - e} = ${e}°. 360 / ${e}.` : `360 / ${e}.`],
+    sol: v ? `Dış açı = 180 − ${180 - e} = ${e}°. Dış açılar toplamı 360° olduğundan n = 360 / ${e} = ${n}.` : `Dış açılar toplamı 360° ve hepsi eşit: n = 360 / ${e} = ${n}.` };
+};
+G.e26 = function (r) {
+  const n = ri(r, 5, 14), D = n * (n - 3) / 2, v = ri(r, 0, 1), R = 80, V = Array.from({ length: n }, (_, i) => cp(90 + 360 * i / n, R, 150, 100));
+  return { text: v ? `Köşegen sayısı ${D} olan bir çokgen kaç kenarlıdır?` : `${n} kenarlı bir çokgenin kaç köşegeni vardır?`, unit: "", ans: v ? n : D,
+    wrong: v ? [n + 1, n - 1, n + 2, n - 2] : [n * (n - 3), n * (n - 1) / 2, D + n, D - 1, D + 3].filter(w => w !== D),
+    fig: svg(P(V.join(" ")) + (v ? "" : tx(150, 104, n + " kenar"))),
+    aux: V.slice(2, n - 1).map(p => seg(V[0], p)).join(""),
+    hints: ["Bir köşeden kaç köşegen çıkar? Kendisine ve iki komşusuna çizilemez.", "Yardımcı çizgi eklendi: bir köşeden n − 3 köşegen çıkar. Her köşegen iki kez sayılır.", "Köşegen sayısı = n(n − 3) / 2."],
+    sol: v ? `n(n − 3) / 2 = ${D} ⇒ n(n − 3) = ${2 * D} ⇒ n = ${n} (${n} · ${n - 3} = ${2 * D}).` : `Köşegen sayısı = ${n} · (${n} − 3) / 2 = ${n} · ${n - 3} / 2 = ${D}.` };
+};
+G.e27 = function (r) {
+  const [p, q] = [[3, 2], [5, 2], [7, 2], [2, 1], [3, 1], [4, 1], [5, 1], [9, 2], [11, 2], [1, 1]][ri(r, 0, 9)], n = 2 * (p + q) / q, e = 360 / n, F = partPoly(n);
+  return { text: `Düzgün bir çokgenin bir iç açısının bir dış açısına oranı ${p}/${q} ise çokgen kaç kenarlıdır?`, unit: "", ans: n,
+    wrong: [n + 1, n - 1, n + 2, 2 * n, p + q + 2].filter(w => w !== n && w > 2),
+    fig: svg(F.base + `<path d="M${F.V[1]} L${F.E}" stroke-dasharray="5 4"/>` + angLbl(F.V[1], F.E, F.V[0], "dış", 38) + angLbl(F.V[1], F.V[0], F.V[2], "iç", 30)),
+    hints: ["Bir köşedeki iç açı ile dış açı yan yana durur. Toplamları kaç?", `İç + dış = 180°. Oran ${p} : ${q} ise 180°’yi ${p + q} parçaya böl.`, `Dış açı = 180 · ${q} / ${p + q} = ${e}°. Sonra 360 / ${e}.`],
+    sol: `İç + dış = 180° ve oran ${p} : ${q}: dış açı = 180 · ${q} / ${p + q} = ${e}°. n = 360 / ${e} = ${n}.` };
+};
+G.e28 = function (r) {
+  const [a, b, c] = [[6, 8, 10], [12, 16, 20], [10, 24, 26], [16, 30, 34], [8, 6, 10], [24, 10, 26], [18, 24, 30], [24, 18, 30], [16, 12, 20]][ri(r, 0, 8)], m = c / 2, s = Math.min(200 / b, 140 / a);
+  const A = [60, 170], B = [60, +(170 - a * s).toFixed(1)], C = [+(60 + b * s).toFixed(1), 170], D = mid(B, C);
+  return { text: `ABC dik üçgeninde m(∠A) = 90°, |AB| = ${a} cm, |AC| = ${b} cm ve D noktası [BC]’nin orta noktasıdır. |AD| kaç cm’dir?`, unit: " cm", ans: m,
+    wrong: [c, m + 1, m - 1, (a + b) / 2, m + 2].filter(w => w !== m),
+    fig: svg(P(`${A} ${B} ${C}`) + seg(A, D) + sq(60, 170) + dot(D) + tx(52, 184, "A", "end") + tx(52, B[1], "B", "end") + tx(C[0] + 6, 184, "C", "start") + lbl(D, A, "D", 10) + sideLbl(A, B, a, 1) + sideLbl(A, C, b, -1, 12) + tx((A[0] + D[0]) / 2 + 8, (A[1] + D[1]) / 2 + 10, "?", "start")),
+    hints: ["Önce hipotenüs |BC|’yi bul.", "Dik üçgende hipotenüse ait kenarortay, hipotenüsün yarısıdır (D, çevrel çemberin merkezi).", `|BC| = √(${a}² + ${b}²) = ${c}.`],
+    sol: `Pisagor: |BC| = √(${a * a} + ${b * b}) = ${c}. Dik üçgende hipotenüse ait kenarortay hipotenüsün yarısıdır: |AD| = ${c} / 2 = ${m} cm.` };
+};
+G.e29 = function (r) {
+  const t = ri(r, 2, 9), v = ri(r, 0, 1), A = [150, 30], B = [70, 168.6], C = [230, 168.6];
+  return { text: v ? `Yüksekliği ${rad(t, 3)} cm olan eşkenar üçgenin bir kenarı kaç cm’dir?` : `Bir kenarı ${2 * t} cm olan eşkenar üçgenin yüksekliği kaç cm’dir?`, unit: " cm", ans: v ? 2 * t : rad(t, 3),
+    wrong: v ? [t, 3 * t, rad(2 * t, 3), 2 * t + 2] : [rad(2 * t, 3), rad(t, 2), String(t), rad(t + 1, 3), String(2 * t)],
+    fig: svg(P(`${A} ${B} ${C}`) + '<path d="M150,30 V168.6" stroke-dasharray="6 5"/>' + sq(150, 168.6) + tx(150, 22, "A") + tx(62, 180, "B", "end") + tx(238, 180, "C", "start") + tx(146, 120, v ? rad(t, 3) : "h", "end") + (v ? tx(150, 190, "?") : tx(150, 190, 2 * t + " cm"))),
+    hints: ["Yükseklik tabanı ortalar ve iki eş dik üçgen oluşturur.", "Oluşan dik üçgen 30-60-90: yarım taban a/2, yükseklik (a/2)·√3.", v ? `(a/2)·√3 = ${rad(t, 3)} ⇒ a/2 = ${t}.` : `Yarım taban ${t}. Yükseklik ${t}·√3.`],
+    sol: v ? `Eşkenar üçgende h = (a/2)·√3. ${rad(t, 3)} = (a/2)·√3 ⇒ a/2 = ${t} ⇒ a = ${2 * t} cm.` : `Yükseklik tabanı ortalar: yarım taban ${t}. 30-60-90 üçgeninde h = ${t}·√3 = ${rad(t, 3)} cm.` };
+};
+G.e30 = function (r) {
+  const v = ri(r, 0, 2), a = ri(r, 2, 12), d = 2 * ri(r, 2, 8), f = svg('<rect x="80" y="25" width="140" height="140" fill="var(--fill)"/><path d="M80,165 L220,25"/>' + tx(72, 22, "A", "end") + tx(228, 22, "B", "start") + tx(228, 178, "C", "start") + tx(72, 178, "D", "end"));
+  const q = [
+    { text: `Bir kenarı ${a} cm olan karenin köşegeni kaç cm’dir?`, unit: " cm", ans: rad(a, 2), wrong: [String(2 * a), rad(a, 3), rad(2 * a, 2), String(a + 2)], L: [a + " cm", "?"] },
+    { text: `Köşegeni ${rad(a, 2)} cm olan karenin bir kenarı kaç cm’dir?`, unit: " cm", ans: a, wrong: [2 * a, a + 1, a - 1, a * a], L: ["?", rad(a, 2)] },
+    { text: `Köşegeni ${d} cm olan karenin alanı kaç cm²’dir?`, unit: " cm²", ans: d * d / 2, wrong: [d * d, d * d / 4, 2 * d, d * d / 2 + d], L: ["", d + " cm"] }][v];
+  const sols = [[`Köşegen, kenarları a olan ikizkenar dik üçgenin hipotenüsüdür.`, "45-45-90: köşegen = a√2.", `a = ${a}.`, `Köşegen = ${a}√2 = ${q.ans} cm.`],
+    ["Köşegen kareyi iki ikizkenar dik üçgene böler.", "45-45-90: köşegen = a√2.", `a√2 = ${rad(a, 2)}.`, `a√2 = ${rad(a, 2)} ⇒ a = ${a} cm.`],
+    ["Kareyi köşegenleri dik olan bir dörtgen gibi düşün.", "Köşegenleri dik dörtgende alan = d₁ · d₂ / 2. Karede iki köşegen eşit.", `Alan = ${d} · ${d} / 2.`, `Alan = d² / 2 = ${d * d} / 2 = ${d * d / 2} cm². (Ya da: kenar ${d}/√2, alan ${d * d}/2.)`]][v];
+  return { text: q.text, unit: q.unit, ans: q.ans, wrong: q.wrong,
+    fig: f.replace("</svg>", tx(150, 182, q.L[0]) + tx(160, 108, q.L[1], "start") + "</svg>"),
+    hints: sols.slice(0, 3), sol: sols[3] };
+};
+G.e31 = function (r) {
+  let pts;
+  for (let i = 0; i < 200; i++) { pts = [0, 1, 2].map(() => [ri(r, 0, 10), ri(r, 0, 10)]); const sx = pts.reduce((s, p) => s + p[0], 0), sy = pts.reduce((s, p) => s + p[1], 0), det = (pts[1][0] - pts[0][0]) * (pts[2][1] - pts[0][1]) - (pts[2][0] - pts[0][0]) * (pts[1][1] - pts[0][1]); if (sx % 3 === 0 && sy % 3 === 0 && Math.abs(det) >= 10 && pts.every((p, i) => pts.every((q, j) => i === j || Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) >= 4))) break; }
+  const gx = pts.reduce((s, p) => s + p[0], 0) / 3, gy = pts.reduce((s, p) => s + p[1], 0) / 3;
+  if (!Number.isInteger(gx) || !Number.isInteger(gy)) { pts = [[0, 1], [6, 2], [3, 9]]; return G.e31.fix(pts); }
+  return G.e31.fix(pts);
+};
+G.e31.fix = pts => {
+  const gx = pts.reduce((s, p) => s + p[0], 0) / 3, gy = pts.reduce((s, p) => s + p[1], 0) / 3, [[x1, y1], [x2, y2], [x3, y3]] = pts;
+  return { text: `Köşeleri A(${x1}, ${y1}), B(${x2}, ${y2}) ve C(${x3}, ${y3}) olan ABC üçgeninin ağırlık merkezi aşağıdakilerden hangisidir?`, unit: "", ans: ptS(gx, gy),
+    wrong: [ptS(gy, gx), ptS(gx + 1, gy), ptS(gx, gy + 1), ptS(gx - 1, gy + 1), ptS(3 * gx / 2, gy)],
+    fig: grid([["A", x1, y1], ["B", x2, y2], ["C", x3, y3]], `<polygon points="${pts.map(([x, y]) => X(x) + "," + Y(y)).join(" ")}" fill="var(--fill)"/>`),
+    aux: `<circle cx="${X(gx)}" cy="${Y(gy)}" r="5" fill="var(--pencil)"/>`,
+    hints: ["Ağırlık merkezi, kenarortayların kesim noktasıdır. Koordinatları köşelerden bulunur.", "Yardımcı nokta eklendi: G’nin koordinatları köşelerin koordinatlarının ortalamasıdır.", `x = (${x1} + ${x2} + ${x3}) / 3, y = (${y1} + ${y2} + ${y3}) / 3.`],
+    sol: `G = ((${x1} + ${x2} + ${x3}) / 3, (${y1} + ${y2} + ${y3}) / 3) = ${ptS(gx, gy)}.` };
+};
+G.e32 = function (r) {
+  let a, b; do { a = ri(r, -8, 8); b = ri(r, -5, 5); } while (!a || !b || Math.abs(a) === Math.abs(b));
+  const K = [["x eksenine", [a, -b]], ["y eksenine", [-a, b]], ["orijine", [-a, -b]], ["y = x doğrusuna", [b, a]]], k = ri(r, 0, 3), [nm, [x, y]] = K[k];
+  return { text: `A${ptS(a, b)} noktasının ${nm} göre simetriği aşağıdakilerden hangisidir?`, unit: "", ans: ptS(x, y),
+    wrong: [...K.filter((_, i) => i !== k).map(e => ptS(...e[1])), ptS(-b, -a)],
+    fig: gridQ([["A", a, b]], k === 3 ? '<path d="M66,184 L234,16" stroke-dasharray="6 5" stroke-width="1.5"/>' + tx(232, 30, "y = x", "end") : ""),
+    hints: ["Simetri, noktayı aynanın öbür tarafına aynı uzaklıkta taşır.", ["x eksenine göre simetride x aynı kalır, y’nin işareti değişir.", "y eksenine göre simetride y aynı kalır, x’in işareti değişir.", "Orijine göre simetride iki koordinatın da işareti değişir.", "y = x doğrusuna göre simetride koordinatlar yer değiştirir."][k], `A${ptS(a, b)} → ?`],
+    sol: [`x eksenine göre: (x, y) → (x, −y). A${ptS(a, b)} → ${ptS(x, y)}.`, `y eksenine göre: (x, y) → (−x, y). A${ptS(a, b)} → ${ptS(x, y)}.`, `Orijine göre: (x, y) → (−x, −y). A${ptS(a, b)} → ${ptS(x, y)}.`, `y = x’e göre: (x, y) → (y, x). A${ptS(a, b)} → ${ptS(x, y)}.`][k] };
+};
+G.e33 = function (r) {
+  let p, q, dx, dy; do { p = ri(r, -4, 4); q = ri(r, -2, 2); [dx, dy] = [[3, 4], [4, 3], [0, 5], [5, 0], [1, 2], [2, 1], [2, 3], [3, 2], [1, 3], [3, 1]][ri(r, 0, 9)]; if (ri(r, 0, 1)) dx = -dx; if (ri(r, 0, 1)) dy = -dy; } while (Math.abs(p + dx) > 9 || Math.abs(q + dy) > 6 || !p || !q || Math.abs(p) === Math.abs(q));
+  const r2 = dx * dx + dy * dy, rt = Math.round(Math.sqrt(r2)), sqr = rt * rt === r2, R = sqr ? rt : `√${r2}`, v = ri(r, 0, 1), eq = `${sqT(p, "x")} + ${sqT(q, "y")} = ${r2}`;
+  return { text: v ? `Merkezi M${ptS(p, q)} olan ve A${ptS(p + dx, q + dy)} noktasından geçen çemberin denklemi aşağıdakilerden hangisidir?` : `Merkezi M${ptS(p, q)} olan ve A${ptS(p + dx, q + dy)} noktasından geçen çemberin yarıçapı kaç birimdir?`, unit: v ? "" : " birim", ans: v ? eq : R,
+    wrong: v ? [`${sqT(-p, "x")} + ${sqT(-q, "y")} = ${r2}`, `${sqT(p, "x")} + ${sqT(q, "y")} = ${sqr ? rt : r2 + 1}`, `${sqT(q, "x")} + ${sqT(p, "y")} = ${r2}`, `${sqT(-p, "x")} + ${sqT(q, "y")} = ${r2}`, `${sqT(p, "x")} + ${sqT(-q, "y")} = ${r2}`] : [String(r2), sqr ? String(rt + 1) : `√${r2 + 1}`, String(Math.abs(dx) + Math.abs(dy)), sqr ? String(rt - 1) : `√${r2 - 1}`, sqr ? `√${r2 + 2}` : String(Math.floor(Math.sqrt(r2)) + 2)],
+    fig: gridQ([["M", p, q], ["A", p + dx, q + dy]], `<circle cx="${X2(p)}" cy="${Y2(q)}" r="${(14 * Math.sqrt(r2)).toFixed(1)}" fill="var(--fill)" fill-opacity=".6"/><path d="M${X2(p)},${Y2(q)} L${X2(p + dx)},${Y2(q + dy)}" stroke="var(--pencil)"/>`),
+    hints: ["Yarıçap, merkez ile çember üzerindeki bir nokta arasındaki uzaklıktır.", "İki nokta arası uzaklık: √(Δx² + Δy²).", `Δx = ${sg(dx)}, Δy = ${sg(dy)}: r² = ${dx * dx} + ${dy * dy} = ${r2}.`],
+    sol: `r² = (${sg(dx)})² + (${sg(dy)})² = ${r2}, r = ${R}.` + (v ? ` Denklem (x − a)² + (y − b)² = r²: ${eq}.` : "") };
+};
+G.e34 = function (r) {
+  const L = [[45, "1"], [135, "−1"], [60, "√3"], [120, "−√3"], [30, "√3/3"], [150, "−√3/3"]], k = ri(r, 0, 5), [al, m] = L[k], v = ri(r, 0, 1), Px = X2(-1), u = [Math.cos(al * Math.PI / 180), -Math.sin(al * Math.PI / 180)];
+  const p1 = [+(Px - 300 * u[0]).toFixed(1), +(100 - 300 * u[1]).toFixed(1)], p2 = [+(Px + 300 * u[0]).toFixed(1), +(100 + 300 * u[1]).toFixed(1)], up = u[1] < 0 ? u : [-u[0], -u[1]], Q = [Px + 50 * up[0], 100 + 50 * up[1]];
+  const others = L.filter((_, i) => i !== k);
+  return { text: v ? `Eğimi ${m} olan d doğrusunun x ekseniyle pozitif yönde yaptığı açı kaç derecedir?` : `x ekseniyle pozitif yönde ${al}°’lik açı yapan d doğrusunun eğimi kaçtır?`, unit: v ? "°" : "", ans: v ? al : m,
+    wrong: v ? others.map(o => o[0]).concat([90]) : others.map(o => o[1]).concat(["1/2"]),
+    fig: gridQ([], `<path d="M${p1} L${p2}" stroke="var(--pencil)"/>` + angLbl([Px, 100], [Px + 60, 100], Q, v ? "?" : al + "°", 24) + tx(Q[0] + 8, Q[1], "d", "start"), false),
+    hints: ["Eğim, doğrunun x ekseniyle pozitif yönde yaptığı açının tanjantıdır.", "m = tan α. Geniş açıda eğim negatiftir.", "tan 30° = √3/3, tan 45° = 1, tan 60° = √3; tan(180° − α) = −tan α."],
+    sol: `m = tan α. tan ${al}° = ${m}.` };
+};
+G.m26 = function (r) {
+  const a = ri(r, 25, 55), b = ri(r, 25, 55), c = b + ri(r, 35, 70), x = a + c - b, t2 = 180 + b - c, R = d => d * Math.PI / 180;
+  const sy = Math.sin(R(a)) + Math.sin(R(t2)) + Math.sin(R(b)), L = 120 / sy, A = [0, 40], C1 = [L * Math.cos(R(a)), 40 + L * Math.sin(R(a))], C2 = [C1[0] + L * Math.cos(R(t2)), C1[1] + L * Math.sin(R(t2))], B = [C2[0] + L * Math.cos(R(b)), 160];
+  const xs = [0, C1[0], C2[0], B[0]], sh = 150 - (Math.min(...xs) + Math.max(...xs)) / 2, m = p => [+(p[0] + sh).toFixed(1), +p[1].toFixed(1)], [PA, PC1, PC2, PB] = [A, C1, C2, B].map(m);
+  return { text: `d₁ ∥ d₂ olduğuna göre şekildeki x açısı kaç derecedir?`, unit: "°", ans: x,
+    wrong: [a + b + c - 180 > 0 ? a + b + c - 180 : x + 30, c - a + b, x + 10, x - 10, 180 - x].filter(w => w > 0 && w !== x),
+    fig: svg(PARL + seg(PA, PC1, PC2, PB) + angLbl(PA, [PA[0] + 60, 40], PC1, a + "°", 30) + angLbl(PC1, PA, PC2, "x", 18) + angLbl(PC2, PC1, PB, c + "°", 20) + angLbl(PB, [PB[0] - 60, 160], PC2, b + "°", 30)),
+    aux: `<path d="M${PC1[0] - 50},${PC1[1]} H${PC1[0] + 50} M${PC2[0] - 50},${PC2[1]} H${PC2[0] + 50}"/>`,
+    hints: ["Kırık noktalarından paralellere paralel doğrular çiz.", "Yardımcı çizgiler eklendi: her paralel, kırık noktasındaki açıyı iki iç ters açıya (Z) böler.", "Sağa bakan açıların toplamı, sola bakan açıların toplamına eşittir."],
+    sol: `Kırık noktalarından paraleller çizilince: sağa bakan açılar (x ve ${b}°) toplamı, sola bakan açılar (${a}° ve ${c}°) toplamına eşittir. x + ${b} = ${a} + ${c} ⇒ x = ${x}°.` };
+};
+G.m27 = function (r) {
+  const t1 = ri(r, 25, 65), t2 = ri(r, 25, 65), a = 180 - t1, b = 180 - t2, x = t1 + t2, K = kink(t1, t2);
+  return { text: `d₁ ∥ d₂ olduğuna göre şekildeki x açısı kaç derecedir?`, unit: "°", ans: x,
+    wrong: [360 - a - b + 20, a + b - 180 + 10, x + 10, x - 10, 180 - x].filter(w => w > 0 && w !== x),
+    fig: svg(PARL + seg(K.A, K.C, K.B) + angLbl(K.A, [15, 40], K.C, a + "°", 22) + angLbl(K.B, [15, 160], K.C, b + "°", 22) + angLbl(K.C, K.A, K.B, "x", 20)),
+    aux: `<path d="M${K.C[0] - 70},${K.C[1]} H${K.C[0] + 40}"/>`,
+    hints: ["C noktasından paralellere bir paralel çiz.", "Yardımcı çizgi eklendi: paralellerin arasında kesenin aynı tarafındaki iç açılar toplamı 180°.", `Üst parça 180 − ${a}, alt parça 180 − ${b}. (Ya da: ${a} + ${b} + x = 360.)`],
+    sol: `C’den paralel çizilir. Üst parça 180 − ${a} = ${t1}°, alt parça 180 − ${b} = ${t2}°. x = ${t1} + ${t2} = ${x}°. Kısayol: ${a} + ${b} + x = 360.` };
+};
+G.m28 = function (r) {
+  const v = ri(r, 0, 2), a = ri(r, 2, 9), t = ri(r, 1, 5), V = [0, 1, 2, 3, 4, 5].map(k => cp(180 + 60 * k, 82, 150, 100)), [A, B, C, D, E, F] = V, L = ["A", "B", "C", "D", "E", "F"].map((n, i) => lbl(V[i], [150, 100], n)).join("");
+  const base = P(V.join(" ")) + L;
+  const Q = [
+    { text: `ABCDEF düzgün altıgeninin bir kenarı ${a} cm ise |AC| kaç cm’dir?`, ans: rad(a, 3), unit: " cm", wrong: [String(2 * a), rad(a, 2), rad(2 * a, 3), String(a + 2)], f: seg(A, C) + sideLbl(A, B, a, -1), aux: seg(B, [150, 100]) + seg(A, [150, 100]) + seg(C, [150, 100]),
+      hints: ["ABC üçgeninde |AB| = |BC| = kenar. B’deki açı kaç derece?", "Düzgün altıgenin iç açısı 120°. ABC, tepe açısı 120° olan ikizkenar üçgen: taban = kenar · √3.", `Kenar ${a}: |AC| = ${a}√3.`], sol: `İç açı 120°. ABC ikizkenar (30-30-120): |AC| = kenar · √3 = ${rad(a, 3)} cm.` },
+    { text: `ABCDEF düzgün altıgeninde |AD| = ${2 * a} cm ise altıgenin çevresi kaç cm’dir?`, ans: 6 * a, unit: " cm", wrong: [12 * a, 3 * a, 6 * a + 6, 4 * a], f: seg(A, D) + tx(150, 94, 2 * a + " cm"), aux: V.map(p => seg(p, [150, 100])).join(""),
+      hints: ["Düzgün altıgeni merkezden köşelere çizerek parçala.", "Yardımcı çizgi eklendi: altıgen 6 eşkenar üçgene bölünür. Uzun köşegen 2 kenara eşit.", `Kenar = ${2 * a} / 2 = ${a}.`], sol: `Altıgen 6 eşkenar üçgene bölünür; uzun köşegen AD = 2 · kenar. Kenar = ${a}, çevre = 6 · ${a} = ${6 * a} cm.` },
+    { text: `Bir kenarı ${2 * t} cm olan düzgün altıgenin alanı kaç cm²’dir?`, ans: rad(6 * t * t, 3), unit: " cm²", wrong: [rad(3 * t * t, 3), rad(12 * t * t, 3), rad(6 * t * t, 2), String(24 * t * t)], f: sideLbl(A, B, 2 * t, -1), aux: V.map(p => seg(p, [150, 100])).join(""),
+      hints: ["Düzgün altıgeni merkezden köşelere çizerek parçala.", "Yardımcı çizgi eklendi: altıgen 6 eş eşkenar üçgendir. Eşkenar üçgenin alanı a²√3 / 4.", `Bir üçgen: ${4 * t * t}√3 / 4 = ${rad(t * t, 3)}. Altı tane.`], sol: `Altıgen, kenarı ${2 * t} olan 6 eşkenar üçgendir. Biri: ${2 * t}²√3 / 4 = ${rad(t * t, 3)}. Toplam: 6 · ${rad(t * t, 3)} = ${rad(6 * t * t, 3)} cm².` }][v];
+  return { text: Q.text, unit: Q.unit, ans: Q.ans, wrong: Q.wrong, fig: svg(base + Q.f), aux: Q.aux, hints: Q.hints, sol: Q.sol };
+};
+G.m29 = function (r) {
+  const H = { 12: [5, 9, 16], 8: [6, 15], 24: [7, 10, 18], 15: [8, 20, 36], 20: [15, 21, 48] }, hs = [12, 8, 24, 15, 20], h = hs[ri(r, 0, 4)], L = shuffle(r, H[h]), p = L[0], q = L[1];
+  const AB = Math.round(Math.hypot(p, h)), AC = Math.round(Math.hypot(q, h)), s = Math.min(230 / (p + q), 140 / h), x0 = 150 - (p + q) * s / 2, B = [+x0.toFixed(1), 170], D = [+(x0 + p * s).toFixed(1), 170], C = [+(x0 + (p + q) * s).toFixed(1), 170], A = [D[0], +(170 - h * s).toFixed(1)];
+  return { text: `ABC üçgeninde [AD] ⊥ [BC], D ∈ [BC]. |AB| = ${AB} cm, |BD| = ${p} cm, |DC| = ${q} cm ise |AC| kaç cm’dir?`, unit: " cm", ans: AC,
+    wrong: [AC + 1, AC - 1, AC + 2, h + q, AB + q - p].filter(w => w > 0 && w !== AC),
+    fig: svg(P(`${A} ${B} ${C}`) + seg(A, D) + sq(D[0], 170, 1) + tx(A[0], A[1] - 8, "A") + tx(B[0] - 6, 184, "B", "end") + tx(C[0] + 6, 184, "C", "start") + tx(D[0], 186, "D") + sideLbl(B, A, AB, -1) + sideLbl(A, C, "?", -1) + tx((B[0] + D[0]) / 2, 164, p) + tx((D[0] + C[0]) / 2, 164, q)),
+    hints: ["İki dik üçgen ortak bir kenarı paylaşıyor: [AD].", "Önce ABD dik üçgeninde |AD|’yi bul, sonra ADC’de kullan.", `|AD|² = ${AB}² − ${p}² = ${h * h}.`],
+    sol: `ABD’de |AD|² = ${AB}² − ${p}² = ${h * h}, |AD| = ${h}. ADC’de |AC|² = ${h}² + ${q}² = ${AC * AC}, |AC| = ${AC} cm.` };
+};
+G.m30 = function (r) {
+  const [p, h, L] = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 6, 10], [4, 3, 5], [9, 12, 15], [12, 5, 13]][ri(r, 0, 6)], c = ri(r, 2, 10), a = c + 2 * p, S = (a + c) * h / 2, v = ri(r, 0, 1);
+  const s = Math.min(230 / a, 140 / h), x0 = 150 - a * s / 2, A = [x0, 170], B = [x0 + a * s, 170], C = [x0 + (p + c) * s, 170 - h * s], D = [x0 + p * s, 170 - h * s], f = v => +v.toFixed(1), [PA, PB, PC, PD] = [A, B, C, D].map(q => q.map(f));
+  return { text: v ? `ABCD ikizkenar yamuğunda [DC] ∥ [AB], |DC| = ${c} cm, |AB| = ${a} cm ve |AD| = |BC| = ${L} cm ise yamuğun yüksekliği kaç cm’dir?` : `ABCD ikizkenar yamuğunda [DC] ∥ [AB], |DC| = ${c} cm, |AB| = ${a} cm ve |AD| = |BC| = ${L} cm ise yamuğun alanı kaç cm²’dir?`, unit: v ? " cm" : " cm²", ans: v ? h : S,
+    wrong: v ? [h + 1, h - 1, L - p + h + 1, p, h + 2].filter(w => w !== h && w > 0) : [(a + c) * L / 2, a * h, S + h, S - c, (a + c) * h],
+    fig: svg(P(`${PA} ${PB} ${PC} ${PD}`) + tx(PA[0] - 6, 184, "A", "end") + tx(PB[0] + 6, 184, "B", "start") + tx(PC[0] + 6, PC[1] - 4, "C", "start") + tx(PD[0] - 6, PD[1] - 4, "D", "end") + tx(150, PD[1] - 6, c) + tx(150, 188, a) + sideLbl(PA, PD, L, 1) + sideLbl(PB, PC, L, -1)),
+    aux: `<path d="M${PD} V170 M${PC} V170"/>` + sq(PD[0], 170, 1) + sq(PC[0], 170, -1),
+    hints: ["D ve C’den tabana dikmeler indir.", `Yardımcı çizgi eklendi: dikmeler tabanda iki eş parça ayırır: (${a} − ${c}) / 2 = ${p}.`, `Dik üçgende hipotenüs ${L}, bir dik kenar ${p}: yükseklik Pisagor’la.`],
+    sol: `Dikmeler tabandan (${a} − ${c}) / 2 = ${p} cm’lik parçalar ayırır. h² = ${L}² − ${p}² = ${h * h}, h = ${h} cm.` + (v ? "" : ` Alan = (${a} + ${c}) / 2 · ${h} = ${S} cm².`) };
+};
+G.m31 = function (r) {
+  const k = [5, 10, 15][ri(r, 0, 2)], sw = ri(r, 0, 1), a = (sw ? 4 : 3) * k, b = (sw ? 3 : 4) * k, c = 5 * k, h = a * b / c, s = 230 / c;
+  const A = [35, 170], B = [265, 170], Hx = 35 + (a * a / c) * s, C = [+Hx.toFixed(1), +(170 - h * s).toFixed(1)];
+  return { text: `ABC dik üçgeninde m(∠C) = 90°, |AC| = ${a} cm, |BC| = ${b} cm. C’den hipotenüse inen yüksekliğin uzunluğu kaç cm’dir?`, unit: " cm", ans: h,
+    wrong: [h + 1, h - 1, c / 2, h + 2, (a + b) / 2].filter(w => Number.isInteger(w) && w !== h),
+    fig: svg(P(`${A} ${B} ${C}`) + `<path d="M${C} V170" stroke-dasharray="6 5"/>` + sq(C[0], 170) + rmk(C, A, B, 10) + tx(28, 176, "A", "end") + tx(272, 176, "B", "start") + tx(C[0], C[1] - 8, "C") + tx(C[0], 186, "H") + sideLbl(A, C, a, 1) + sideLbl(C, B, b, 1) + tx(C[0] + 6, (170 + C[1]) / 2, "?", "start")),
+    hints: ["Üçgenin alanını iki farklı yoldan yazabilirsin.", "Alan = (dik kenarların çarpımı) / 2 = (hipotenüs · yükseklik) / 2.", `Hipotenüs = ${c}. ${a} · ${b} = ${c} · h.`],
+    sol: `|AB| = √(${a * a} + ${b * b}) = ${c}. Alanı iki yoldan yazalım: ${a} · ${b} / 2 = ${c} · h / 2 ⇒ h = ${a * b} / ${c} = ${h} cm.` };
+};
+G.m32 = function (r) {
+  const p = ri(r, -5, 5), q = ri(r, -4, 4), R = ri(r, 2, 7), D = -2 * p, E = -2 * q, F = p * p + q * q - R * R, v = ri(r, 0, 1);
+  if (!p && !q) return G.m32(mul(Math.floor(r() * 1e9) + 7));
+  let eq = "x² + y²"; const add = (k, s) => { if (k) eq += (k < 0 ? " − " : " + ") + (Math.abs(k) === 1 && s ? "" : Math.abs(k)) + s; }; add(D, "x"); add(E, "y"); add(F, ""); eq += " = 0";
+  return { text: v ? `${eq} çemberinin merkezi aşağıdakilerden hangisidir?` : `${eq} çemberinin yarıçapı kaç birimdir?`, unit: v ? "" : " birim", ans: v ? ptS(p, q) : R,
+    wrong: v ? [ptS(-p, -q), ptS(D, E), ptS(q, p), ptS(p, -q), ptS(-p, q)] : [R * R, R + 1, R - 1, Math.abs(F) || R + 2, R + 2].filter(w => w !== R && w > 0),
+    fig: gridQ([], `<circle cx="${X2(p)}" cy="${Y2(q)}" r="${14 * R}" fill="var(--fill)" fill-opacity=".6"/><circle cx="${X2(p)}" cy="${Y2(q)}" r="3" fill="currentColor" stroke="none"/>` + tx(X2(p) + 6, Y2(q) - 6, "M", "start"), false),
+    hints: ["Denklemi (x − a)² + (y − b)² = r² biçimine getirmeyi düşün.", "x² + y² + Dx + Ey + F = 0 çemberinin merkezi (−D/2, −E/2), yarıçapı r = √((D² + E²)/4 − F).", `D = ${sg(D)}, E = ${sg(E)}, F = ${sg(F)}.`],
+    sol: `Merkez (−D/2, −E/2) = ${ptS(p, q)}. r² = ${sg(p)}² + ${sg(q)}² − (${sg(F)}) = ${R * R}, r = ${R}.` + (v ? ` Merkez ${ptS(p, q)}.` : "") };
+};
+G.h14 = function (r) {
+  const [a0, b0] = [[3, 4], [4, 3], [5, 12], [12, 5], [6, 8], [8, 6]][ri(r, 0, 5)], n = Math.hypot(a0, b0), a = ri(r, 0, 1) ? a0 : -a0, b = b0, x0 = ri(r, -5, 5), y0 = ri(r, -4, 4), d = ri(r, 1, 5), c = (ri(r, 0, 1) ? 1 : -1) * d * n - a * x0 - b * y0;
+  const yAt = x => -(a * x + c) / b, p1 = [X2(-11), Y2(yAt(-11))].map(v => +v.toFixed(1)), p2 = [X2(11), Y2(yAt(11))].map(v => +v.toFixed(1));
+  return { text: `A${ptS(x0, y0)} noktasının ${lineEq(a, b, c)} doğrusuna uzaklığı kaç birimdir?`, unit: " birim", ans: d,
+    wrong: [d + 1, d + 2, Math.abs(a * x0 + b * y0 + c), d * n, d + 3].filter(w => w !== d),
+    fig: gridQ([["A", x0, y0]], `<path d="M${p1} L${p2}" stroke="var(--pencil)"/>`),
+    hints: ["Bir noktanın doğruya uzaklığı için bir formül var.", "A(x₀, y₀) noktasının ax + by + c = 0 doğrusuna uzaklığı |ax₀ + by₀ + c| / √(a² + b²).", `Pay: |${sg(a)}·(${sg(x0)}) + ${b}·(${sg(y0)}) + (${sg(c)})|, payda: √(${a * a} + ${b * b}) = ${n}.`],
+    sol: `d = |${sg(a)}·(${sg(x0)}) + ${b}·(${sg(y0)}) + (${sg(c)})| / √(${a * a} + ${b * b}) = ${d * n} / ${n} = ${d} birim.` };
+};
+G.h15 = function (r) {
+  const k = ri(r, 1, 6), c = 4 * k, v = ri(r, 0, 1), A = [30, 170], B = [270, 170], C = [254, 110], M = [150, 170];
+  return { text: v ? `ABC dik üçgeninde m(∠C) = 90°, m(∠A) = 15° ve |AB| = ${c} cm ise ABC üçgeninin alanı kaç cm²’dir?` : `ABC dik üçgeninde m(∠C) = 90°, m(∠A) = 15° ve |AB| = ${c} cm ise C’den [AB]’ye inen yükseklik kaç cm’dir?`, unit: v ? " cm²" : " cm", ans: v ? 2 * k * k : k,
+    wrong: v ? [4 * k * k, k * k, 8 * k * k, 2 * k * k + 2 * k] : [2 * k, k + 1, 3 * k, rad(k, 3)],
+    fig: svg(P(`${A} ${B} ${C}`) + rmk(C, A, B, 9) + tx(24, 176, "A", "end") + tx(276, 176, "B", "start") + tx(C[0], C[1] - 8, "C") + tx(64, 164, "15°") + tx(150, 188, c + " cm")),
+    aux: seg(C, M) + `<path d="M${C} V170"/>` + tx(M[0], 162, "M") + tx(C[0] - 4, 160, "H", "end"),
+    hints: ["Hipotenüsün orta noktası M’yi C’ye bağla. |CM| neye eşit?", `Yardımcı çizgi eklendi: |CM| = |AM| = ${c / 2}. AMC ikizkenar olduğundan m(∠CMB) = 15 + 15 = 30°.`, `CMH dik üçgeninde 30° karşısındaki kenar CH = |CM| / 2.`],
+    sol: `Hipotenüse ait kenarortay |CM| = ${c} / 2 = ${c / 2}. AMC ikizkenar: m(∠CMB) = 30° (dış açı). CHM’de 30° karşısı: |CH| = ${c / 2} / 2 = ${k} cm.` + (v ? ` Alan = ${c} · ${k} / 2 = ${2 * k * k} cm².` : "") };
+};
+// Eski havuz: 17. günden (28.11.2026) önce oynanan günlerin soruları değişmesin diye
+const POOL0 = [["e1", "e2", "e3", "e4", "e5", "e6"], ["m1", "m2", "m3", "m4", "c1", "m5", "m6", "m7", "m8"], ["h1", "h2", "h3", "h4", "a1", "a2", "a3", "a4"]];
+const POOL1 = [["e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e16", "e17", "e18", "e19"], ["m1", "m2", "m3", "m4", "c1", "m5", "m6", "m7", "m8", "m9", "m10", "m11", "m12", "m13", "m14", "m15", "m16", "m17", "m18", "m19", "m20", "m21", "m22", "m23", "m24"], ["h1", "h2", "h3", "h4", "a1", "a2", "a3", "a4", "h5", "h6", "h7", "h8", "h9", "h10", "h11", "h12", "h13"]];
+const POOL = dayNum < 17 ? POOL0 : POOL1;
+// Karıştırılmış sıra: her tur boyunca hiçbir şablon tekrar etmez, turlar arası da peş peşe tekrar yok
+function pickIdx(lvl, n, day) {
+  const cyc = Math.floor((day - 1) / n), pos = (day - 1) % n;
+  const ord = c => shuffle(mul(c * 7919 + lvl * 3571 + 17), [...Array(n).keys()]);
+  const o = ord(cyc);
+  if (cyc > 0) { const pv = ord(cyc - 1); if (o[0] === pv[n - 1]) [o[0], o[1]] = [o[1], o[0]]; }
+  return o[pos];
+}
+
+// ---- Günlük plan: aynı gün ve art arda iki günde aynı çözüm yöntemi gelmez ----
+// Her şablonun çözüm yöntemi etiketleri ("|" ile birden fazla). Ortak etiket = benzer çözüm.
+const TAGS = {
+  e1: "Pisagor", e2: "Üçgen alanı", e3: "Dörtgen", e4: "Doğruda açı", e5: "Paralellikte açı", e6: "Kenarortay", e7: "Pisagor", e8: "Özel üçgen", e9: "Özel üçgen", e10: "Üçgen alanı", e11: "Benzerlik", e12: "Çevre açı", e13: "Çapı gören açı", e14: "Kirişler dörtgeni", e15: "Pisagor|Teğet", e16: "Teğet parçaları", e17: "Teğet parçaları", e18: "Dairenin kesri", e19: "Daire alanı",
+  m1: "Üçgende açı", m2: "Üçgende açı", m3: "Çokgen", m4: "Üçgen alanı|Pisagor", c1: "Çevre açı", m5: "Açıortay", m6: "Benzerlik", m7: "Pisagor|Dörtgen", m8: "Dörtgen", m9: "Özel üçgen|Üçgen alanı", m10: "Öklit", m11: "Öklit", m12: "Teğet parçaları", m13: "Çevre açı", m14: "Çemberde iç/dış açı", m15: "Çemberde iç/dış açı", m16: "Teğet|Dörtgende açı", m17: "Çemberde yay", m18: "Öklit|Çapı gören açı", m19: "Kuvvet", m20: "Kuvvet", m21: "Kuvvet", m22: "Teğet parçaları", m23: "Dairenin kesri", m24: "Daire farkı",
+  h1: "Daire farkı", h2: "Teğet parçaları", h3: "Kenarortay", h4: "Pisagor|Kiriş", a1: "Pisagor|Analitik", a2: "Analitik", a3: "Analitik", a4: "Analitik", h5: "İç teğet yarıçapı", h6: "Analitik", h7: "Özel üçgen", h8: "Pisagor|Ortak teğet", h9: "Pisagor|Ortak teğet", h10: "Pisagor", h11: "Daire alanı", h12: "Daire farkı", h13: "Daire farkı",
+  m25: "Çokgen",
+  e20: "Doğruda açı", e21: "Doğruda açı", e22: "Paralellikte açı", e23: "Paralellikte açı", e24: "Doğruda açı", e25: "Çokgen", e26: "Çokgen", e27: "Çokgen", e28: "Pisagor|Kenarortay", e29: "Özel üçgen", e30: "Özel üçgen|Dörtgen", e31: "Analitik|Kenarortay", e32: "Dönüşüm", e33: "Analitik", e34: "Analitik",
+  m26: "Paralellikte açı", m27: "Paralellikte açı", m28: "Çokgen", m29: "Pisagor", m30: "Pisagor|Dörtgen", m31: "Üçgen alanı", m32: "Analitik",
+  h14: "Analitik", h15: "Özel üçgen|Kenarortay"
+};
+const tagsOf = id => (TAGS[id] || id).split("|");
+// Havuz dönemleri: yeni şablon eklenince yeni dönem İLERİ bir günden başlar, geçmiş ve bugünkü günler değişmez
+// Parti 3 ile birlikte tam havuz. Gün #1 = 28.11.2026. Yeni partiler ileri bir günden yeni dönem olarak eklenir.
+const POOL2 = [[...POOL1[0], "e20", "e21", "e22", "e23", "e24", "e25", "e26", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34"], [...POOL1[1], "m25", "m26", "m27", "m28", "m29", "m30", "m31", "m32"], [...POOL1[2], "h14", "h15"]];
+const EPOCHS = [{ from: 1, pool: POOL2 }];
+const planMemo = {};
+function plan(day) {
+  if (day < 1) return [];
+  if (planMemo[day]) return planMemo[day];
+  let E = null; for (const e of EPOCHS) if (day >= e.from) E = e;
+  if (!E) return planMemo[day] = POOL0.map((p, l) => p[pickIdx(l, p.length, day)]);
+  // En uzun süredir kullanılmayan (LRU) ve etiketi bugünle/dünle çakışmayan şablon seçilir
+  const last = {}; E.pool.forEach((p, l) => shuffle(mul(E.from * 31 + l * 977 + 5), p).forEach((id, i) => { last[id] = -1000 - p.length + i; }));
+  let prev = plan(E.from - 1);
+  for (let d = E.from; d <= day; d++) {
+    if (planMemo[d]) { prev = planMemo[d]; planMemo[d].forEach(id => { last[id] = d; }); continue; }
+    const ban = new Set(prev.flatMap(tagsOf)), pick = [null, null, null];
+    for (const l of [2, 1, 0]) {
+      const ord = E.pool[l].slice().sort((a, b) => last[a] - last[b]), ok = id => !tagsOf(id).some(t => ban.has(t));
+      const id = ord.find(ok) || ord.find(x => !pick.some(y => y && tagsOf(y).some(t => tagsOf(x).includes(t)))) || ord[0];
+      pick[l] = id; last[id] = d; tagsOf(id).forEach(t => ban.add(t));
+    }
+    planMemo[d] = prev = pick;
+  }
+  return planMemo[day];
+}
+// Kontrol sonrası elle değiştirilen günler: { gün: { seviye: şablon } }. Plandaki diğer günleri etkilemez.
+const OVERRIDE = {};
+function buildDay(day) {
+  return plan(day).map((id0, lvl) => {
+    const id = (OVERRIDE[day] && OVERRIDE[day][lvl]) || id0;
+    const r = mul(day * 7919 + lvl * 104729);
+    const q = G[id](r);
+    const wrongs = [...new Set(q.wrong.map(String))].filter(w => w !== String(q.ans)).slice(0, 3);
+    q.options = shuffle(r, [String(q.ans), ...wrongs]);
+    q.ans = String(q.ans); q.id = id;
+    return q;
+  });
+}
+const buildToday = () => buildDay(dayNum);
+const Q = buildToday();
+
+// ---------- Kayıt (tarayıcıda) ----------
+const KEY = "pergel:" + (PREVIEW ? "onizleme" + dayNum : dateKey), SKEY = "pergel:seri";
+const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { quotaWarn(); } };
+let S = load(KEY, null) || { st: [null, null, null], hints: [0, 0, 0], bad: [[], [], []] };
+S.ink = S.ink || [[], [], []];
+S.pg = S.pg || [0, 1, 2].map(() => [{ ink: [], t: "" }]);
+S.pi = S.pi || [0, 0, 0];
+S.sec = S.sec || [0, 0, 0];
+let kb = false, big = false, target = "fig";
+const page = () => S.pg[cur][S.pi[cur]];
+const inkList = () => target === "pg" ? page().ink : S.ink[cur];
+let pen = matchMedia("(pointer:fine)").matches, penColor = "r";
+const PC = { p: "var(--pencil)", r: "#d0455a", b: "#3b82f6" };
+const SS = "fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke";
+const showAux = q => (q.aux && (S.hints[cur] >= 2 || S.st[cur])) ? q.fig.replace("</svg>", `<g stroke="var(--pencil)" stroke-width="3" stroke-dasharray="7 5" fill="none">${q.aux}</g></svg>`) : q.fig;
+let streak = load(SKEY, { last: "", count: 0 });
+const yest = new Date(now); yest.setDate(yest.getDate() - 1);
+const yKey = `${yest.getFullYear()}-${pad(yest.getMonth() + 1)}-${pad(yest.getDate())}`;
+// Seri (Wordle gibi, kişisel): siteye gelinen ardışık günler. İlk gelişte 1, ertesi gün +1, bir gün atlanırsa yeniden 1.
+if (!PREVIEW && streak.last !== dateKey) { streak = { last: dateKey, count: streak.last === yKey ? streak.count + 1 : 1 }; save(SKEY, streak); }
+let cur = Math.max(0, S.st.findIndex(s => !s));
+
+// ---------- Ekran ----------
+const $ = id => document.getElementById(id);
+const mmss = s => `${Math.floor(s / 60)}:${pad(s % 60)}`;
+const score = i => { const s = S.st[i]; if (!s || s === "fail") return 0; const b = [100, 200, 300][i], lim = [120, 240, 480][i]; return Math.max(0, Math.round(b * (1 - 0.25 * S.hints[i]) - 10 * S.bad[i].length + b * 0.5 * Math.max(0, 1 - (S.sec[i] || 0) / lim))); };
+const total = () => S.st.reduce((a, _, i) => a + score(i), 0);
+const badge = c => ([[30, "💎"], [14, "🥇"], [7, "🥈"], [3, "🥉"]].find(b => c >= b[0]) || [0, ""])[1];
+function burst() { if (matchMedia("(prefers-reduced-motion:reduce)").matches) return; for (let i = 0; i < 24; i++) { const e = document.createElement("i"); e.className = "cf"; e.style.cssText = `left:${Math.random() * 100}vw;background:${["var(--pencil)", "var(--ok)", "var(--bad)", "var(--ink)"][i % 4]};animation-delay:${Math.random() * .4}s`; document.body.appendChild(e); setTimeout(() => e.remove(), 2400); } }
+// Gerçek reklam SDK'si bağlanınca AD.provider = done => { ...reklam bitince done() }
+// Reklamları açmak için true yap: 2. ve 3. ipucu reklam izleterek açılır
+const ADS_ON = false;
+const AD = { seconds: 5, provider: null };
+function playAd(done) {
+  if (AD.provider) return AD.provider(done);
+  const o = document.createElement("div"); o.className = "ad";
+  o.innerHTML = `<div class="adc"><b>Reklam</b><div class="adslot">Reklam alanı (örnek)</div><div class="bar"><i></i></div><button class="btn main" id="adGo" disabled>${AD.seconds} sn…</button> <button class="btn ghost" id="adX">Vazgeç</button></div>`;
+  document.body.appendChild(o);
+  const go = o.querySelector("#adGo"); let n = AD.seconds;
+  requestAnimationFrame(() => { o.querySelector(".bar i").style.width = "100%"; });
+  const iv = setInterval(() => { n--; if (n > 0) go.textContent = n + " sn…"; else { clearInterval(iv); go.disabled = false; go.textContent = "İpucunu aç"; } }, 1000);
+  go.onclick = () => { o.remove(); done(); };
+  o.querySelector("#adX").onclick = () => { clearInterval(iv); o.remove(); };
+}
+const REPORT_MAIL = "";
+const reportText = () => { const q = Q[cur]; return `Pergel #${dayNum} ${T.levels[cur]} sorusunda hata var\n${q.text}\nCevap: ${q.ans}\nSeçenekler: ${q.options.join(", ")}\nNot: `; };
+const isNum = q => /^-?\d+([.,]\d+)?$/.test(q.ans);
+const typed = () => false;
+const ansRow = q => `<div class="ansrow"><input id="ansIn" inputmode="decimal" autocomplete="off" placeholder="Cevabını yaz"><b>${q.unit.trim()}</b><button class="btn main" id="ansBtn">Cevapla</button></div>${S.bad[cur].length ? `<div class="wrong">Denenen: ${S.bad[cur].map(esc).join(", ")}</div>` : ""}`;
+function markSolved(i, st) {
+  S.st[i] = st; if (st !== "fail") burst();
+  save(KEY, S);
+  if (S.st.every(Boolean)) setTimeout(resultModal, st === "fail" ? 300 : 1200);
+}
+// Hikâye görseli (1080x1920): telefonda paylaşım menüsü açılır (Instagram → Hikâye), bilgisayarda görsel indirilir
+function storyCanvas() {
+  // Spotify tarzı: degrade zemin, ortada gölgeli kart; kartın üstünde "kapak" yerine pergel çizimi ve puan
+  const W = 1080, H = 1920, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
+  const F = (w, z) => `${w} ${z}px "Bricolage Grotesque", system-ui, sans-serif`, ok = S.st.filter(s => s && s !== "fail").length;
+  const top = ["#1f6b4c", "#2f5aa8", "#9c2f42"][Math.max(0, ok - 1)] || "#2f5aa8";
+  let gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, top); gr.addColorStop(1, "#0f1727"); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  const blob = (x, y, r, col) => { const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, col); rg.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = rg; g.fillRect(x - r, y - r, 2 * r, 2 * r); };
+  blob(180, 260, 520, "rgba(92,199,154,.35)"); blob(940, 1500, 600, "rgba(111,155,232,.30)");
+  const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  const cx = 150, cy = 330, cw = 780, ch = 1180;
+  g.save(); g.shadowColor = "rgba(0,0,0,.45)"; g.shadowBlur = 70; g.shadowOffsetY = 30; g.fillStyle = "#fbfcfe"; rr(cx, cy, cw, ch, 44); g.fill(); g.restore();
+  // kapak
+  g.save(); rr(cx + 30, cy + 30, cw - 60, 660, 30); g.clip();
+  let cg = g.createLinearGradient(cx, cy, cx + cw, cy + 700); cg.addColorStop(0, "#17284a"); cg.addColorStop(1, top); g.fillStyle = cg; g.fillRect(cx, cy, cw, 720);
+  g.strokeStyle = "rgba(255,255,255,.08)"; g.lineWidth = 2; for (let x = cx; x < cx + cw; x += 48) { g.beginPath(); g.moveTo(x, cy); g.lineTo(x, cy + 720); g.stroke(); } for (let y = cy; y < cy + 720; y += 48) { g.beginPath(); g.moveTo(cx, y); g.lineTo(cx + cw, y); g.stroke(); }
+  const px = cx + cw / 2, py = cy + 120; g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 10; g.lineCap = "round";
+  g.beginPath(); g.moveTo(px, py); g.lineTo(px - 105, py + 270); g.moveTo(px, py); g.lineTo(px + 105, py + 270); g.stroke();
+  g.fillStyle = "rgba(255,255,255,.55)"; g.beginPath(); g.arc(px, py - 6, 16, 0, 7); g.fill();
+  g.strokeStyle = "#5cc79a"; g.lineWidth = 8; g.beginPath(); g.arc(px, py + 270, 210, -Math.PI * .95, -Math.PI * .05); g.stroke();
+  g.textAlign = "center"; g.fillStyle = "#fff"; g.font = F(800, 200); g.fillText(String(total()), px, cy + 560); g.font = F(600, 54); g.fillText("puan", px, cy + 630);
+  g.restore();
+  // başlık
+  g.textAlign = "left"; g.fillStyle = "#17284a"; g.font = F(800, 72); g.fillText(`Pergel #${dayNum}`, cx + 40, cy + 790);
+  g.fillStyle = "#5b6b8a"; g.font = F(400, 40); g.fillText(`Günlük geometri · ${dateKey.split("-").reverse().join(".")}`, cx + 40, cy + 845);
+  // seviyeler
+  const star = (x, y, r, col) => { g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .45 : r; g.lineTo(x + q * Math.cos(a), y + q * Math.sin(a)); } g.closePath(); g.fillStyle = col; g.fill(); };
+  const cols = ["#2a7a57", "#4a7bd0", "#b3384a"], em = { ok0: "✅", ok1: "💡", fail: "❌" };
+  S.st.forEach((st, i) => { const x0 = cx + 40 + i * 240, y = cy + 960; g.fillStyle = "#eef2f8"; rr(x0, y - 70, 220, 150, 24); g.fill(); for (let k = 0; k <= i; k++) star(x0 + 110 + (k - i / 2) * 44, y - 22, 20, cols[i]); g.textAlign = "center"; g.font = F(400, 56); g.fillText(em[st] || "", x0 + 110, y + 55); });
+  g.textAlign = "left"; g.fillStyle = "#5b6b8a"; g.font = F(600, 42);
+  g.fillText(`⏱ ${mmss(S.sec.reduce((a, b) => a + (b || 0), 0))}   💡 ${S.hints.reduce((a, b) => a + b, 0)}   🔥 ${streak.count} gün`, cx + 40, cy + 1115);
+  // alt
+  g.textAlign = "center"; g.fillStyle = "rgba(255,255,255,.85)"; g.font = F(400, 46); g.fillText("Sen de çöz", W / 2, 1680);
+  g.fillStyle = "#fff"; g.font = F(800, 76); g.fillText(location.host && !/^$|claude/.test(location.host) ? location.host : "heypergel.com", W / 2, 1775);
+  return c;
+}
+async function shareStory(btn) {
+  try { if (document.fonts && document.fonts.load) await Promise.all([document.fonts.load('800 100px "Bricolage Grotesque"'), document.fonts.load('400 40px "Bricolage Grotesque"')]); } catch (e) {}
+  const blob = await new Promise(r => storyCanvas().toBlob(r, "image/png")), name = `pergel-${dayNum}.png`;
+  try { const file = new File([blob], name, { type: "image/png" }); if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  btn.textContent = "Görsel indirildi";
+}
+// Wordle gibi sonuç penceresi: üç soru bitince ekranın ortasında açılır
+let resTimer = 0;
+function resultModal() {
+  if (document.getElementById("resModal")) return;
+  const e = { ok0: "✅", ok1: "💡", fail: "❌" }, sec = S.sec.reduce((a, b) => a + (b || 0), 0), hn = S.hints.reduce((a, b) => a + b, 0), ok = S.st.filter(s => s && s !== "fail").length;
+  const o = document.createElement("div"); o.className = "ad"; o.id = "resModal";
+  o.innerHTML = `<div class="adc res" role="dialog" aria-label="Bugünün sonucu"><button class="x" id="resX" aria-label="Kapat">✕</button>
+    <b>${ok === 3 ? "Tebrikler, üçü de tamam!" : ok ? "Bugünlük bu kadar!" : "Yarın yeni sorular var!"}</b>
+    <div class="big">${total()} puan</div><div class="note" style="margin:0">Pergel #${dayNum}</div>
+    <div class="lv">${S.st.map((s, i) => `<span>${ICO[i]}${e[s] || ""}</span>`).join("")}</div>
+    <div class="st"><span>⏱ ${mmss(sec)}</span><span>💡 ${hn}</span><span>🔥 ${streak.count}</span></div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn main" id="resCopy">${T.share}</button><button class="btn" id="resStory">📸 Hikâyede paylaş</button></div>
+    <div class="nx">Yeni sorular: <b id="resNext"></b></div></div>`;
+  document.body.appendChild(o);
+  const tick = () => { const n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1), d = Math.max(0, Math.floor((m - n) / 1000)), el = document.getElementById("resNext"); if (el) el.textContent = `${pad(Math.floor(d / 3600))}:${pad(Math.floor(d / 60) % 60)}:${pad(d % 60)}`; };
+  tick(); clearInterval(resTimer); resTimer = setInterval(tick, 1000);
+  const close = () => { clearInterval(resTimer); o.remove(); };
+  o.addEventListener("click", ev => { if (ev.target === o || ev.target.id === "resX") close(); });
+  o.querySelector("#resStory").onclick = ev => shareStory(ev.currentTarget);
+  o.querySelector("#resCopy").onclick = ev => { const b = ev.currentTarget, done = () => { b.textContent = T.copied; }; try { navigator.clipboard.writeText(shareText()).then(done, done); } catch (er) { done(); } };
+}
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const paths = list => list.map(s => `<path d="${s.d}" style="${SS};stroke:${PC[s.c]}"/>`).join("");
+const ERA_ICO = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" style="vertical-align:-3px"><path d="M20 20H9l-5-5a2 2 0 0 1 0-3l9-9a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3L13 20"/><path d="M7 11l6 6"/></svg>';
+const eraBtn = () => `<button class="btn sm ${eras ? "on" : ""}" id="eraBtn" aria-pressed="${eras}">${ERA_ICO} Silgi</button><button class="btn sm ${fixOn ? "on" : ""}" id="fixBtn" aria-pressed="${fixOn}">Düzeltme: ${fixOn ? "açık" : "kapalı"}</button>`;
+const bigBar = () => `<div class="bigbar"><button class="btn sm ${pen ? "on" : ""}" id="penBtn" aria-pressed="${pen}">✏️ Kalem ${pen ? "açık" : "kapalı"}</button>${["r", "b", "p"].map(k => `<button class="sw" data-c="${k}" aria-label="Kalem rengi" aria-pressed="${penColor === k}" style="background:${PC[k]}"></button>`).join("")}${eraBtn()}<button class="btn sm ghost" id="undoBtn">Geri al</button><button class="btn sm ghost" id="clearBtn">Temizle</button><button class="btn sm main" id="bigBtn">✕ Kapat</button></div>`;
+function padHtml() {
+  const n = S.pg[cur].length, i = S.pi[cur];
+  return `<div class="padbar"><span class="lbl">Karalama · ${i + 1}/${n}</span>
+    <button class="btn sm ghost" id="prevPg" ${i === 0 ? "disabled" : ""} aria-label="Önceki sayfa">‹</button>
+    <button class="btn sm ghost" id="nextPg" ${i === n - 1 ? "disabled" : ""} aria-label="Sonraki sayfa">›</button>
+    <button class="btn sm" id="newPg">+ Yeni sayfa</button>
+    <button class="btn sm ghost" id="delPg" ${n < 2 ? "disabled" : ""}>Sil</button>
+    <button class="btn sm ${kb ? "on" : ""}" id="kbBtn" aria-pressed="${kb}">⌨️ Klavye</button></div>
+    ${kb ? `<div class="syms">${SYMS.map(s => `<button class="sym" data-ins="${s}">${s}</button>`).join("")}</div>` : ""}
+    <div class="pad ${pen ? "draw" : ""} ${kb ? "kb" : ""}"><textarea id="txt" placeholder="İşlemlerini buraya yaz ya da çiz" spellcheck="false" autocapitalize="off" autocomplete="off" enterkeyhint="enter" ${kb ? "" : "readonly tabindex=\"-1\""}>${esc(page().t)}</textarea><svg class="ink" data-s="pg" viewBox="0 0 1000 1000" preserveAspectRatio="none">${paths(page().ink)}</svg></div>`;
+}
+function render(f) {
+  $("meta").innerHTML = `#${dayNum}${PREVIEW ? " · önizleme" : " · " + dateKey.split("-").reverse().join(".")}<br>🔥 ${T.streak}: ${streak.count} ${badge(streak.count)}<br>⭐ ${total()} puan`;
+  $("tabs").innerHTML = Q.map((q, i) => `<button class="tab" role="tab" aria-selected="${i === cur}" data-i="${i}">${ICO[i]}${T.levels[i]}<small>${{ ok0: "✅", ok1: "💡", fail: "❌" }[S.st[i]] || "&nbsp;"}</small></button>`).join("");
+  const q = Q[cur], done = !!S.st[cur], h = S.hints[cur];
+  $("card").innerHTML = `
+    <p class="q"><span class="tmr" id="tm">⏱ ${mmss(S.sec[cur] || 0)}</span>${q.text}</p>
+    <div class="tools">
+      <button class="btn sm ${pen ? "on" : ""}" id="penBtn" aria-pressed="${pen}">✏️ Kalem ${pen ? "açık" : "kapalı"}</button>
+      ${["r", "b", "p"].map(k => `<button class="sw" data-c="${k}" aria-label="Kalem rengi" aria-pressed="${penColor === k}" style="background:${PC[k]}"></button>`).join("")}
+      ${eraBtn()}
+      <button class="btn sm ghost" id="undoBtn">Geri al</button>
+      <button class="btn sm ghost" id="clearBtn">Temizle</button>
+    </div>
+    <div class="fig ${pen ? "draw" : ""} ${big ? "big" : ""}">${big ? bigBar() : ""}<div class="figin">${showAux(q)}<svg class="ink" data-s="fig" viewBox="0 0 1000 1000" preserveAspectRatio="none">${S.ink[cur].map(s => `<path d="${s.d}" style="${SS};stroke:${PC[s.c]}"/>`).join("")}</svg></div>${big ? "" : `<button class="btn sm figbtn" id="bigBtn">⤢ Büyüt</button>`}</div>
+    ${typed(q) && !done ? ansRow(q) : ""}<div class="opts" ${typed(q) && !done ? "hidden" : ""}>${q.options.map(o => `<button class="opt ${S.bad[cur].includes(o) ? "bad" : ""} ${done && o === q.ans ? "good" : ""}" data-o="${o}" ${done || S.bad[cur].includes(o) ? "disabled" : ""}>${o}${q.unit}</button>`).join("")}</div>
+    ${h ? `<div class="hint">${q.hints.slice(0, h).map((t, i) => `<div>💡 ${t}</div>`).join("")}</div>` : ""}
+    ${done ? `<div class="sol"><b>${S.st[cur] === "fail" ? T.solution : T.right + " " + T.solution}</b>${q.sol}${S.st[cur] === "fail" ? "" : `<div class="note">+${score(cur)} puan · ⏱ ${mmss(S.sec[cur] || 0)}</div>`}</div>` : `
+    <div class="row">
+      <button class="btn" id="hintBtn" ${h >= 3 ? "disabled" : ""}>${h >= 3 ? T.noHint : ADS_ON && h > 0 ? `İpucu al <small class="adl">(reklam izle)</small>` : `İpucu al (${3 - h} kaldı)`}</button>
+      <button class="btn ghost" id="giveBtn">${T.giveUp}</button>
+    </div>`}
+    ${padHtml()}`;
+  const all = S.st.every(Boolean);
+  $("share").innerHTML = all ? `<button class="btn main" id="resBtn">📊 Sonucu göster</button>` : "";
+  if (f && kb && $("txt")) { const t = $("txt"); t.focus(); t.setSelectionRange(t.value.length, t.value.length); }
+  document.body.style.overflow = big ? "hidden" : "";
+}
+function shareText() {
+  const e = { ok0: "✅", ok1: "💡", fail: "❌" };
+  return `Pergel #${dayNum} · ${total()} puan\n` + S.st.map((s, i) => T.icons[i] + e[s]).join(" ") + `\n⏱ ${mmss(S.sec.reduce((a, b) => a + (b || 0), 0))} · 💡 ${S.hints.reduce((a, b) => a + b, 0)}\n` + location.href.split("#")[0];
+}
+document.addEventListener("click", ev => {
+  if (!pen && !kb && ev.target.closest && ev.target.closest(".pad")) { kb = true; render(true); return; }
+  const t = ev.target.closest("button"); if (!t) return;
+  if (t.dataset.i) { cur = +t.dataset.i; render(); }
+  else if (t.dataset.o) {
+    if (t.dataset.o === Q[cur].ans) markSolved(cur, S.hints[cur] || S.bad[cur].length ? "ok1" : "ok0");
+    else { S.bad[cur].push(t.dataset.o); save(KEY, S); }
+    render();
+  }
+  else if (t.id === "ansBtn") { const v = ($("ansIn").value || "").replace(",", ".").trim(); if (!v) return; if (Math.abs(parseFloat(v) - parseFloat(Q[cur].ans)) < 0.01) markSolved(cur, S.hints[cur] || S.bad[cur].length ? "ok1" : "ok0"); else { S.bad[cur].push(v); save(KEY, S); } render(); }
+  else if (t.id === "repBtn") { if (REPORT_MAIL) location.href = "mailto:" + REPORT_MAIL + "?subject=" + encodeURIComponent("Pergel hata #" + dayNum) + "&body=" + encodeURIComponent(reportText()); else { try { navigator.clipboard.writeText(reportText()); } catch (e) {} t.textContent = "Kopyalandı, bana ilet"; } }
+  else if (t.id === "bigBtn") { big = !big; if (big) { pen = true; kb = false; target = "fig"; } render(); }
+  else if (t.id === "penBtn") { pen = !pen; eras = false; if (pen) kb = false; render(); }
+  else if (t.id === "kbBtn") { kb = !kb; if (kb) pen = false; render(true); }
+  else if (t.id === "newPg") { S.pg[cur].push({ ink: [], t: "" }); S.pi[cur] = S.pg[cur].length - 1; target = "pg"; save(KEY, S); render(true); }
+  else if (t.id === "prevPg") { S.pi[cur] = Math.max(0, S.pi[cur] - 1); save(KEY, S); render(true); }
+  else if (t.id === "nextPg") { S.pi[cur] = Math.min(S.pg[cur].length - 1, S.pi[cur] + 1); save(KEY, S); render(true); }
+  else if (t.id === "delPg") { S.pg[cur].splice(S.pi[cur], 1); S.pi[cur] = Math.min(S.pi[cur], S.pg[cur].length - 1); save(KEY, S); render(true); }
+  else if (t.dataset.ins) { const ta = $("txt"); if (ta && kb) { const a = ta.selectionStart, b = ta.selectionEnd, c = a + t.dataset.ins.length; ta.value = ta.value.slice(0, a) + t.dataset.ins + ta.value.slice(b); ta.setSelectionRange(c, c); ta.focus(); page().t = ta.value; save(KEY, S); } }
+  else if (t.dataset.c) { penColor = t.dataset.c; pen = true; kb = false; eras = false; render(); }
+  else if (t.id === "howBtn") howTo();
+  else if (t.id === "fixBtn") { fixOn = !fixOn; save(FK, fixOn); render(); }
+  else if (t.id === "origBtn") { if (lastCorr && lastCorr.s.orig) { const { el, list, s } = lastCorr; s.d = s.orig; s.ends = s.oends; delete s.orig; delete s.kind; if (el.isConnected) el.innerHTML = paths(list); else render(); save(KEY, S); } const ft = $("fixToast"); if (ft) ft.hidden = true; }
+  else if (t.id === "eraBtn") { eras = !eras; if (eras) { pen = true; kb = false; } render(); }
+  else if (t.id === "undoBtn") { inkList().pop(); save(KEY, S); render(); }
+  else if (t.id === "clearBtn") { inkList().length = 0; save(KEY, S); render(); }
+  else if (t.id === "hintBtn") { const go = () => { S.hints[cur] = Math.min(3, S.hints[cur] + 1); save(KEY, S); render(); }; if (!ADS_ON || S.hints[cur] === 0) go(); else playAd(go); }
+  else if (t.id === "giveBtn") { markSolved(cur, "fail"); render(); }
+  else if (t.id === "resBtn") resultModal();
+  else if (t.id === "shareBtn") {
+    const done = () => { t.textContent = T.copied; };
+    try { navigator.clipboard.writeText(shareText()).then(done, done); } catch (e) { done(); }
+  }
+});
+// ---------- Kalem ----------
+const FK = "pergel:fix"; let fixOn = load(FK, true), lastPen = 0, lastCorr = null, toastT = 0;
+let live = null, eras = false;
+const ptOf = (ev, el) => { const r = el.getBoundingClientRect(); return [(ev.clientX - r.left) / r.width * 1000, (ev.clientY - r.top) / r.height * 1000]; };
+const f1 = v => v.toFixed(1);
+const smooth = p => { if (p.length < 3) return `M${f1(p[0][0])} ${f1(p[0][1])}L${f1(p[p.length - 1][0])} ${f1(p[p.length - 1][1])}`; let d = `M${f1(p[0][0])} ${f1(p[0][1])}`; for (let i = 1; i < p.length - 1; i++) d += `Q${f1(p[i][0])} ${f1(p[i][1])} ${f1((p[i][0] + p[i + 1][0]) / 2)} ${f1((p[i][1] + p[i + 1][1]) / 2)}`; return d + `L${f1(p[p.length - 1][0])} ${f1(p[p.length - 1][1])}`; };
+function addPt(e) { const raw = ptOf(e, live.el), pv = live.pts[live.pts.length - 1]; if (Math.hypot(raw[0] - live.raw[0], raw[1] - live.raw[1]) < 1.2) return; live.raw = raw; live.pts.push([pv[0] + (raw[0] - pv[0]) * 0.55, pv[1] + (raw[1] - pv[1]) * 0.55]); }
+function erase(ev) {
+  const el = live.el, r = el.getBoundingClientRect(), sx = r.width / 1000, sy = r.height / 1000, q = ptOf(ev, el), px = q[0] * sx, py = q[1] * sy;
+  const hit = s => { const n = s.d.match(/-?\d+\.?\d*/g).map(Number); let ax = n[0] * sx, ay = n[1] * sy; for (let i = 2; i + 1 < n.length; i += 2) { const bx = n[i] * sx, by = n[i + 1] * sy, dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy, t = l ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / l)) : 0; if (Math.hypot(px - ax - t * dx, py - ay - t * dy) < 14) return true; ax = bx; ay = by; } return Math.hypot(px - ax, py - ay) < 14; };
+  const keep = live.list.filter(s => !hit(s));
+  if (keep.length !== live.list.length) { live.list.length = 0; live.list.push(...keep); el.innerHTML = paths(live.list); save(KEY, S); }
+}
+const xy = (ev, el) => { const r = el.getBoundingClientRect(); return (((ev.clientX - r.left) / r.width) * 1000).toFixed(1) + " " + (((ev.clientY - r.top) / r.height) * 1000).toFixed(1); };
+document.addEventListener("pointerdown", ev => {
+  if (ev.pointerType === "pen") lastPen = Date.now(); else if (ev.pointerType === "touch" && Date.now() - lastPen < 1500) return;
+  const el = ev.target.closest && ev.target.closest("svg.ink");
+  if (!el || !pen) return;
+  if (live || !ev.isPrimary) { cancelStroke(); return; }
+  ev.preventDefault();
+  try { el.setPointerCapture(ev.pointerId); } catch (e) {}
+  if (eras) { target = el.dataset.s; live = { el, era: true, list: inkList() }; erase(ev); return; }
+  const p = ptOf(ev, el), path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d", smooth([p, p]));
+  path.setAttribute("style", `${SS};stroke:${PC[penColor]}`);
+  el.appendChild(path);
+  target = el.dataset.s; live = { el, path, list: inkList(), c: penColor, pts: [p], raw: p };
+  const ft = document.getElementById("fixToast"); if (ft) ft.hidden = true;
+});
+document.addEventListener("pointermove", ev => { if (!live) return; if (live.era) { erase(ev); return; } (ev.getCoalescedEvents ? ev.getCoalescedEvents() : [ev]).forEach(addPt); live.path.setAttribute("d", smooth(live.pts)); });
+// ---- Akıllı çizgi düzeltme (Apple Notlar benzeri) ----
+const KIND = { line: "Çizgi", circle: "Çember", triangle: "Üçgen", rect: "Dikdörtgen", square: "Kare", poly: "Şekil", arc: "Yay", ellipse: "Elips" };
+const numsOf = s => s.d.match(/-?\d+\.?\d*/g).map(Number);
+const endsOf = s => s.ends || (n => [[n[0], n[1]], [n[n.length - 2], n[n.length - 1]]])(numsOf(s));
+const segD = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy, t = l ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l)) : 0; return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); };
+const rdp = (p, e) => { if (p.length < 3) return p; const a = p[0], b = p[p.length - 1]; let m = 0, k = 0; for (let i = 1; i < p.length - 1; i++) { const d = segD(p[i], a, b); if (d > m) { m = d; k = i; } } return m > e ? [...rdp(p.slice(0, k + 1), e).slice(0, -1), ...rdp(p.slice(k), e)] : [a, b]; };
+const ang = (a, v, b) => { const u = [a[0] - v[0], a[1] - v[1]], w = [b[0] - v[0], b[1] - v[1]]; return Math.acos(Math.max(-1, Math.min(1, (u[0] * w[0] + u[1] * w[1]) / ((Math.hypot(u[0], u[1]) * Math.hypot(w[0], w[1])) || 1)))) * 180 / Math.PI; };
+function fitCircle(P) {
+  const n = P.length; let mx = 0, my = 0; P.forEach(p => { mx += p[0]; my += p[1]; }); mx /= n; my /= n;
+  let suu = 0, suv = 0, svv = 0, suuu = 0, svvv = 0, suvv = 0, svuu = 0;
+  P.forEach(p => { const u = p[0] - mx, v = p[1] - my; suu += u * u; suv += u * v; svv += v * v; suuu += u * u * u; svvv += v * v * v; suvv += u * v * v; svuu += v * u * u; });
+  const det = suu * svv - suv * suv; if (Math.abs(det) < 1e-9) return null;
+  const a = (suuu + suvv) / 2, b = (svvv + svuu) / 2, uc = (a * svv - b * suv) / det, vc = (b * suu - a * suv) / det;
+  return [mx + uc, my + vc, Math.sqrt(uc * uc + vc * vc + (suu + svv) / n)];
+}
+const relax = p => p.length < 4 ? p : p.map((q, i) => i === 0 || i === p.length - 1 ? q : [(p[i - 1][0] + 2 * q[0] + p[i + 1][0]) / 4, (p[i - 1][1] + 2 * q[1] + p[i + 1][1]) / 4]);
+// U: çizim noktaları (0-1000 birimi). Dönen: { d, ends, kind } ya da null (serbest çizim kalsın)
+function fixStroke(U, el, list) {
+  const r = el.getBoundingClientRect(), sx = r.width / 1000, sy = r.height / 1000;
+  const P = U.map(p => [p[0] * sx, p[1] * sy]), back = p => [+(p[0] / sx).toFixed(1), +(p[1] / sy).toFixed(1)];
+  let len = 0; for (let i = 1; i < P.length; i++) len += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
+  if (len < 30 || P.length < 4) return null;
+  const A = P[0], B = P[P.length - 1], chord = Math.hypot(B[0] - A[0], B[1] - A[1]);
+  const join = p => { let best = p, bd = 16; for (const s of list) for (const e of endsOf(s)) { const q = [e[0] * sx, e[1] * sy], d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d < bd) { bd = d; best = q; } } return best; };
+  if (chord > 28 && P.every(p => segD(p, A, B) < 0.05 * chord)) {
+    let a = join(A), b = join(B); const ja = a !== A, jb = b !== B;
+    if (!(ja && jb)) {
+      const fx = jb ? b : a, mv = jb ? a : b; let dx = mv[0] - fx[0], dy = mv[1] - fx[1];
+      const deg = Math.abs(Math.atan2(dy, dx) * 180 / Math.PI), h = Math.min(deg, 180 - deg), v = Math.abs(deg - 90), dg = Math.min(Math.abs(deg - 45), Math.abs(deg - 135));
+      if (h < 7) dy = 0; else if (v < 7) dx = 0; else if (dg < 4) { const m = (Math.abs(dx) + Math.abs(dy)) / 2; dx = Math.sign(dx) * m; dy = Math.sign(dy) * m; }
+      const nm = [fx[0] + dx, fx[1] + dy]; if (jb) a = nm; else b = nm;
+    }
+    return { d: `M${back(a).join(" ")}L${back(b).join(" ")}`, ends: [back(a), back(b)], kind: "line" };
+  }
+  if (chord < 0.22 * len && len > 90) {
+    const xs = P.map(p => p[0]), ys = P.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), diag = Math.hypot(x1 - x0, y1 - y0);
+    if (diag < 40) return null;
+    let V = rdp(P.concat([P[0]]), 0.08 * diag); V.pop();
+    for (let ch = true; ch && V.length > 3;) { ch = false; for (let i = 0; i < V.length; i++) if (ang(V[(i + V.length - 1) % V.length], V[i], V[(i + 1) % V.length]) > 160) { V.splice(i, 1); ch = true; break; } }
+    const dev = P.reduce((m, p) => m + Math.min(...V.map((v, i) => segD(p, v, V[(i + 1) % V.length]))), 0) / P.length / diag;
+    if ((V.length === 3 || V.length === 4) && dev < 0.022) {
+      let W = V.map(v => v.slice()), kind = W.length === 3 ? "triangle" : "poly";
+      if (W.length === 4 && W.every((v, i) => Math.abs(ang(W[(i + 3) % 4], v, W[(i + 1) % 4]) - 90) < 15)) kind = "rect";
+      for (let i = 0; i < W.length; i++) { const a = W[i], b = W[(i + 1) % W.length], dx = b[0] - a[0], dy = b[1] - a[1]; if (Math.abs(dy) < 0.105 * Math.abs(dx)) a[1] = b[1] = (a[1] + b[1]) / 2; else if (Math.abs(dx) < 0.105 * Math.abs(dy)) a[0] = b[0] = (a[0] + b[0]) / 2; }
+      if (kind === "rect" && W.every((v, i) => { const n = W[(i + 1) % 4]; return v[0] === n[0] || v[1] === n[1]; })) {
+        const w = Math.hypot(W[0][0] - W[1][0], W[0][1] - W[1][1]), h = Math.hypot(W[1][0] - W[2][0], W[1][1] - W[2][1]);
+        if (Math.abs(w - h) < 0.1 * Math.max(w, h)) { const s = (w + h) / 2, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; W = [[cx - s / 2, cy - s / 2], [cx + s / 2, cy - s / 2], [cx + s / 2, cy + s / 2], [cx - s / 2, cy + s / 2]]; kind = "square"; }
+      }
+      W = W.map(join);
+      return { d: "M" + W.map(w => back(w).join(" ")).join("L") + `L${back(W[0]).join(" ")}Z`, ends: W.map(back), kind };
+    }
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, rs = P.map(p => Math.hypot(p[0] - cx, p[1] - cy)), m = rs.reduce((a, b) => a + b, 0) / rs.length, sd = Math.sqrt(rs.reduce((a, b) => a + (b - m) ** 2, 0) / rs.length);
+    if (m > 14 && sd / m < 0.06 && Math.max(...rs) / Math.min(...rs) < 1.3 && Math.abs((x1 - x0) - (y1 - y0)) < 0.35 * Math.max(x1 - x0, y1 - y0)) {
+      const R = (x1 - x0 + y1 - y0) / 4, c = Array.from({ length: 49 }, (_, i) => back([cx + R * Math.cos(i * Math.PI / 24), cy + R * Math.sin(i * Math.PI / 24)]));
+      return { d: smooth(c), ends: [[cx + R, cy], [cx, cy + R], [cx - R, cy], [cx, cy - R]].map(back), kind: "circle" };
+    }
+    const ea = (x1 - x0) / 2, eb = (y1 - y0) / 2, ds = P.map(p => Math.hypot((p[0] - cx) / ea, (p[1] - cy) / eb)), em = ds.reduce((a, b) => a + b, 0) / ds.length, es = Math.sqrt(ds.reduce((a, b) => a + (b - em) ** 2, 0) / ds.length);
+    if (ea > 8 && eb > 8 && es / em < 0.09 && Math.max(...ds) < 1.3 && Math.min(...ds) > 0.7) {
+      const near = Math.abs(ea - eb) < 0.12 * Math.max(ea, eb), ra = near ? (ea + eb) / 2 : ea, rb = near ? (ea + eb) / 2 : eb;
+      const c = Array.from({ length: 49 }, (_, i) => back([cx + ra * Math.cos(i * Math.PI / 24), cy + rb * Math.sin(i * Math.PI / 24)]));
+      return { d: smooth(c), ends: [[cx + ra, cy], [cx, cy + rb], [cx - ra, cy], [cx, cy - rb]].map(back), kind: near ? "circle" : "ellipse" };
+    }
+  }
+  const fc = fitCircle(P);
+  if (fc && chord > 20 && fc[2] > 15 && fc[2] < 3000) {
+    const [ax, ay, R] = fc, rms = Math.sqrt(P.reduce((s, p) => s + (Math.hypot(p[0] - ax, p[1] - ay) - R) ** 2, 0) / P.length);
+    if (rms / R < 0.045) {
+      let tot = 0, up = 0, dn = 0;
+      for (let i = 1; i < P.length; i++) { let d = Math.atan2(P[i][1] - ay, P[i][0] - ax) - Math.atan2(P[i - 1][1] - ay, P[i - 1][0] - ax); while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; tot += d; if (d > 0) up++; else dn++; }
+      if (Math.abs(tot) > 0.35 && Math.abs(tot) < 5.8 && Math.min(up, dn) <= 0.08 * P.length) {
+        const th0 = Math.atan2(P[0][1] - ay, P[0][0] - ax), c = Array.from({ length: 49 }, (_, i) => back([ax + R * Math.cos(th0 + tot * i / 48), ay + R * Math.sin(th0 + tot * i / 48)]));
+        return { d: smooth(c), ends: [c[0], c[48]], kind: "arc" };
+      }
+    }
+  }
+  return null;
+}
+function showFixToast(el, list, s) {
+  lastCorr = { el, list, s }; let t = document.getElementById("fixToast");
+  if (!t) { t = document.createElement("div"); t.id = "fixToast"; t.className = "fixtoast"; document.body.appendChild(t); }
+  t.innerHTML = `<span>✓ ${KIND[s.kind] || "Şekil"} düzeltildi</span><button id="origBtn">Orijinal</button>`; t.hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 4500);
+}
+const endStroke = () => { if (!live) return; if (!live.era) { if (live.pts.length > 1) live.pts.push(live.raw); const pp = live.pts.length > 1 ? live.pts : [live.pts[0], live.pts[0]], d = smooth(relax(pp)), ends = [pp[0], pp[pp.length - 1]]; let rec = { c: live.c, d, ends }; if (fixOn) { const f = fixStroke(pp, live.el, live.list); if (f) rec = { c: live.c, d: f.d, ends: f.ends, kind: f.kind, orig: d, oends: ends }; } live.path.setAttribute("d", rec.d); live.list.push(rec); } save(KEY, S); live = null; };
+document.addEventListener("pointerup", endStroke);
+const cancelStroke = () => { if (!live) return; if (live.path) live.path.remove(); live = null; };
+document.addEventListener("pointercancel", cancelStroke);
+document.addEventListener("keydown", ev => { if (ev.key === "Escape") { const m = document.getElementById("resModal"); if (m) { clearInterval(resTimer); m.remove(); return; } if (big) { big = false; render(); } } });
+setInterval(() => { if (document.hidden || S.st[cur] || document.querySelector(".ad")) return; S.sec[cur] = (S.sec[cur] || 0) + 1; if (S.sec[cur] % 5 === 0) save(KEY, S); const e = $("tm"); if (e) e.textContent = "⏱ " + mmss(S.sec[cur]); }, 1000);
+document.addEventListener("keydown", ev => { if (ev.key === "Enter" && ev.target.id === "ansIn") $("ansBtn").click(); });
+document.addEventListener("input", ev => { if (ev.target.id === "txt") { page().t = ev.target.value; save(KEY, S); } });
+document.addEventListener("mousedown", ev => { if (ev.target.closest && ev.target.closest(".sym")) ev.preventDefault(); });
+function quotaWarn() { if (window.__qs) return; window.__qs = 1; const t = document.createElement("div"); t.className = "fixtoast"; t.textContent = "Tarayıcı depolaması dolu: son çizimler kaydedilmeyebilir."; document.body.appendChild(t); setTimeout(() => t.remove(), 6000); }
+function howTo() {
+  const o = document.createElement("div"); o.className = "ad";
+  o.innerHTML = `<div class="adc" style="text-align:left"><b>Nasıl oynanır?</b><ul style="padding-left:18px;margin:10px 0;line-height:1.5"><li>Her gün üç soru: kolay, orta, zor. Herkese aynı sorular gelir.</li><li>Dört şıktan birini seç. Yanlış şık elenir ve puanını düşürür.</li><li>Zorlanırsan üç ipucu var. İkinci ipucunda şekle yardımcı çizgi gelir. İpucu ve süre puanı etkiler.</li><li>Siteye her gün geldikçe serin bir artar. Bir gün atlarsan seri 1’den yeniden başlar.</li><li>Şeklin üstüne ve alttaki sayfalara çizebilir, yazabilirsin. Düz çizgi ve şekillerin düzelmesini istemezsen “Düzeltme”yi kapat.</li></ul><button class="btn main" id="howOk">Anladım</button></div>`;
+  document.body.appendChild(o); o.querySelector("#howOk").onclick = () => { o.remove(); save("pergel:seen", true); };
+}
+(function prune() { try { const ks = Object.keys(localStorage).filter(k => /^pergel:\d{4}-\d{2}-\d{2}$/.test(k)).sort(); ks.slice(0, Math.max(0, ks.length - 10)).forEach(k => localStorage.removeItem(k)); } catch (e) {} })();
+if (!load("pergel:seen", false)) howTo(); else if (S.st.every(Boolean)) setTimeout(resultModal, 400);
+window.addEventListener("hashchange", () => location.reload());
+render();
+</script>
+</body>
+</html>
