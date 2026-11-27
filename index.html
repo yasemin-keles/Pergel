@@ -1216,6 +1216,8 @@ const reportText = () => { const q = Q[cur]; return `Pergel #${dayNum} ${T.level
 const isNum = q => /^-?\d+([.,]\d+)?$/.test(q.ans);
 const typed = () => false;
 const ansRow = q => `<div class="ansrow"><input id="ansIn" inputmode="decimal" autocomplete="off" placeholder="Cevabını yaz"><b>${q.unit.trim()}</b><button class="btn main" id="ansBtn">Cevapla</button></div>${S.bad[cur].length ? `<div class="wrong">Denenen: ${S.bad[cur].map(esc).join(", ")}</div>` : ""}`;
+// Çözülmemiş bir sonraki soru (yoksa -1)
+const nextOpen = () => { for (let k = 1; k <= 2; k++) { const j = (cur + k) % 3; if (!S.st[j]) return j; } return -1; };
 function markSolved(i, st) {
   S.st[i] = st; if (st !== "fail") burst();
   save(KEY, S);
@@ -1257,12 +1259,19 @@ function storyCanvas() {
   g.fillStyle = "#fff"; g.font = F(800, 76); g.fillText(location.host && !/^$|claude/.test(location.host) ? location.host : "heypergel.com", W / 2, 1775);
   return c;
 }
+const SITE = "https://heypergel.com";
+const canStory = () => { try { return !!(navigator.canShare && navigator.canShare({ files: [new File([new Blob(["x"])], "p.png", { type: "image/png" })] })); } catch (e) { return false; } };
 async function shareStory(btn) {
+  // Bağlantı önce panoya: Instagram'da "Bağlantı" çıkartmasına yapıştırılabilsin (web siteleri çıkartmayı kendisi ekleyemiyor)
+  try { navigator.clipboard.writeText(SITE); } catch (e) {}
   try { if (document.fonts && document.fonts.load) await Promise.all([document.fonts.load('800 100px "Bricolage Grotesque"'), document.fonts.load('400 40px "Bricolage Grotesque"')]); } catch (e) {}
-  const blob = await new Promise(r => storyCanvas().toBlob(r, "image/png")), name = `pergel-${dayNum}.png`;
-  try { const file = new File([blob], name, { type: "image/png" }); if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  btn.textContent = "Görsel indirildi";
+  const blob = await new Promise(r => storyCanvas().toBlob(r, "image/png")), file = new File([blob], `pergel-${dayNum}.png`, { type: "image/png" });
+  try { await navigator.share({ files: [file] }); } catch (e) { if (e && e.name === "AbortError") return; }
+  storyTip();
+}
+function storyTip() {
+  const t = document.createElement("div"); t.className = "fixtoast"; t.style.zIndex = 95;
+  t.innerHTML = "<span>🔗 heypergel.com kopyalandı. Hikâyede <b>Bağlantı</b> çıkartmasına yapıştır.</span>"; document.body.appendChild(t); setTimeout(() => t.remove(), 7000);
 }
 // Wordle gibi sonuç penceresi: üç soru bitince ekranın ortasında açılır
 let resTimer = 0;
@@ -1275,14 +1284,14 @@ function resultModal() {
     <div class="big">${total()} puan</div><div class="note" style="margin:0">Pergel #${dayNum}</div>
     <div class="lv">${S.st.map((s, i) => `<span>${ICO[i]}${e[s] || ""}</span>`).join("")}</div>
     <div class="st"><span>⏱ ${mmss(sec)}</span><span>💡 ${hn}</span><span>🔥 ${streak.count}</span></div>
-    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn main" id="resCopy">${T.share}</button><button class="btn" id="resStory">📸 Hikâyede paylaş</button></div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn main" id="resCopy">${T.share}</button>${canStory() ? `<button class="btn" id="resStory">📸 Hikâyede paylaş</button>` : ""}</div>
     <div class="nx">Yeni sorular: <b id="resNext"></b></div></div>`;
   document.body.appendChild(o);
   const tick = () => { const n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1), d = Math.max(0, Math.floor((m - n) / 1000)), el = document.getElementById("resNext"); if (el) el.textContent = `${pad(Math.floor(d / 3600))}:${pad(Math.floor(d / 60) % 60)}:${pad(d % 60)}`; };
   tick(); clearInterval(resTimer); resTimer = setInterval(tick, 1000);
   const close = () => { clearInterval(resTimer); o.remove(); };
   o.addEventListener("click", ev => { if (ev.target === o || ev.target.id === "resX") close(); });
-  o.querySelector("#resStory").onclick = ev => shareStory(ev.currentTarget);
+  const sb = o.querySelector("#resStory"); if (sb) sb.onclick = ev => shareStory(ev.currentTarget);
   o.querySelector("#resCopy").onclick = ev => { const b = ev.currentTarget, done = () => { b.textContent = T.copied; }; try { navigator.clipboard.writeText(shareText()).then(done, done); } catch (er) { done(); } };
 }
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
@@ -1317,7 +1326,7 @@ function render(f) {
     <div class="fig ${pen ? "draw" : ""} ${big ? "big" : ""}">${big ? bigBar() : ""}<div class="figin">${showAux(q)}<svg class="ink" data-s="fig" viewBox="0 0 1000 1000" preserveAspectRatio="none">${S.ink[cur].map(s => `<path d="${s.d}" style="${SS};stroke:${PC[s.c]}"/>`).join("")}</svg></div>${big ? "" : `<button class="btn sm figbtn" id="bigBtn">⤢ Büyüt</button>`}</div>
     ${typed(q) && !done ? ansRow(q) : ""}<div class="opts" ${typed(q) && !done ? "hidden" : ""}>${q.options.map(o => `<button class="opt ${S.bad[cur].includes(o) ? "bad" : ""} ${done && o === q.ans ? "good" : ""}" data-o="${o}" ${done || S.bad[cur].includes(o) ? "disabled" : ""}>${o}${q.unit}</button>`).join("")}</div>
     ${h ? `<div class="hint">${q.hints.slice(0, h).map((t, i) => `<div>💡 ${t}</div>`).join("")}</div>` : ""}
-    ${done ? `<div class="sol"><b>${S.st[cur] === "fail" ? T.solution : T.right + " " + T.solution}</b>${q.sol}${S.st[cur] === "fail" ? "" : `<div class="note">+${score(cur)} puan · ⏱ ${mmss(S.sec[cur] || 0)}</div>`}</div>` : `
+    ${done ? `<div class="sol"><b>${S.st[cur] === "fail" ? T.solution : T.right + " " + T.solution}</b>${q.sol}${S.st[cur] === "fail" ? "" : `<div class="note">+${score(cur)} puan · ⏱ ${mmss(S.sec[cur] || 0)}</div>`}${nextOpen() >= 0 ? `<div class="row"><button class="btn main" id="nextQ">Sonraki soru →</button></div>` : ""}</div>` : `
     <div class="row">
       <button class="btn" id="hintBtn" ${h >= 3 ? "disabled" : ""}>${h >= 3 ? T.noHint : ADS_ON && h > 0 ? `İpucu al <small class="adl">(reklam izle)</small>` : `İpucu al (${3 - h} kaldı)`}</button>
       <button class="btn ghost" id="giveBtn">${T.giveUp}</button>
@@ -1337,7 +1346,7 @@ document.addEventListener("click", ev => {
   const t = ev.target.closest("button"); if (!t) return;
   if (t.dataset.i) { cur = +t.dataset.i; render(); }
   else if (t.dataset.o) {
-    if (t.dataset.o === Q[cur].ans) markSolved(cur, S.hints[cur] || S.bad[cur].length ? "ok1" : "ok0");
+    if (t.dataset.o === Q[cur].ans) { markSolved(cur, S.hints[cur] || S.bad[cur].length ? "ok1" : "ok0"); const from = cur, nx = nextOpen(); if (nx >= 0) setTimeout(() => { if (cur === from && !S.st[nx]) { cur = nx; render(); window.scrollTo({ top: 0, behavior: "smooth" }); } }, 1400); }
     else { S.bad[cur].push(t.dataset.o); save(KEY, S); }
     render();
   }
@@ -1361,6 +1370,7 @@ document.addEventListener("click", ev => {
   else if (t.id === "hintBtn") { const go = () => { S.hints[cur] = Math.min(3, S.hints[cur] + 1); save(KEY, S); render(); }; if (!ADS_ON || S.hints[cur] === 0) go(); else playAd(go); }
   else if (t.id === "giveBtn") { markSolved(cur, "fail"); render(); }
   else if (t.id === "resBtn") resultModal();
+  else if (t.id === "nextQ") { const nx = nextOpen(); if (nx >= 0) { cur = nx; render(); window.scrollTo({ top: 0, behavior: "smooth" }); } }
   else if (t.id === "shareBtn") {
     const done = () => { t.textContent = T.copied; };
     try { navigator.clipboard.writeText(shareText()).then(done, done); } catch (e) { done(); }
