@@ -470,14 +470,18 @@ G.m12 = function (r) {
     sol: `Teğet parçaları A’dan x, B’den y, C’den z olsun. x + y = ${c}, x + z = ${b}, y + z = ${a}. Toplarsak 2(x + y + z) = ${2 * s}, x + y + z = ${s}. x = ${s} − ${a} = ${x} cm.` };
 };
 G.h5 = function (r) {
-  const base = [[15, 13, 14], [12, 10, 10], [20, 11, 13], [28, 17, 25], [24, 15, 15], [36, 25, 29], [26, 25, 17]][ri(r, 0, 6)], k = base[0] <= 15 ? ri(r, 1, 2) : 1;
-  const [a, b, c] = [base[0], ...shuffle(r, base.slice(1))].map(v => v * k), s = (a + b + c) / 2, A = Math.round(Math.sqrt(s * (s - a) * (s - b) * (s - c))), R = A / s, F = triFig(a, b, c);
+  // Yalnızca tabana inen yüksekliği ve iç teğet yarıçapı tam sayı olan üçgenler: alan Heron’suz, yükseklik + Pisagor ile bulunur
+  const base = [[14, 13, 15], [12, 10, 10], [17, 25, 26], [28, 17, 25], [24, 15, 15], [36, 25, 29], [14, 15, 13]][ri(r, 0, 6)], k = base[0] <= 15 ? ri(r, 1, 2) : 1;
+  const [a, b, c] = [base[0], ...shuffle(r, base.slice(1))].map(v => v * k), s = (a + b + c) / 2;
+  const p = (c * c - b * b + a * a) / (2 * a), q = a - p, h = Math.round(Math.sqrt(c * c - p * p)), A = a * h / 2, R = A / s, F = triFig(a, b, c), iso = b === c;
+  const t = p / a, H = [+(F.B[0] + (F.C[0] - F.B[0]) * t).toFixed(1), +(F.B[1] + (F.C[1] - F.B[1]) * t).toFixed(1)];
   return { text: `Kenar uzunlukları ${a} cm, ${b} cm ve ${c} cm olan üçgenin iç teğet çemberinin yarıçapı kaç cm’dir?`, unit: " cm", ans: R,
     wrong: [R + 1, R - 1, R + 2, 2 * R, R + 3],
     fig: svg(P(`${F.A} ${F.B} ${F.C}`) + `<circle cx="${F.I[0]}" cy="${F.I[1]}" r="${F.r}" stroke="var(--pencil)" stroke-width="2.5"/>` + lbl(mid(F.A, F.B), F.G, c) + lbl(mid(F.A, F.C), F.G, b) + lbl(mid(F.B, F.C), F.G, a)),
-    aux: `<path d="M${F.I} L${F.F}"/>` + tx(F.I[0] + 5, (F.I[1] + F.F[1]) / 2 + 4, "r", "start"),
-    hints: ["İç teğet çemberin yarıçapını üçgenin alanına bağlayan bir formül var.", "Yardımcı çizgi eklendi: yarıçap kenara diktir. Alan = r · u (u: yarı çevre). Alanı Heron’la bul: √(u(u − a)(u − b)(u − c)).", `u = ${s}. Alan = √(${s} · ${s - a} · ${s - b} · ${s - c}) = ${A}.`],
-    sol: `Yarı çevre u = (${a} + ${b} + ${c}) / 2 = ${s}. Heron: Alan = √(${s} · ${s - a} · ${s - b} · ${s - c}) = √${A * A} = ${A} cm². Alan = r · u ⇒ r = ${A} / ${s} = ${R} cm.` };
+    aux: `<path d="M${F.A} L${H}"/>` + rmk(H, F.A, F.C, 8) + tx(H[0] + 5, (F.A[1] + H[1]) / 2, "h", "start"),
+    hints: ["İç teğet çemberin yarıçapı ile üçgenin alanı arasında bir ilişki var: Alan = r · u (u: yarı çevre). Önce alanı bul.", "Yardımcı çizgi eklendi: tepeden tabana yükseklik. Tabanı iki parçaya ayırır ve iki dik üçgen oluşturur. Yüksekliği Pisagor’la bul.",
+      iso ? `Üçgen ikizkenar: yükseklik tabanı ortalar. Yarım taban ${a / 2}, h = √(${b}² − ${a / 2}²).` : `Tabandaki parçalar ${p} ve ${q}: ${c}² − ${p}² = ${b}² − ${q}² = h².`],
+    sol: (iso ? `Üçgen ikizkenar olduğundan tepeden inen yükseklik tabanı ortalar: yarım taban ${a / 2} cm. Pisagor: h = √(${b * b} − ${a * a / 4}) = ${h} cm.` : `Tepeden tabana yükseklik inilir; tabanı ${p} ve ${q} cm’lik parçalara ayırır. Pisagor: h² = ${c}² − ${p}² = ${b}² − ${q}² = ${h * h}, h = ${h} cm.`) + ` Alan = ${a} · ${h} / 2 = ${A} cm². Yarı çevre u = (${a} + ${b} + ${c}) / 2 = ${s}. Alan = r · u ⇒ r = ${A} / ${s} = ${R} cm.` };
 };
 G.h6 = function (r) {
   let pts, det = 0;
@@ -485,9 +489,10 @@ G.h6 = function (r) {
     pts = [0, 1, 2].map(() => [ri(r, 0, 10), ri(r, 0, 10)]);
     const [[x1, y1], [x2, y2], [x3, y3]] = pts; det = x1 * (y2 - y3) + x2 * (y3 - y1) + x3 * (y1 - y2);
     const far = (p, q) => Math.abs(p[0] - q[0]) >= 3 || Math.abs(p[1] - q[1]) >= 3;
-    if (det % 2 === 0 && Math.abs(det) >= 12 && Math.abs(det) <= 80 && far(pts[0], pts[1]) && far(pts[0], pts[2]) && far(pts[1], pts[2])) break;
+    const xs0 = new Set(pts.map(q => q[0])).size, ys0 = new Set(pts.map(q => q[1])).size;
+    if (xs0 === 3 && ys0 === 3 && det % 2 === 0 && Math.abs(det) >= 12 && Math.abs(det) <= 80 && far(pts[0], pts[1]) && far(pts[0], pts[2]) && far(pts[1], pts[2])) break;
   }
-  if (!(det % 2 === 0 && Math.abs(det) >= 12)) { pts = [[1, 1], [7, 2], [3, 8]]; det = 1 * (2 - 8) + 7 * (8 - 1) + 3 * (1 - 2); }
+  if (!(det % 2 === 0 && Math.abs(det) >= 12) || new Set(pts.map(q => q[0])).size < 3 || new Set(pts.map(q => q[1])).size < 3) { pts = [[1, 1], [7, 2], [3, 8]]; det = 1 * (2 - 8) + 7 * (8 - 1) + 3 * (1 - 2); }
   const [[x1, y1], [x2, y2], [x3, y3]] = pts, S = Math.abs(det) / 2, xs = [x1, x2, x3], ys = [y1, y2, y3];
   const bx0 = Math.min(...xs), bx1 = Math.max(...xs), by0 = Math.min(...ys), by1 = Math.max(...ys);
   return { text: `Köşeleri A(${x1}, ${y1}), B(${x2}, ${y2}) ve C(${x3}, ${y3}) olan ABC üçgeninin alanı kaç birimkaredir?`, unit: " birimkare", ans: S,
@@ -1100,6 +1105,18 @@ G.h15 = function (r) {
     hints: ["Hipotenüsün orta noktası M’yi C’ye bağla. |CM| neye eşit?", `Yardımcı çizgi eklendi: |CM| = |AM| = ${c / 2}. AMC ikizkenar olduğundan m(∠CMB) = 15 + 15 = 30°.`, `CMH dik üçgeninde 30° karşısındaki kenar CH = |CM| / 2.`],
     sol: `Hipotenüse ait kenarortay |CM| = ${c} / 2 = ${c / 2}. AMC ikizkenar: m(∠CMB) = 30° (dış açı). CHM’de 30° karşısı: |CH| = ${c / 2} / 2 = ${k} cm.` + (v ? ` Alan = ${c} · ${k} / 2 = ${2 * k * k} cm².` : "") };
 };
+G.m33 = function (r) {
+  const v = ri(r, 0, 1), a = ri(r, 2, 9), O = [150, 100], V = [0, 1, 2, 3, 4, 5].map(k => cp(180 + 60 * k, 82, 150, 100)), [A, B, C, D, E, F] = V;
+  const L = ["A", "B", "C", "D", "E", "F"].map((n, i) => lbl(V[i], O, n)).join(""), M = mid(A, C);
+  const base = `<polygon points="${V.join(" ")}"/>` + `<polygon points="${A} ${C} ${E}" fill="var(--fill)"/>` + L;
+  const per = rad(3 * a, 3);
+  return { text: v ? `ABCDEF düzgün altıgeninde A, C ve E köşeleri birleştirilerek ACE üçgeni çiziliyor. ACE üçgeninin çevresi ${per} cm ise altıgenin çevresi kaç cm’dir?` : `ABCDEF düzgün altıgeninin bir kenarı ${a} cm’dir. A, C ve E köşeleri birleştirilerek ACE üçgeni çiziliyor. ACE üçgeninin çevresi kaç cm’dir?`, unit: " cm", ans: v ? 6 * a : per,
+    wrong: v ? [3 * a, 9 * a, 12 * a, rad(6 * a, 3)] : [String(6 * a), rad(a, 3), String(3 * a), rad(2 * a, 3), rad(3 * a, 2)],
+    fig: svg(base + (v ? "" : sideLbl(A, B, a, -1))),
+    aux: seg(B, M) + rmk(M, B, C, 8) + tx(B[0] + 26, B[1] - 6, "120°", "start"),
+    hints: ["Düzgün altıgende kısa köşegenler birbirine eşittir. Bu yüzden ACE eşkenar üçgendir.", "Yardımcı çizgi eklendi: Altıgenin bir iç açısı 120°. ABC gibi köşelerde oluşan küçük üçgenler 30-30-120 üçgenleridir.", v ? `ACE’nin bir kenarı ${per} / 3 = ${rad(a, 3)}. 30-30-120 üçgeninde kenarlar a : a : a√3 oranındadır: 120°’nin karşısı ${rad(a, 3)} ise 30°’nin karşısı kaç?` : `30-30-120 üçgeninde kenarlar a : a : a√3 oranındadır: 30°’nin karşısı ${a} ise 120°’nin karşısı |AC| = ${rad(a, 3)}.`],
+    sol: v ? `Düzgün altıgende kısa köşegenler eşit olduğundan ACE eşkenar üçgendir; bir kenarı ${per} / 3 = ${rad(a, 3)} cm. Altıgenin iç açısı 120° olduğundan ABC üçgeni 30-30-120 üçgenidir ve kenarları a : a : a√3 oranındadır. 120°’nin karşısındaki |AC| = ${rad(a, 3)} ise 30°’nin karşısındaki kenar ${a} cm. Altıgenin bir kenarı ${a} cm, çevresi 6 · ${a} = ${6 * a} cm.` : `Altıgenin iç açısı 120° olduğundan ABC üçgeni 30-30-120 üçgenidir ve kenarları a : a : a√3 oranındadır. 30°’nin karşısı ${a} ise 120°’nin karşısındaki |AC| = ${rad(a, 3)} cm. Düzgün altıgende kısa köşegenler eşit olduğundan ACE eşkenar üçgendir: çevre = 3 · ${rad(a, 3)} = ${per} cm.` };
+};
 // Eski havuz: 17. günden (28.11.2026) önce oynanan günlerin soruları değişmesin diye
 const POOL0 = [["e1", "e2", "e3", "e4", "e5", "e6"], ["m1", "m2", "m3", "m4", "c1", "m5", "m6", "m7", "m8"], ["h1", "h2", "h3", "h4", "a1", "a2", "a3", "a4"]];
 const POOL1 = [["e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e16", "e17", "e18", "e19"], ["m1", "m2", "m3", "m4", "c1", "m5", "m6", "m7", "m8", "m9", "m10", "m11", "m12", "m13", "m14", "m15", "m16", "m17", "m18", "m19", "m20", "m21", "m22", "m23", "m24"], ["h1", "h2", "h3", "h4", "a1", "a2", "a3", "a4", "h5", "h6", "h7", "h8", "h9", "h10", "h11", "h12", "h13"]];
@@ -1122,7 +1139,7 @@ const TAGS = {
   m25: "Çokgen",
   e20: "Doğruda açı", e21: "Doğruda açı", e22: "Paralellikte açı", e23: "Paralellikte açı", e24: "Doğruda açı", e25: "Çokgen", e26: "Çokgen", e27: "Çokgen", e28: "Pisagor|Kenarortay", e29: "Özel üçgen", e30: "Özel üçgen|Dörtgen", e31: "Analitik|Kenarortay", e32: "Dönüşüm", e33: "Analitik", e34: "Analitik",
   m26: "Paralellikte açı", m27: "Paralellikte açı", m28: "Çokgen", m29: "Pisagor", m30: "Pisagor|Dörtgen", m31: "Üçgen alanı", m32: "Analitik",
-  h14: "Analitik", h15: "Özel üçgen|Kenarortay"
+  h14: "Analitik", h15: "Özel üçgen|Kenarortay", m33: "Çokgen|Özel üçgen"
 };
 const tagsOf = id => (TAGS[id] || id).split("|");
 // Havuz dönemleri: yeni şablon eklenince yeni dönem İLERİ bir günden başlar, geçmiş ve bugünkü günler değişmez
@@ -1151,7 +1168,8 @@ function plan(day) {
   return planMemo[day];
 }
 // Kontrol sonrası elle değiştirilen günler: { gün: { seviye: şablon } }. Plandaki diğer günleri etkilemez.
-const OVERRIDE = {};
+// m33 henüz havuzda değil (plan değişmesin diye); sadece burada kullanılıyor
+const OVERRIDE = { 2: { 0: "e24", 1: "m33", 2: "h5" } };
 function buildDay(day) {
   return plan(day).map((id0, lvl) => {
     const id = (OVERRIDE[day] && OVERRIDE[day][lvl]) || id0;
