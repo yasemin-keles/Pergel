@@ -1117,6 +1117,34 @@ G.m33 = function (r) {
     hints: ["Düzgün altıgende kısa köşegenler birbirine eşittir. Bu yüzden ACE eşkenar üçgendir.", "Yardımcı çizgi eklendi: Altıgenin bir iç açısı 120°. ABC gibi köşelerde oluşan küçük üçgenler 30-30-120 üçgenleridir.", v ? `ACE’nin bir kenarı ${per} / 3 = ${rad(a, 3)}. 30-30-120 üçgeninde kenarlar a : a : a√3 oranındadır: 120°’nin karşısı ${rad(a, 3)} ise 30°’nin karşısı kaç?` : `30-30-120 üçgeninde kenarlar a : a : a√3 oranındadır: 30°’nin karşısı ${a} ise 120°’nin karşısı |AC| = ${rad(a, 3)}.`],
     sol: v ? `Düzgün altıgende kısa köşegenler eşit olduğundan ACE eşkenar üçgendir; bir kenarı ${per} / 3 = ${rad(a, 3)} cm. Altıgenin iç açısı 120° olduğundan ABC üçgeni 30-30-120 üçgenidir ve kenarları a : a : a√3 oranındadır. 120°’nin karşısındaki |AC| = ${rad(a, 3)} ise 30°’nin karşısındaki kenar ${a} cm. Altıgenin bir kenarı ${a} cm, çevresi 6 · ${a} = ${6 * a} cm.` : `Altıgenin iç açısı 120° olduğundan ABC üçgeni 30-30-120 üçgenidir ve kenarları a : a : a√3 oranındadır. 30°’nin karşısı ${a} ise 120°’nin karşısındaki |AC| = ${rad(a, 3)} cm. Düzgün altıgende kısa köşegenler eşit olduğundan ACE eşkenar üçgendir: çevre = 3 · ${rad(a, 3)} = ${per} cm.` };
 };
+// ---- KPSS tarzı ek şablonlar (henüz havuzda değil, plan değişmesin diye; OVERRIDE ile kullanılır) ----
+const sur = n => { let c = 1; for (let i = 2; i * i <= n; i++) while (n % (c * c * i * i) === 0 && c * c * i * i <= n) c *= i; const m = n / (c * c); return m === 1 ? String(c) : c === 1 ? `√${m}` : `${c}√${m}`; };
+const tick = (P, Q) => { const u = unit(P, Q), M = mid(P, Q); return `<path d="M${(M[0] + u[1] * 5).toFixed(1)},${(M[1] - u[0] * 5).toFixed(1)} L${(M[0] - u[1] * 5).toFixed(1)},${(M[1] + u[0] * 5).toFixed(1)}" stroke-width="2"/>`; };
+const dec = v => String(v).replace(".", ",");
+G.k1 = function (r, fx) {
+  const [a, k] = fx ? [fx.a, fx.k] : [[6, 2], [6, 1], [8, 1], [8, 2], [8, 3], [10, 1], [10, 2], [10, 3], [10, 4], [12, 1], [12, 2], [12, 3], [12, 4], [12, 5]][ri(r, 0, 13)], n = (a - k) ** 2 + k * k, ans = sur(n);
+  const s = 170 / a, f = v => +v.toFixed(1), A = [65, 172], B = [235, 172], C = [150, f(172 - 85 * Math.sqrt(3))], u = [-0.5, -Math.sqrt(3) / 2], w = [-Math.sqrt(3) / 2, 0.5];
+  const K = [f(B[0] + k * s * u[0]), f(B[1] + k * s * u[1])], D = [f(K[0] + k * s * w[0]), f(K[1] + k * s * w[1])], E = [f(B[0] + 2 * k * s * u[0]), f(B[1] + 2 * k * s * u[1])];
+  return { text: `ABC eşkenar üçgeninde |DB| = |DE|, [DB] ⊥ [DE], E ∈ [CB] ve |AB| = ${a} cm’dir. DBE üçgeninin alanı ${k * k} cm² ise |CD| = x kaç cm’dir?`, unit: " cm", ans,
+    wrong: [sur(n + 2 * k * k), sur(a * a - k * k), sur(n + 4 * k * k), String(a - k), sur(n - 2 * a * k + 4 * k * k), sur(a * a + k * k)],
+    fig: svg(P(`${A} ${B} ${C}`) + seg(C, D) + seg(B, D, E) + rmk(D, B, E, 8) + tick(D, B) + tick(D, E) + tx(A[0] - 6, A[1] + 4, "A", "end") + tx(B[0] + 6, B[1] + 4, "B", "start") + tx(C[0], C[1] - 6, "C") + tx(D[0] - 8, D[1] + 6, "D", "end") + tx(E[0] + 8, E[1] + 2, "E", "start") + tx(150, 190, a + " cm") + sideLbl(C, D, "x", 1, 9)),
+    aux: seg(D, K) + rmk(K, D, C, 7) + tx(K[0] + 8, K[1] + 2, "K", "start"),
+    hints: ["DBE üçgeni ikizkenar ve dik. Alanından |DB|’yi bulabilirsin.", `Yardımcı çizgi eklendi: D’den [BC]’ye dikme DK. ∠DBE = 45° olduğundan DKB de ikizkenar dik üçgen: |DK| = |BK|.`, `|DB|² / 2 = ${k * k} ⇒ |DB| = ${sur(2 * k * k)}, buradan |DK| = |BK| = ${k}. |CK| = ${a} − ${k}.`],
+    sol: `DBE ikizkenar dik üçgen: |DB|² / 2 = ${k * k} ⇒ |DB| = ${sur(2 * k * k)} ve ∠DBC = 45°. D’den [BC]’ye DK dikmesi inilirse |DK| = |BK| = ${k}. Eşkenar üçgende |BC| = ${a}, yani |CK| = ${a - k}. CKD dik üçgeninde x² = ${a - k}² + ${k}² = ${n}, x = ${ans} cm.` };
+};
+G.k2 = function (r, fx) {
+  const L = []; for (let m = 4; m <= 10; m++) for (let g = 1; g <= 4; g++) for (let n = 2; n <= 6; n++) { const d = n * g - m; if (d > 0 && (2 * m * g) % d === 0) { const x = m * g / d; if (x >= 1.5 && x <= 8 && x !== g && m > g) L.push([m, g, n, x]); } }
+  const [m, g, n, x] = fx ? [fx.m, fx.g, fx.n, fx.m * fx.g / (fx.n * fx.g - fx.m)] : L[ri(r, 0, L.length - 1)], ans = dec(x);
+  const W = x + g, Hn = m + g, v = [0.35, -0.937], s = Math.min(230 / (W + 0.35 * Hn), 160 / (0.937 * Hn)), x0 = 150 - (W + 0.35 * Hn) * s / 2, f = q => [+q[0].toFixed(1), +q[1].toFixed(1)];
+  const go = (Q, t) => f([Q[0] + v[0] * t * s, Q[1] + v[1] * t * s]), rt = (Q, t) => f([Q[0] + t * s, Q[1]]);
+  const A = [+x0.toFixed(1), 182], D = go(A, m), G0 = go(D, g), B = rt(A, W), C = rt(D, W), E = rt(D, x), F = rt(G0, x);
+  return { text: `ABCD ve DEFG birer paralelkenar, E ∈ [DC], D ∈ [AG]. |EC| = |EF|, |AD| = ${m} cm, |DG| = ${g} cm ve |DE| = x’tir. ABCD’nin alanı DEFG’nin alanının ${n} katı ise x kaç cm’dir?`, unit: " cm", ans,
+    wrong: [x + 1, x - 1, x + 0.5, x - 0.5, x + 1.5, m * g / (n * g)].filter(w => w > 0).map(dec),
+    fig: svg(P(`${A} ${B} ${C} ${D}`) + P(`${D} ${E} ${F} ${G0}`) + tick(E, C) + tick(E, F) + tx(A[0] - 6, A[1] + 4, "A", "end") + tx(B[0] + 6, B[1] + 4, "B", "start") + tx(C[0] + 6, C[1] + 4, "C", "start") + tx(D[0] - 7, D[1] + 4, "D", "end") + tx(E[0] + 2, E[1] + 14, "E") + tx(F[0] + 6, F[1], "F", "start") + tx(G0[0] - 6, G0[1], "G", "end") + sideLbl(A, D, m, -1, 9) + sideLbl(D, G0, g, -1, 9) + tx((D[0] + E[0]) / 2, D[1] + 14, "x")),
+    aux: `<path d="M${G0} V${D[1]} M${D} V${A[1]}"/>` + tx(G0[0] + 4, (G0[1] + D[1]) / 2, "h₁", "start") + tx(D[0] + 4, (D[1] + A[1]) / 2, "h₂", "start"),
+    hints: ["DEFG paralelkenar: karşılıklı kenarlar eşit. |EF| neye eşit, buradan |EC| ve |DC| ne olur?", `Yardımcı çizgi eklendi: iki yükseklik. [AD] ile [DG] aynı doğru üzerinde olduğundan yükseklikler bu kenarlarla orantılı: h₂ / h₁ = ${m} / ${g}.`, `|DC| = x + ${g}. Alanlar: (x + ${g}) · h₂ = ${n} · x · h₁ ⇒ ${m}(x + ${g}) = ${n} · ${g} · x.`],
+    sol: `|EF| = |DG| = ${g} olduğundan |EC| = ${g}, |DC| = x + ${g}. İki paralelkenarın D’deki açısı aynı, yükseklikler |AD| ve |DG| ile orantılı. ${m}(x + ${g}) = ${n} · ${g} · x ⇒ ${m}x + ${m * g} = ${n * g}x ⇒ ${n * g - m}x = ${m * g} ⇒ x = ${ans} cm.` };
+};
 // Eski havuz: 17. günden (28.11.2026) önce oynanan günlerin soruları değişmesin diye
 const POOL0 = [["e1", "e2", "e3", "e4", "e5", "e6"], ["m1", "m2", "m3", "m4", "c1", "m5", "m6", "m7", "m8"], ["h1", "h2", "h3", "h4", "a1", "a2", "a3", "a4"]];
 const POOL1 = [["e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e16", "e17", "e18", "e19"], ["m1", "m2", "m3", "m4", "c1", "m5", "m6", "m7", "m8", "m9", "m10", "m11", "m12", "m13", "m14", "m15", "m16", "m17", "m18", "m19", "m20", "m21", "m22", "m23", "m24"], ["h1", "h2", "h3", "h4", "a1", "a2", "a3", "a4", "h5", "h6", "h7", "h8", "h9", "h10", "h11", "h12", "h13"]];
@@ -1169,12 +1197,14 @@ function plan(day) {
 }
 // Kontrol sonrası elle değiştirilen günler: { gün: { seviye: şablon } }. Plandaki diğer günleri etkilemez.
 // m33 henüz havuzda değil (plan değişmesin diye); sadece burada kullanılıyor
-const OVERRIDE = { 2: { 0: "e24", 1: "m33", 2: "h5" } };
+// Sabit sayılı soru için: [şablon, { parametreler, wrong: [şıklar] }]
+const OVERRIDE = { 2: { 0: "e24", 1: "m33", 2: "h5" }, 3: { 0: ["k1", { a: 6, k: 2, wrong: ["3√2", "2√3", "4"] }], 1: ["k2", { m: 6, g: 2, n: 5, wrong: ["4,5", "4", "3,5"] }] } };
 function buildDay(day) {
   return plan(day).map((id0, lvl) => {
-    const id = (OVERRIDE[day] && OVERRIDE[day][lvl]) || id0;
+    const ov = OVERRIDE[day] && OVERRIDE[day][lvl], id = ov ? (Array.isArray(ov) ? ov[0] : ov) : id0, fx = Array.isArray(ov) ? ov[1] : null;
     const r = mul(day * 7919 + lvl * 104729);
-    const q = G[id](r);
+    const q = G[id](r, fx);
+    if (fx && fx.wrong) q.wrong = fx.wrong;
     const wrongs = [...new Set(q.wrong.map(String))].filter(w => w !== String(q.ans)).slice(0, 3);
     q.options = shuffle(r, [String(q.ans), ...wrongs]);
     q.ans = String(q.ans); q.id = id;
