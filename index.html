@@ -3,7 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pergel · Günlük geometri</title>
+<title>Pergel · Günlük geometri sorusu</title>
+<meta name="description" content="Pergel: her gün herkese aynı 3 günlük geometri sorusu. Kolay, orta ve zor; üçgen, çember, çokgen ve analitik geometri. Ücretsiz, üyeliksiz, ipuçlu ve çözümlü.">
+<link rel="canonical" href="https://heypergel.com/">
+<meta name="theme-color" content="#17284a">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pergel">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:url" content="https://heypergel.com/">
+<meta property="og:title" content="Pergel · Günlük geometri sorusu">
+<meta property="og:description" content="Her gün 3 yeni geometri sorusu: kolay, orta, zor. Çöz, serini sürdür.">
+<meta property="og:image" content="https://heypergel.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Pergel","url":"https://heypergel.com/","inLanguage":"tr","description":"Her gün herkese aynı 3 günlük geometri sorusu."}</script>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f2f5fa;--grid:#d9e2ef;--ink:#17284a;--soft:#5b6b8a;--card:#fbfcfe;--line:#b9c6dc;--pencil:#2a7a57;--good:#1b3a78;--ok:#2a7a57;--bad:#b3384a;--fill:#dbe6f7;
@@ -77,6 +93,8 @@ button:focus-visible{outline:3px solid var(--pencil);outline-offset:2px}
 .fixtoast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;background:var(--card);border:2px solid var(--ink);border-radius:4px;padding:6px 10px;display:flex;gap:10px;align-items:center;font-size:.9rem}
 .fixtoast button{font:inherit;cursor:pointer;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px;padding:4px 8px}
 .foot{text-align:center;color:var(--soft);font-size:.85rem;margin:18px 0}
+.about{color:var(--soft);font-size:.82rem;line-height:1.5;text-align:center;max-width:520px;margin:22px auto 0}
+.about h2{font-size:.9rem;margin:0 0 4px}
 .lnk{background:none;border:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;padding:0}
 .tmr{float:right;color:var(--soft);font-size:.9rem;font-variant-numeric:tabular-nums;margin-left:8px}
 .ansrow{display:flex;gap:8px;align-items:center}
@@ -105,6 +123,7 @@ button:focus-visible{outline:3px solid var(--pencil);outline-offset:2px}
 <section class="card" id="card" aria-live="polite"></section>
 <div class="share" id="share"></div>
 <p class="note">Her gün gel, serini sürdür.</p>
+<section class="about"><h2>Pergel nedir?</h2><p>Pergel, her gün herkese aynı 3 geometri sorusunu soran ücretsiz bir günlük geometri bulmacasıdır. Kolay, orta ve zor seviyede açı, üçgen, çokgen, çember ve analitik geometri soruları; her soruda 3 ipucu ve adım adım çözüm var. Üyelik gerekmez.</p></section>
 <footer class="foot"><button class="lnk" id="howBtn">Nasıl oynanır?</button> · <a href="gizlilik.html" style="color:inherit">Gizlilik</a> · © 2026 Pergel</footer>
 </main>
 
@@ -1117,34 +1136,6 @@ G.m33 = function (r) {
     hints: ["Düzgün altıgende kısa köşegenler birbirine eşittir. Bu yüzden ACE eşkenar üçgendir.", "Yardımcı çizgi eklendi: Altıgenin bir iç açısı 120°. ABC gibi köşelerde oluşan küçük üçgenler 30-30-120 üçgenleridir.", v ? `ACE’nin bir kenarı ${per} / 3 = ${rad(a, 3)}. 30-30-120 üçgeninde kenarlar a : a : a√3 oranındadır: 120°’nin karşısı ${rad(a, 3)} ise 30°’nin karşısı kaç?` : `30-30-120 üçgeninde kenarlar a : a : a√3 oranındadır: 30°’nin karşısı ${a} ise 120°’nin karşısı |AC| = ${rad(a, 3)}.`],
     sol: v ? `Düzgün altıgende kısa köşegenler eşit olduğundan ACE eşkenar üçgendir; bir kenarı ${per} / 3 = ${rad(a, 3)} cm. Altıgenin iç açısı 120° olduğundan ABC üçgeni 30-30-120 üçgenidir ve kenarları a : a : a√3 oranındadır. 120°’nin karşısındaki |AC| = ${rad(a, 3)} ise 30°’nin karşısındaki kenar ${a} cm. Altıgenin bir kenarı ${a} cm, çevresi 6 · ${a} = ${6 * a} cm.` : `Altıgenin iç açısı 120° olduğundan ABC üçgeni 30-30-120 üçgenidir ve kenarları a : a : a√3 oranındadır. 30°’nin karşısı ${a} ise 120°’nin karşısındaki |AC| = ${rad(a, 3)} cm. Düzgün altıgende kısa köşegenler eşit olduğundan ACE eşkenar üçgendir: çevre = 3 · ${rad(a, 3)} = ${per} cm.` };
 };
-// ---- KPSS tarzı ek şablonlar (henüz havuzda değil, plan değişmesin diye; OVERRIDE ile kullanılır) ----
-const sur = n => { let c = 1; for (let i = 2; i * i <= n; i++) while (n % (c * c * i * i) === 0 && c * c * i * i <= n) c *= i; const m = n / (c * c); return m === 1 ? String(c) : c === 1 ? `√${m}` : `${c}√${m}`; };
-const tick = (P, Q) => { const u = unit(P, Q), M = mid(P, Q); return `<path d="M${(M[0] + u[1] * 5).toFixed(1)},${(M[1] - u[0] * 5).toFixed(1)} L${(M[0] - u[1] * 5).toFixed(1)},${(M[1] + u[0] * 5).toFixed(1)}" stroke-width="2"/>`; };
-const dec = v => String(v).replace(".", ",");
-G.k1 = function (r, fx) {
-  const [a, k] = fx ? [fx.a, fx.k] : [[6, 2], [6, 1], [8, 1], [8, 2], [8, 3], [10, 1], [10, 2], [10, 3], [10, 4], [12, 1], [12, 2], [12, 3], [12, 4], [12, 5]][ri(r, 0, 13)], n = (a - k) ** 2 + k * k, ans = sur(n);
-  const s = 170 / a, f = v => +v.toFixed(1), A = [65, 172], B = [235, 172], C = [150, f(172 - 85 * Math.sqrt(3))], u = [-0.5, -Math.sqrt(3) / 2], w = [-Math.sqrt(3) / 2, 0.5];
-  const K = [f(B[0] + k * s * u[0]), f(B[1] + k * s * u[1])], D = [f(K[0] + k * s * w[0]), f(K[1] + k * s * w[1])], E = [f(B[0] + 2 * k * s * u[0]), f(B[1] + 2 * k * s * u[1])];
-  return { text: `ABC eşkenar üçgeninde |DB| = |DE|, [DB] ⊥ [DE], E ∈ [CB] ve |AB| = ${a} cm’dir. DBE üçgeninin alanı ${k * k} cm² ise |CD| = x kaç cm’dir?`, unit: " cm", ans,
-    wrong: [sur(n + 2 * k * k), sur(a * a - k * k), sur(n + 4 * k * k), String(a - k), sur(n - 2 * a * k + 4 * k * k), sur(a * a + k * k)],
-    fig: svg(P(`${A} ${B} ${C}`) + seg(C, D) + seg(B, D, E) + rmk(D, B, E, 8) + tick(D, B) + tick(D, E) + tx(A[0] - 6, A[1] + 4, "A", "end") + tx(B[0] + 6, B[1] + 4, "B", "start") + tx(C[0], C[1] - 6, "C") + tx(D[0] - 8, D[1] + 6, "D", "end") + tx(E[0] + 8, E[1] + 2, "E", "start") + tx(150, 190, a + " cm") + sideLbl(C, D, "x", 1, 9)),
-    aux: seg(D, K) + rmk(K, D, C, 7) + tx(K[0] + 8, K[1] + 2, "K", "start"),
-    hints: ["DBE üçgeni ikizkenar ve dik. Alanından |DB|’yi bulabilirsin.", `Yardımcı çizgi eklendi: D’den [BC]’ye dikme DK. ∠DBE = 45° olduğundan DKB de ikizkenar dik üçgen: |DK| = |BK|.`, `|DB|² / 2 = ${k * k} ⇒ |DB| = ${sur(2 * k * k)}, buradan |DK| = |BK| = ${k}. |CK| = ${a} − ${k}.`],
-    sol: `DBE ikizkenar dik üçgen: |DB|² / 2 = ${k * k} ⇒ |DB| = ${sur(2 * k * k)} ve ∠DBC = 45°. D’den [BC]’ye DK dikmesi inilirse |DK| = |BK| = ${k}. Eşkenar üçgende |BC| = ${a}, yani |CK| = ${a - k}. CKD dik üçgeninde x² = ${a - k}² + ${k}² = ${n}, x = ${ans} cm.` };
-};
-G.k2 = function (r, fx) {
-  const L = []; for (let m = 4; m <= 10; m++) for (let g = 1; g <= 4; g++) for (let n = 2; n <= 6; n++) { const d = n * g - m; if (d > 0 && (2 * m * g) % d === 0) { const x = m * g / d; if (x >= 1.5 && x <= 8 && x !== g && m > g) L.push([m, g, n, x]); } }
-  const [m, g, n, x] = fx ? [fx.m, fx.g, fx.n, fx.m * fx.g / (fx.n * fx.g - fx.m)] : L[ri(r, 0, L.length - 1)], ans = dec(x);
-  const W = x + g, Hn = m + g, v = [0.35, -0.937], s = Math.min(230 / (W + 0.35 * Hn), 160 / (0.937 * Hn)), x0 = 150 - (W + 0.35 * Hn) * s / 2, f = q => [+q[0].toFixed(1), +q[1].toFixed(1)];
-  const go = (Q, t) => f([Q[0] + v[0] * t * s, Q[1] + v[1] * t * s]), rt = (Q, t) => f([Q[0] + t * s, Q[1]]);
-  const A = [+x0.toFixed(1), 182], D = go(A, m), G0 = go(D, g), B = rt(A, W), C = rt(D, W), E = rt(D, x), F = rt(G0, x);
-  return { text: `ABCD ve DEFG birer paralelkenar, E ∈ [DC], D ∈ [AG]. |EC| = |EF|, |AD| = ${m} cm, |DG| = ${g} cm ve |DE| = x’tir. ABCD’nin alanı DEFG’nin alanının ${n} katı ise x kaç cm’dir?`, unit: " cm", ans,
-    wrong: [x + 1, x - 1, x + 0.5, x - 0.5, x + 1.5, m * g / (n * g)].filter(w => w > 0).map(dec),
-    fig: svg(P(`${A} ${B} ${C} ${D}`) + P(`${D} ${E} ${F} ${G0}`) + tick(E, C) + tick(E, F) + tx(A[0] - 6, A[1] + 4, "A", "end") + tx(B[0] + 6, B[1] + 4, "B", "start") + tx(C[0] + 6, C[1] + 4, "C", "start") + tx(D[0] - 7, D[1] + 4, "D", "end") + tx(E[0] + 2, E[1] + 14, "E") + tx(F[0] + 6, F[1], "F", "start") + tx(G0[0] - 6, G0[1], "G", "end") + sideLbl(A, D, m, -1, 9) + sideLbl(D, G0, g, -1, 9) + tx((D[0] + E[0]) / 2, D[1] + 14, "x")),
-    aux: `<path d="M${G0} V${D[1]} M${D} V${A[1]}"/>` + tx(G0[0] + 4, (G0[1] + D[1]) / 2, "h₁", "start") + tx(D[0] + 4, (D[1] + A[1]) / 2, "h₂", "start"),
-    hints: ["DEFG paralelkenar: karşılıklı kenarlar eşit. |EF| neye eşit, buradan |EC| ve |DC| ne olur?", `Yardımcı çizgi eklendi: iki yükseklik. [AD] ile [DG] aynı doğru üzerinde olduğundan yükseklikler bu kenarlarla orantılı: h₂ / h₁ = ${m} / ${g}.`, `|DC| = x + ${g}. Alanlar: (x + ${g}) · h₂ = ${n} · x · h₁ ⇒ ${m}(x + ${g}) = ${n} · ${g} · x.`],
-    sol: `|EF| = |DG| = ${g} olduğundan |EC| = ${g}, |DC| = x + ${g}. İki paralelkenarın D’deki açısı aynı, yükseklikler |AD| ve |DG| ile orantılı. ${m}(x + ${g}) = ${n} · ${g} · x ⇒ ${m}x + ${m * g} = ${n * g}x ⇒ ${n * g - m}x = ${m * g} ⇒ x = ${ans} cm.` };
-};
 // Eski havuz: 17. günden (28.11.2026) önce oynanan günlerin soruları değişmesin diye
 const POOL0 = [["e1", "e2", "e3", "e4", "e5", "e6"], ["m1", "m2", "m3", "m4", "c1", "m5", "m6", "m7", "m8"], ["h1", "h2", "h3", "h4", "a1", "a2", "a3", "a4"]];
 const POOL1 = [["e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "e10", "e11", "e12", "e13", "e14", "e15", "e16", "e17", "e18", "e19"], ["m1", "m2", "m3", "m4", "c1", "m5", "m6", "m7", "m8", "m9", "m10", "m11", "m12", "m13", "m14", "m15", "m16", "m17", "m18", "m19", "m20", "m21", "m22", "m23", "m24"], ["h1", "h2", "h3", "h4", "a1", "a2", "a3", "a4", "h5", "h6", "h7", "h8", "h9", "h10", "h11", "h12", "h13"]];
@@ -1167,7 +1158,7 @@ const TAGS = {
   m25: "Çokgen",
   e20: "Doğruda açı", e21: "Doğruda açı", e22: "Paralellikte açı", e23: "Paralellikte açı", e24: "Doğruda açı", e25: "Çokgen", e26: "Çokgen", e27: "Çokgen", e28: "Pisagor|Kenarortay", e29: "Özel üçgen", e30: "Özel üçgen|Dörtgen", e31: "Analitik|Kenarortay", e32: "Dönüşüm", e33: "Analitik", e34: "Analitik",
   m26: "Paralellikte açı", m27: "Paralellikte açı", m28: "Çokgen", m29: "Pisagor", m30: "Pisagor|Dörtgen", m31: "Üçgen alanı", m32: "Analitik",
-  h14: "Analitik", h15: "Özel üçgen|Kenarortay", m33: "Çokgen|Özel üçgen"
+  h14: "Analitik", h15: "Özel üçgen|Kenarortay", m33: "Çokgen|Özel üçgen", m34: "Üçgende açı|Paralellikte açı", h16: "Daire farkı"
 };
 const tagsOf = id => (TAGS[id] || id).split("|");
 // Havuz dönemleri: yeni şablon eklenince yeni dönem İLERİ bir günden başlar, geçmiş ve bugünkü günler değişmez
@@ -1195,16 +1186,61 @@ function plan(day) {
   }
   return planMemo[day];
 }
+const arcAt = (V, P1, P2, s) => { const a1 = Math.atan2(P1[1] - V[1], P1[0] - V[0]), a2 = Math.atan2(P2[1] - V[1], P2[0] - V[0]); let d = a2 - a1; while (d <= -Math.PI) d += 2 * Math.PI; while (d > Math.PI) d -= 2 * Math.PI; const p = a => [+(V[0] + s * Math.cos(a)).toFixed(1), +(V[1] + s * Math.sin(a)).toFixed(1)]; return `<path d="M${p(a1)} A${s},${s} 0 0 ${d > 0 ? 1 : 0} ${p(a2)}"/>`; };
+G.m34 = function (r) {
+  // İki eş ikizkenar üçgen: ABC (tepe A) ve DEF (tepe D). A ∈ [EF], F ∈ [BC], DE ∥ AC. x = m(∠BAF)
+  const v = ri(r, 0, 1), al = [72, 76, 80, 84, 88, 96, 100, 104, 108][ri(r, 0, 8)], be = (180 - al) / 2, x = al - be;
+  const d = a => [Math.cos(a * Math.PI / 180), Math.sin(a * Math.PI / 180)], L = 1;
+  const A = [0, 0], dC = d(-90 + al / 2), dB = d(-90 - al / 2), C = [dC[0], dC[1]], B = [dB[0], dB[1]];
+  const dF = d(-90 + al / 2 - be), t = C[1] / dF[1], F = [dF[0] * t, dF[1] * t], b = 2 * Math.cos(be * Math.PI / 180);
+  const E = [F[0] - dF[0] * b, F[1] - dF[1] * b], D = [E[0] + dC[0], E[1] + dC[1]];
+  const pts = [A, B, C, D, E, F], xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  const k = Math.min(250 / (Math.max(...xs) - Math.min(...xs)), 165 / (Math.max(...ys) - Math.min(...ys)));
+  const ox = 150 - k * (Math.max(...xs) + Math.min(...xs)) / 2, oy = 100 + k * (Math.max(...ys) + Math.min(...ys)) / 2;
+  const S = p => [+(ox + k * p[0]).toFixed(1), +(oy - k * p[1]).toFixed(1)];
+  const [a, B2, C2, D2, E2, F2] = pts.map(S), Gc = S([(B[0] + C[0] + D[0] + E[0]) / 4, (B[1] + C[1] + D[1] + E[1]) / 4]);
+  const red = (P, Q) => `<path d="M${P} L${Q}" stroke="#d64545" stroke-width="3.5"/>`;
+  const given = v === 0 ? `m(∠EDF) = ${al}°` : `m(∠ACB) = ${be}°`;
+  const fig = svg(`<polygon points="${a} ${B2} ${C2}" fill="var(--fill)"/>` + `<polygon points="${D2} ${E2} ${F2}" fill="none"/>` + red(a, B2) + red(a, C2) + red(D2, E2) + red(D2, F2) +
+    [["A", a, [a[0] + 14, a[1] - 2], "start"], ["B", B2], ["C", C2], ["D", D2], ["E", E2], ["F", F2]].map(([n, p, q, an]) => q ? tx(q[0], q[1], n, an) : lbl(p, Gc, n)).join("") +
+    angLbl(a, B2, F2, "x", 24) + (v === 0 ? angLbl(D2, E2, F2, al + "°", 26) : angLbl(C2, a, B2, be + "°", 30)));
+  return { text: `Kırmızı kenarları eşit olan ABC ve DEF eş ikizkenar üçgenlerdir (|AB| = |AC| = |DE| = |DF|). A noktası [EF] üzerinde, F noktası [BC] üzerindedir ve [DE] ∥ [AC]’dir. ${given} ise m(∠BAF) = x kaç derecedir?`, unit: "°", ans: x,
+    wrong: [be, 180 - al, al / 2, x + 4, x - 6, 90 - be].filter(w => w > 0),
+    fig, aux: arcAt(a, F2, C2, 20) + arcAt(E2, F2, D2, 20),
+    hints: [v === 0 ? "Üçgenler eş olduğu için tepe açıları da eşit: m(∠BAC) = m(∠EDF). DEF’in taban açılarını bul." : "ABC ikizkenar: taban açıları eşit, tepe açısı m(∠BAC) = 180 − 2 · (taban açısı). Üçgenler eş olduğundan DEF’in taban açıları da aynı.",
+      "Yardımcı çizgi eklendi: [DE] ∥ [AC] ve E, A, F aynı doğru üzerinde. İşaretli iki açı yöndeş açılardır, yani m(∠FAC) = m(∠DEF).",
+      `m(∠DEF) = ${be}° ise m(∠FAC) = ${be}°. x = m(∠BAC) − m(∠FAC).`],
+    sol: `${v === 0 ? `DEF’te tepe açısı ${al}°, taban açıları (180 − ${al}) / 2 = ${be}°.` : `ABC’de taban açıları ${be}°, tepe açısı 180 − 2 · ${be} = ${al}°. Üçgenler eş, DEF’in taban açıları da ${be}°.`} [DE] ∥ [AC] ve E, A, F doğrusal olduğundan m(∠FAC) = m(∠DEF) = ${be}° (yöndeş açılar). m(∠BAC) = ${al}° olduğundan x = ${al} − ${be} = ${x}°.` };
+};
+G.h16 = function (r) {
+  // A merkezli daire dilimi; C ∈ [AE], B ∈ AD ışını üzerinde. Boyalı alanlar eşit ⇒ dilim alanı = ACB alanı
+  const set = [[90, 6, 3], [90, 4, 2], [90, 6, 2], [90, 8, 4], [90, 8, 2], [90, 10, 5], [30, 6, 2], [30, 6, 3], [30, 12, 8], [30, 12, 6]][ri(r, 0, 9)], [th, R, c] = set;
+  const sn = th === 90 ? 1 : 0.5, k = th * R * R / 360 * 2 / (c * sn), v = ri(r, 0, 1); // |AB| = kπ
+  const O = th === 90 ? [40, 172] : [24, 172], Rp = th === 90 ? 128 : 150, Bx = 286;
+  const f = x => +x.toFixed(1), E = cp(th, Rp, O[0], O[1]), Dp = [f(O[0] + Rp), O[1]], Bp = [Bx, O[1]], Cp = [f(O[0] + (E[0] - O[0]) * c / R), f(O[1] + (E[1] - O[1]) * c / R)];
+  // CB doğrusunun yayla kesişimi
+  const ux = Bp[0] - Cp[0], uy = Bp[1] - Cp[1], px = Cp[0] - O[0], py = Cp[1] - O[1], qa = ux * ux + uy * uy, qb = 2 * (px * ux + py * uy), qc = px * px + py * py - Rp * Rp, tt = (-qb + Math.sqrt(qb * qb - 4 * qa * qc)) / (2 * qa), X = [f(Cp[0] + ux * tt), f(Cp[1] + uy * tt)];
+  const aX = Math.atan2(O[1] - X[1], X[0] - O[0]) * 180 / Math.PI, sh1 = `<path d="M${Cp} L${E} A${Rp},${Rp} 0 ${th - aX > 180 ? 1 : 0} 1 ${X} Z" fill="var(--fill)" stroke="none"/>`, sh2 = `<path d="M${X} A${Rp},${Rp} 0 0 1 ${Dp} L${Bp} Z" fill="var(--fill)" stroke="none"/>`;
+  const fig = svg(sh1 + sh2 + `<path d="M${E} L${O} L${Bp}"/>` + `<path d="M${E} A${Rp},${Rp} 0 0 1 ${Dp}"/>` + seg(Cp, Bp) +
+    tx(O[0] - 4, O[1] + 16, "A") + lbl(E, O, "E") + tx(Dp[0], O[1] + 16, "D") + tx(Bp[0], O[1] + 16, "B") + (th === 90 ? tx(Cp[0] + 8, Cp[1] - 6, "C", "start") : tx(Cp[0] - 2, Cp[1] + 16, "C", "end")) +
+    (th === 90 ? rmk(O, E, Dp, 11) : angLbl(O, E, Dp, th + "°", 44)) + sideLbl(O, Cp, c, -1, 9) + sideLbl(Cp, E, R - c, -1, 9) + (v === 0 ? sideLbl(Dp, Bp, "x", -1, 10) : ""));
+  const ans = v === 0 ? piM(k, R) : piS(k), wrong = v === 0 ? [piM(2 * k, R), piM(k, c), piM(k + 1, R), piM(k / 2 % 1 ? k + 2 : k / 2, R), piS(k)] : [piS(2 * k), piM(k, R), piS(k + R), k % 2 ? piS(3 * k) : piS(k / 2)];
+  const sinT = th === 90 ? "sin 90° = 1" : "sin 30° = 1/2";
+  return { text: `A merkezli, yarıçapı ${R} cm olan daire diliminde m(∠EAD) = ${th}°’dir. C ∈ [AE], |AC| = ${c} cm ve B noktası AD ışını üzerindedir. Şekildeki boyalı bölgelerin alanları eşit olduğuna göre ${v === 0 ? "|DB| = x" : "|AB|"} kaç cm’dir?`, unit: " cm", ans,
+    wrong, fig, aux: `<path d="M${Cp} L${O}"/>` + `<path d="M${X} A${Rp},${Rp} 0 0 1 ${Dp}"/>`,
+    hints: ["Boyalı iki bölgeye aynı beyaz bölgeyi eklersen ne olur? Biri daire dilimine, diğeri bir üçgene dönüşür.",
+      "Yardımcı çizgi eklendi: Beyaz bölge iki boyalı alana da eklenince daire dilimi ile ACB üçgeni oluşur. Boyalılar eşitse dilim alanı = ACB üçgeninin alanı.",
+      `Dilim alanı = π · ${R}² · ${th}/360. Üçgen alanı = ½ · |AC| · |AB| · sin ${th}° (${sinT}).`],
+    sol: `Beyaz bölgeye W dersek: dilim = 1. boyalı + W, ACB üçgeni = 2. boyalı + W. Boyalılar eşit ⇒ dilim alanı = ACB alanı. Dilim: π · ${R * R} · ${th}/360 = ${piS(th * R * R / 360)}. Üçgen: ½ · ${c} · |AB| · ${sn === 1 ? "1" : "1/2"} = ${piS(th * R * R / 360)} ⇒ |AB| = ${piS(k)} cm.${v === 0 ? ` |AD| = ${R} olduğundan x = ${piM(k, R)} cm.` : ""}` };
+};
 // Kontrol sonrası elle değiştirilen günler: { gün: { seviye: şablon } }. Plandaki diğer günleri etkilemez.
 // m33 henüz havuzda değil (plan değişmesin diye); sadece burada kullanılıyor
-// Sabit sayılı soru için: [şablon, { parametreler, wrong: [şıklar] }]
-const OVERRIDE = { 2: { 0: "e24", 1: "m33", 2: "h5" }, 3: { 0: ["k1", { a: 12, k: 4, wrong: ["8", "4√3", "6√2"] }], 1: ["k2", { m: 8, g: 3, n: 4, wrong: ["1", "4", "8"] }] } };
+const OVERRIDE = { 2: { 0: "e24", 1: "m33", 2: "h5" }, 4: { 1: "m34", 2: "h16" } };
 function buildDay(day) {
   return plan(day).map((id0, lvl) => {
-    const ov = OVERRIDE[day] && OVERRIDE[day][lvl], id = ov ? (Array.isArray(ov) ? ov[0] : ov) : id0, fx = Array.isArray(ov) ? ov[1] : null;
+    const id = (OVERRIDE[day] && OVERRIDE[day][lvl]) || id0;
     const r = mul(day * 7919 + lvl * 104729);
-    const q = G[id](r, fx);
-    if (fx && fx.wrong) q.wrong = fx.wrong;
+    const q = G[id](r);
     const wrongs = [...new Set(q.wrong.map(String))].filter(w => w !== String(q.ans)).slice(0, 3);
     q.options = shuffle(r, [String(q.ans), ...wrongs]);
     q.ans = String(q.ans); q.id = id;
@@ -1271,63 +1307,6 @@ function markSolved(i, st) {
   save(KEY, S);
   if (S.st.every(Boolean)) setTimeout(resultModal, st === "fail" ? 300 : 1200);
 }
-// Hikâye görseli (1080x1920): telefonda paylaşım menüsü açılır (Instagram → Hikâye), bilgisayarda görsel indirilir
-function storyCanvas() {
-  // Spotify tarzı: degrade zemin, ortada gölgeli kart; kartın üstünde "kapak" yerine pergel çizimi ve puan
-  const W = 1080, H = 1920, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
-  const F = (w, z) => `${w} ${z}px "Bricolage Grotesque", system-ui, sans-serif`, ok = S.st.filter(s => s && s !== "fail").length;
-  const top = ["#1f6b4c", "#2f5aa8", "#9c2f42"][Math.max(0, ok - 1)] || "#2f5aa8";
-  let gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, top); gr.addColorStop(1, "#0f1727"); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-  const blob = (x, y, r, col) => { const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, col); rg.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = rg; g.fillRect(x - r, y - r, 2 * r, 2 * r); };
-  blob(180, 260, 520, "rgba(92,199,154,.35)"); blob(940, 1500, 600, "rgba(111,155,232,.30)");
-  const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
-  const cx = 150, cy = 330, cw = 780, ch = 1180;
-  g.save(); g.shadowColor = "rgba(0,0,0,.45)"; g.shadowBlur = 70; g.shadowOffsetY = 30; g.fillStyle = "#fbfcfe"; rr(cx, cy, cw, ch, 44); g.fill(); g.restore();
-  // kapak
-  g.save(); rr(cx + 30, cy + 30, cw - 60, 660, 30); g.clip();
-  let cg = g.createLinearGradient(cx, cy, cx + cw, cy + 700); cg.addColorStop(0, "#17284a"); cg.addColorStop(1, top); g.fillStyle = cg; g.fillRect(cx, cy, cw, 720);
-  g.strokeStyle = "rgba(255,255,255,.08)"; g.lineWidth = 2; for (let x = cx; x < cx + cw; x += 48) { g.beginPath(); g.moveTo(x, cy); g.lineTo(x, cy + 720); g.stroke(); } for (let y = cy; y < cy + 720; y += 48) { g.beginPath(); g.moveTo(cx, y); g.lineTo(cx + cw, y); g.stroke(); }
-  const px = cx + cw / 2, py = cy + 120; g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 10; g.lineCap = "round";
-  g.beginPath(); g.moveTo(px, py); g.lineTo(px - 105, py + 270); g.moveTo(px, py); g.lineTo(px + 105, py + 270); g.stroke();
-  g.fillStyle = "rgba(255,255,255,.55)"; g.beginPath(); g.arc(px, py - 6, 16, 0, 7); g.fill();
-  g.strokeStyle = "#5cc79a"; g.lineWidth = 8; g.beginPath(); g.arc(px, py + 270, 210, -Math.PI * .95, -Math.PI * .05); g.stroke();
-  g.textAlign = "center"; g.fillStyle = "#fff"; g.font = F(800, 200); g.fillText(String(total()), px, cy + 560); g.font = F(600, 54); g.fillText("puan", px, cy + 630);
-  g.restore();
-  // başlık
-  g.textAlign = "left"; g.fillStyle = "#17284a"; g.font = F(800, 72); g.fillText(`Pergel #${dayNum}`, cx + 40, cy + 790);
-  g.fillStyle = "#5b6b8a"; g.font = F(400, 40); g.fillText(`Günlük geometri · ${dateKey.split("-").reverse().join(".")}`, cx + 40, cy + 845);
-  // seviyeler
-  const star = (x, y, r, col) => { g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .45 : r; g.lineTo(x + q * Math.cos(a), y + q * Math.sin(a)); } g.closePath(); g.fillStyle = col; g.fill(); };
-  const cols = ["#2a7a57", "#4a7bd0", "#b3384a"], em = { ok0: "✅", ok1: "💡", fail: "❌" };
-  S.st.forEach((st, i) => { const x0 = cx + 40 + i * 240, y = cy + 960; g.fillStyle = "#eef2f8"; rr(x0, y - 70, 220, 150, 24); g.fill(); for (let k = 0; k <= i; k++) star(x0 + 110 + (k - i / 2) * 44, y - 22, 20, cols[i]); g.textAlign = "center"; g.font = F(400, 56); g.fillText(em[st] || "", x0 + 110, y + 55); });
-  g.textAlign = "left"; g.fillStyle = "#5b6b8a"; g.font = F(600, 42);
-  g.fillText(`⏱ ${mmss(S.sec.reduce((a, b) => a + (b || 0), 0))}   💡 ${S.hints.reduce((a, b) => a + b, 0)}   🔥 ${streak.count} gün`, cx + 40, cy + 1115);
-  // alt
-  g.textAlign = "center"; g.fillStyle = "rgba(255,255,255,.85)"; g.font = F(400, 46); g.fillText("Sen de çöz", W / 2, 1680);
-  g.fillStyle = "#fff"; g.font = F(800, 76); g.fillText(location.host && !/^$|claude/.test(location.host) ? location.host : "heypergel.com", W / 2, 1775);
-  return c;
-}
-// "Sonucunu kaydet": iPhone'da paylaşım menüsü açılır ("Görüntüyü Kaydet" ile Fotoğraflar'a), Android/bilgisayarda görsel doğrudan indirilir
-// Instagram vb. uygulama içi tarayıcılarda indirme çalışmayabilir: görsel ekranda açılır, basılı tutarak kaydedilir
-function showSaveImg(url) {
-  const o = document.createElement("div"); o.className = "ad";
-  o.innerHTML = `<div class="adc"><img src="${url}" alt="Pergel sonucu" style="width:100%;max-height:60vh;object-fit:contain;border-radius:8px;display:block;margin:0 auto 10px"><p style="margin:0 0 12px">Görsele <b>basılı tut</b>, sonra <b>“Fotoğraflara Ekle”</b> ya da <b>“Görüntüyü kaydet”</b>e dokun.</p><button class="btn main">Tamam</button></div>`;
-  document.body.appendChild(o); o.querySelector("button").onclick = () => o.remove();
-}
-async function saveResult(btn) {
-  const label = btn.textContent; btn.disabled = true; btn.textContent = "Hazırlanıyor…";
-  try { if (document.fonts && document.fonts.load) await Promise.all([document.fonts.load('800 100px "Bricolage Grotesque"'), document.fonts.load('400 40px "Bricolage Grotesque"')]); } catch (e) {}
-  const blob = await new Promise(r => storyCanvas().toBlob(r, "image/png")), name = `pergel-${dayNum}.png`, url = URL.createObjectURL(blob), ua = navigator.userAgent;
-  const ios = /iP(hone|ad|od)/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), inApp = /Instagram|FBAN|FBAV|FB_IAB|Line\/|TikTok/i.test(ua);
-  btn.disabled = false; btn.textContent = label;
-  if (inApp) return showSaveImg(url);
-  if (ios) {
-    try { const file = new File([blob], name, { type: "image/png" }); if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
-    return showSaveImg(url);
-  }
-  const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-  btn.textContent = "✓ Kaydedildi";
-}
 // Wordle gibi sonuç penceresi: üç soru bitince ekranın ortasında açılır
 let resTimer = 0;
 function resultModal() {
@@ -1339,14 +1318,13 @@ function resultModal() {
     <div class="big">${total()} puan</div><div class="note" style="margin:0">Pergel #${dayNum}</div>
     <div class="lv">${S.st.map((s, i) => `<span>${ICO[i]}${e[s] || ""}</span>`).join("")}</div>
     <div class="st"><span>⏱ ${mmss(sec)}</span><span>💡 ${hn}</span><span>🔥 ${streak.count}</span></div>
-    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn main" id="resSave">📥 Sonucunu kaydet</button><button class="btn" id="resCopy">${T.share}</button></div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn main" id="resCopy">${T.share}</button></div>
     <div class="nx">Yeni sorular: <b id="resNext"></b></div></div>`;
   document.body.appendChild(o);
   const tick = () => { const n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1), d = Math.max(0, Math.floor((m - n) / 1000)), el = document.getElementById("resNext"); if (el) el.textContent = `${pad(Math.floor(d / 3600))}:${pad(Math.floor(d / 60) % 60)}:${pad(d % 60)}`; };
   tick(); clearInterval(resTimer); resTimer = setInterval(tick, 1000);
   const close = () => { clearInterval(resTimer); o.remove(); };
   o.addEventListener("click", ev => { if (ev.target === o || ev.target.id === "resX") close(); });
-  o.querySelector("#resSave").onclick = ev => saveResult(ev.currentTarget);
   o.querySelector("#resCopy").onclick = ev => { const b = ev.currentTarget, done = () => { b.textContent = T.copied; }; try { navigator.clipboard.writeText(shareText()).then(done, done); } catch (er) { done(); } };
 }
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
