@@ -1158,7 +1158,7 @@ const TAGS = {
   m25: "Çokgen",
   e20: "Doğruda açı", e21: "Doğruda açı", e22: "Paralellikte açı", e23: "Paralellikte açı", e24: "Doğruda açı", e25: "Çokgen", e26: "Çokgen", e27: "Çokgen", e28: "Pisagor|Kenarortay", e29: "Özel üçgen", e30: "Özel üçgen|Dörtgen", e31: "Analitik|Kenarortay", e32: "Dönüşüm", e33: "Analitik", e34: "Analitik",
   m26: "Paralellikte açı", m27: "Paralellikte açı", m28: "Çokgen", m29: "Pisagor", m30: "Pisagor|Dörtgen", m31: "Üçgen alanı", m32: "Analitik",
-  h14: "Analitik", h15: "Özel üçgen|Kenarortay", m33: "Çokgen|Özel üçgen", m34: "Üçgende açı|Paralellikte açı", h16: "Daire farkı"
+  h14: "Analitik", h15: "Özel üçgen|Kenarortay", m33: "Çokgen|Özel üçgen", m34: "Üçgende açı|Paralellikte açı", h16: "Daire farkı", e35: "Çevrel çember|Üçgende açı", m35: "Analitik", h17: "Üçgende açı|İkizkenar"
 };
 const tagsOf = id => (TAGS[id] || id).split("|");
 // Havuz dönemleri: yeni şablon eklenince yeni dönem İLERİ bir günden başlar, geçmiş ve bugünkü günler değişmez
@@ -1233,9 +1233,66 @@ G.h16 = function (r) {
       `Dilim alanı = π · ${R}² · ${th}/360. Üçgen alanı = ½ · |AC| · |AB| · sin ${th}° (${sinT}).`],
     sol: `Beyaz bölgeye W dersek: dilim = 1. boyalı + W, ACB üçgeni = 2. boyalı + W. Boyalılar eşit ⇒ dilim alanı = ACB alanı. Dilim: π · ${R * R} · ${th}/360 = ${piS(th * R * R / 360)}. Üçgen: ½ · ${c} · |AB| · ${sn === 1 ? "1" : "1/2"} = ${piS(th * R * R / 360)} ⇒ |AB| = ${piS(k)} cm.${v === 0 ? ` |AD| = ${R} olduğundan x = ${piM(k, R)} cm.` : ""}` };
 };
+// Noktaları 300×200 kutuya sığdır (matematik koordinatı, y yukarı)
+const fitPts = (pts, W = 250, H = 160) => { const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), k = Math.min(W / (Math.max(...xs) - Math.min(...xs)), H / (Math.max(...ys) - Math.min(...ys))), ox = 150 - k * (Math.max(...xs) + Math.min(...xs)) / 2, oy = 100 + k * (Math.max(...ys) + Math.min(...ys)) / 2; return pts.map(p => [+(ox + k * p[0]).toFixed(1), +(oy - k * p[1]).toFixed(1)]); };
+const tickM = (P, Q, n = 1) => { const u = unit(P, Q), M = mid(P, Q), nx = -u[1] * 6, ny = u[0] * 6; return Array.from({ length: n }, (_, i) => { const o = (i - (n - 1) / 2) * 5, c = [M[0] + u[0] * o, M[1] + u[1] * o]; return `<path d="M${(c[0] - nx).toFixed(1)},${(c[1] - ny).toFixed(1)} L${(c[0] + nx).toFixed(1)},${(c[1] + ny).toFixed(1)}" stroke-width="1.5"/>`; }).join(""); };
+G.e35 = function (r) {
+  // D, E kenar ortaları; DF ⊥ AB, EF ⊥ AC ⇒ F çevrel merkez. m(∠FBC) = β ⇒ m(∠A) = 90 − β
+  const v = ri(r, 0, 1), be = [12, 14, 16, 18, 22, 24, 26, 28, 32, 34][ri(r, 0, 9)], al = 90 - be;
+  const lo = Math.max(42, 90 + be - 82), hi = Math.min(82, 90 + be - 42), Bq = lo + ri(r, 0, Math.floor((hi - lo) / 2)) * 2, Cq = 180 - al - Bq;
+  const d = a => [Math.cos(a * Math.PI / 180), Math.sin(a * Math.PI / 180)], A0 = d(90), B0 = d(90 + 2 * Cq), C0 = d(90 - 2 * Bq);
+  const [A, B, C, F] = fitPts([A0, B0, C0, [0, 0]], 230, 165), D = mid(A, B), E = mid(A, C), O = mid(B, C);
+  const fig = svg(`<polygon points="${A} ${B} ${C}" fill="var(--fill)"/>` + seg(D, F, E) + seg(B, F) + rmk(D, A, F, 9) + rmk(E, A, F, 9) + tickM(A, D) + tickM(D, B) + tickM(A, E, 2) + tickM(E, C, 2) + dot(F) +
+    lbl(A, O, "A") + lbl(B, A, "B") + lbl(C, A, "C") + lbl(D, C, "D") + lbl(E, B, "E") + tx(F[0], F[1] + 17, "F") +
+    angLbl(B, C, F, v === 0 ? be + "°" : "x", 34) + angLbl(A, B, C, v === 0 ? "α" : al + "°", 24));
+  const ans = v === 0 ? al : be;
+  return { text: `ABC üçgeninde D ve E sırasıyla [AB] ve [AC] kenarlarının orta noktalarıdır. [DF] ⊥ [AB] ve [EF] ⊥ [AC]’dir. ${v === 0 ? `m(∠CBF) = ${be}° ise m(∠BAC) = α kaç derecedir?` : `m(∠BAC) = ${al}° ise m(∠CBF) = x kaç derecedir?`}`, unit: "°", ans,
+    wrong: v === 0 ? [2 * be, 180 - 2 * be, 90 + be, al - 10, al + 10] : [al / 2, 180 - 2 * al, 90 - al / 2, be + 10, be + 6],
+    fig, aux: seg(A, F) + seg(F, C),
+    hints: ["D ve E kenarların orta noktası, DF ve EF de o kenarlara dik. Bu doğrulara ne ad verilir?",
+      "Yardımcı çizgi eklendi: DF ve EF kenar orta dikmeleridir, kesiştikleri F çevrel çemberin merkezidir. Bu yüzden |FA| = |FB| = |FC|.",
+      `FBC ikizkenar üçgendir. ${v === 0 ? `m(∠BFC) = 180 − 2 · ${be}°.` : ""} F merkez olduğundan m(∠BFC) = 2 · m(∠BAC) (merkez açı, çevre açının 2 katı).`],
+    sol: v === 0 ? `Kenar orta dikmeleri F’de kesişir, F çevrel merkezdir: |FB| = |FC|. FBC ikizkenar: m(∠BFC) = 180 − 2 · ${be} = ${180 - 2 * be}°. Merkez açı çevre açının 2 katı: α = ${180 - 2 * be} / 2 = ${al}°.`
+      : `F çevrel merkezdir: |FB| = |FC|. Merkez açı: m(∠BFC) = 2 · ${al} = ${2 * al}°. FBC ikizkenar: x = (180 − ${2 * al}) / 2 = ${be}°.` };
+};
+const angDeg = (V, P, Q) => { const u = [P[0] - V[0], P[1] - V[1]], w = [Q[0] - V[0], Q[1] - V[1]]; return Math.acos(Math.max(-1, Math.min(1, (u[0] * w[0] + u[1] * w[1]) / (Math.hypot(...u) * Math.hypot(...w) || 1)))) * 180 / Math.PI; };
+G.m35 = function (r) {
+  // D, [AC]’nin orta noktası ⇒ C = 2D − A; E ∈ [BC], |EC| = k|BE| ⇒ E = (k·B + C)/(k + 1)
+  let A, B, D, C, E, k, t = 0;
+  do {
+    k = ri(r, 1, 3); A = [ri(r, -6, 8), ri(r, -4, 10)]; D = [ri(r, -6, 8), ri(r, -4, 10)]; B = [ri(r, -8, 10), ri(r, -6, 10)]; C = [2 * D[0] - A[0], 2 * D[1] - A[1]];
+    E = [(k * B[0] + C[0]) / (k + 1), (k * B[1] + C[1]) / (k + 1)]; t++;
+  } while (t < 500 && (!Number.isInteger(E[0]) || !Number.isInteger(E[1]) || Math.abs((B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0])) < 60 || Math.min(angDeg(A, B, C), angDeg(B, A, C), angDeg(C, A, B)) < 28 || Math.hypot(D[0] - B[0], D[1] - B[1]) < 5 || Math.hypot(C[0] - A[0], C[1] - A[1]) < 6 || Math.hypot(C[0] - B[0], C[1] - B[1]) < 8 || Math.max(...[A, B, C].map(p => Math.abs(p[0]))) > 14 || Math.max(...[A, B, C].map(p => Math.abs(p[1]))) > 14));
+  const [a, b, c, d, e] = fitPts([A, B, C, D, E], 150, 140), Gc = mid(mid(a, b), c);
+  const sg2 = v => v < 0 ? "−" + -v : "" + v, pz = v => v < 0 ? `(−${-v})` : "" + v, pl = (n, p) => `${n}(${sg2(p[0])}, ${sg2(p[1])})`;
+  const cand = [[(B[0] + C[0]) / 2, (B[1] + C[1]) / 2], [(B[0] + k * C[0]) / (k + 1), (B[1] + k * C[1]) / (k + 1)], [(k * B[0] + A[0] + D[0]) / (k + 1), (k * B[1] + A[1] + D[1]) / (k + 1)], C, [E[1], E[0]], [E[0] + 1, E[1] - 1], [E[0] - 2, E[1] + 1]]
+    .filter(p => Number.isInteger(p[0]) && Number.isInteger(p[1])).map(p => ptS(p[0], p[1]));
+  const kT = k === 1 ? "|BE| = |EC|" : `|EC| = ${k}·|BE|`;
+  return { text: `ABC üçgeninde D ∈ [AC] ve |AD| = |DC|’dir. E ∈ [BC] ve ${kT}’dir. ${pl("A", A)}, ${pl("B", B)} ve ${pl("D", D)} olduğuna göre E noktasının koordinatları nedir?`, unit: "", ans: ptS(E[0], E[1]),
+    wrong: cand,
+    fig: svg(`<polygon points="${a} ${b} ${c}" fill="var(--fill)"/>` + dot(d) + dot(e) + dot(a) + dot(b) + tickM(a, d) + tickM(d, c) + lbl(a, Gc, pl("A", A), 12) + lbl(b, Gc, pl("B", B), 12) + lbl(c, Gc, "C", 12) + lbl(d, Gc, pl("D", D), 12) + lbl(e, Gc, "E", 12)),
+    hints: ["Önce C noktasını bul. D, [AC]’nin orta noktası.", `Orta nokta: D = (A + C) / 2 ⇒ C = 2D − A = ${ptS(C[0], C[1])}.`, k === 1 ? "E, [BC]’nin orta noktası: E = (B + C) / 2." : `|BE| : |EC| = 1 : ${k}. E, B’ye daha yakın: E = (${k}·B + C) / ${k + 1}.`],
+    sol: `C = 2D − A = (2·${pz(D[0])} − ${pz(A[0])}, 2·${pz(D[1])} − ${pz(A[1])}) = ${ptS(C[0], C[1])}. ${k === 1 ? "E = (B + C) / 2" : `|BE| : |EC| = 1 : ${k} olduğundan E = (${k}·B + C) / ${k + 1}`} = ${ptS(E[0], E[1])}.` };
+};
+G.h17 = function (r) {
+  // AH ⊥ BC, |HC| = |AB| + |BH| ⇒ m(∠B) = 2·m(∠C). Çözüm: HE = HB alınır, ABE ve AEC ikizkenar
+  const v = ri(r, 0, 1), x = [20, 21, 22, 23, 24, 26, 27, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38][ri(r, 0, 16)], Bq = 2 * x, phi = 90 - Bq, Aq = 180 - 3 * x;
+  const t = a => Math.tan(a * Math.PI / 180), h = 1, B0 = [-h / t(Bq), 0], C0 = [h / t(x), 0], H0 = [0, 0], A0 = [0, h];
+  const [A, B, C, H] = fitPts([A0, B0, C0, H0], 250, 140), E = [+(2 * H[0] - B[0]).toFixed(1), H[1]];
+  const given = v === 0 ? `m(∠BAH) = ${phi}°` : `m(∠BAC) = ${Aq}°`;
+  return { text: `ABC üçgeninde [AH] ⊥ [BC], H ∈ [BC] ve |HC| = |AB| + |BH|’dir. ${given} ise m(∠ACB) = x kaç derecedir?`, unit: "°", ans: x,
+    wrong: [Bq, phi, (180 - Aq) / 2, x + 5, 90 - x, x - 4].filter(w => w > 0 && Number.isInteger(w)),
+    fig: svg(`<polygon points="${A} ${B} ${C}" fill="var(--fill)"/>` + seg(A, H) + sq(H[0], H[1], 1, 1) + lbl(A, [A[0], A[1] + 40], "A") + lbl(B, A, "B") + lbl(C, A, "C") + tx(H[0], H[1] + 16, "H") +
+      angLbl(C, A, B, "x", 30) + (() => { const u = unit(A, B), w = unit(A, v === 0 ? H : C), m = [u[0] + w[0], u[1] + w[1]], L = Math.hypot(...m), P = [A[0] + m[0] / L * 36, A[1] + m[1] / L * 36]; return arcAt(A, B, v === 0 ? H : C, 14) + (v === 0 ? tx(+(P[0] + 2).toFixed(1), +(P[1] + 6).toFixed(1), phi + "°", "end") : tx(+(H[0] + 6).toFixed(1), +(A[1] + 34).toFixed(1), Aq + "°", "start")); })()),
+    aux: seg(A, E) + dot(E) + `<text x="${E[0]}" y="${E[1] + 16}" text-anchor="middle" stroke="none" fill="var(--pencil)">E</text>`,
+    hints: ["|HC| = |AB| + |BH| eşitliğini kullanmak için [HC]’yi iki parçaya ayırmayı dene.",
+      "Yardımcı çizgi eklendi: [HC] üzerinde |HE| = |HB| olacak şekilde E alındı. AH hem yükseklik hem kenarortay olduğundan |AE| = |AB| ve m(∠AEB) = m(∠ABC).",
+      "|EC| = |HC| − |HE| = |AB| = |AE|. AEC ikizkenar üçgen: m(∠EAC) = x. Dış açıdan m(∠AEB) = 2x."],
+    sol: `[HC] üzerinde |HE| = |HB| olsun. ABE ikizkenar: |AE| = |AB| ve m(∠AEB) = m(∠B). |EC| = |HC| − |HB| = |AB| = |AE|, yani AEC ikizkenar ve m(∠EAC) = x. Dış açı: m(∠AEB) = 2x, dolayısıyla m(∠B) = 2x. ${v === 0 ? `ABH dik üçgeninde m(∠B) = 90 − ${phi} = ${Bq}°. 2x = ${Bq} ⇒ x = ${x}°.` : `Açılar toplamı: ${Aq} + 2x + x = 180 ⇒ 3x = ${180 - Aq} ⇒ x = ${x}°.`}` };
+};
 // Kontrol sonrası elle değiştirilen günler: { gün: { seviye: şablon } }. Plandaki diğer günleri etkilemez.
 // m33 henüz havuzda değil (plan değişmesin diye); sadece burada kullanılıyor
-const OVERRIDE = { 2: { 0: "e24", 1: "m33", 2: "h5" }, 4: { 1: "m34", 2: "h16" } };
+const OVERRIDE = { 2: { 0: "e24", 1: "m33", 2: "h5" }, 4: { 1: "m34", 2: "h16" }, 5: { 0: "e35", 1: "m35", 2: "h17" } };
 function buildDay(day) {
   return plan(day).map((id0, lvl) => {
     const id = (OVERRIDE[day] && OVERRIDE[day][lvl]) || id0;
