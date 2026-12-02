@@ -1158,7 +1158,7 @@ const TAGS = {
   m25: "Çokgen",
   e20: "Doğruda açı", e21: "Doğruda açı", e22: "Paralellikte açı", e23: "Paralellikte açı", e24: "Doğruda açı", e25: "Çokgen", e26: "Çokgen", e27: "Çokgen", e28: "Pisagor|Kenarortay", e29: "Özel üçgen", e30: "Özel üçgen|Dörtgen", e31: "Analitik|Kenarortay", e32: "Dönüşüm", e33: "Analitik", e34: "Analitik",
   m26: "Paralellikte açı", m27: "Paralellikte açı", m28: "Çokgen", m29: "Pisagor", m30: "Pisagor|Dörtgen", m31: "Üçgen alanı", m32: "Analitik",
-  h14: "Analitik", h15: "Özel üçgen|Kenarortay", m33: "Çokgen|Özel üçgen", m34: "Üçgende açı|Paralellikte açı", h16: "Daire farkı", e35: "Çevrel çember|Üçgende açı", m35: "Analitik", h17: "Üçgende açı|İkizkenar"
+  h14: "Analitik", h15: "Özel üçgen|Kenarortay", m33: "Çokgen|Özel üçgen", m34: "Üçgende açı|Paralellikte açı", h16: "Daire farkı", e35: "Çevrel çember|Üçgende açı", m35: "Analitik", h17: "Üçgende açı|İkizkenar", m36: "Öklit|Dörtgen", h18: "Benzerlik|Pisagor"
 };
 const tagsOf = id => (TAGS[id] || id).split("|");
 // Havuz dönemleri: yeni şablon eklenince yeni dönem İLERİ bir günden başlar, geçmiş ve bugünkü günler değişmez
@@ -1290,13 +1290,62 @@ G.h17 = function (r) {
       "|EC| = |HC| − |HE| = |AB| = |AE|. AEC ikizkenar üçgen: m(∠EAC) = x. Dış açıdan m(∠AEB) = 2x."],
     sol: `[HC] üzerinde |HE| = |HB| olsun. ABE ikizkenar: |AE| = |AB| ve m(∠AEB) = m(∠B). |EC| = |HC| − |HB| = |AB| = |AE|, yani AEC ikizkenar ve m(∠EAC) = x. Dış açı: m(∠AEB) = 2x, dolayısıyla m(∠B) = 2x. ${v === 0 ? `ABH dik üçgeninde m(∠B) = 90 − ${phi} = ${Bq}°. 2x = ${Bq} ⇒ x = ${x}°.` : `Açılar toplamı: ${Aq} + 2x + x = 180 ⇒ 3x = ${180 - Aq} ⇒ x = ${x}°.`}` };
 };
+const sRad = (c, n) => { let k = 1; for (let i = 2; i * i <= n; i++) while (n % (i * i) === 0) { n /= i * i; k *= i; } return n === 1 ? "" + c * k : rad(c * k, n); };
+G.m36 = function (r) {
+  // Eşkenar dörtgen ABCD, DE ⊥ AB, AC ∩ DE = F, |AF| = p, |FC| = q. DE ⊥ DC ⇒ FDC dik (D’de); DM ⊥ AC ⇒ Öklit: |DC|² = |MC|·|FC|
+  const set = [[6, 10], [4, 12], [8, 10], [6, 14], [10, 14], [4, 8], [8, 16], [10, 18], [6, 18], [14, 18], [12, 16], [4, 14]][ri(r, 0, 11)], [p, q] = set, v = ri(r, 0, 1);
+  const n = q * (p + q) / 2, side = sRad(1, n), per = sRad(4, n);
+  // Şekil (ayna görüntüsü: A sağ altta). Gerçek oranlarla kur.
+  const MC = (p + q) / 2, DM = Math.sqrt((q - p) * (p + q) / 4), s = Math.sqrt(n), th = Math.atan2(DM, MC);
+  const A0 = [0, 0], dir = [-Math.cos(th), Math.sin(th)], C0 = [-(p + q) * Math.cos(th), (p + q) * Math.sin(th)];
+  const B0 = [-s, 0], D0 = [C0[0] + s, C0[1]], E0 = [D0[0], 0], F0 = [p * dir[0], p * dir[1]];
+  const [A, B, C, D, E, F] = fitPts([A0, B0, C0, D0, E0, F0], 240, 130);
+  const ask = v === 0 ? "Çevre(ABCD)" : "|AB|", ans = v === 0 ? per : side;
+  const w = v === 0 ? [sRad(4, p * (p + q) / 2), sRad(2, n), sRad(4, q * q - p * p), sRad(4, n + 4), sRad(1, n)] : [sRad(1, p * (p + q) / 2), sRad(2, n), sRad(1, q * q - p * p), sRad(1, n + 4), sRad(4, n)];
+  const fig = svg(`<polygon points="${A} ${B} ${C} ${D}" fill="var(--fill)"/>` + seg(A, C) + seg(D, E) + sq(E[0], E[1], 1, 1) + dot(F) +
+    tx(A[0] + 4, A[1] + 16, "A", "start") + tx(B[0] - 4, B[1] + 16, "B", "end") + tx(C[0] - 4, C[1] - 6, "C", "end") + tx(D[0] + 4, D[1] - 6, "D", "start") + tx(E[0], E[1] + 16, "E") + tx(F[0] - 6, F[1] + 14, "F", "end") +
+    sideLbl(A, [A[0] + (F[0] - A[0]) * 0.6, A[1] + (F[1] - A[1]) * 0.6], p, -1, 10) + sideLbl(F, C, q, -1, 10));
+  return { text: `ABCD eşkenar dörtgeninde [DE] ⊥ [AB], E ∈ [AB] ve [AC] ∩ [DE] = {F}’dir. |AF| = ${p} cm ve |FC| = ${q} cm ise ${ask} kaç cm’dir?`, unit: " cm", ans,
+    wrong: w, fig, aux: seg(B, D) + rmk(mid(A, C), D, C, 8) + dot(mid(A, C)) + `<text x="${mid(A, C)[0] - 8}" y="${mid(A, C)[1] - 6}" text-anchor="end" stroke="none" fill="var(--pencil)">M</text>`,
+    hints: ["AB ∥ DC olduğundan DE, DC’ye de diktir. Yani FDC üçgeni D köşesinde dik üçgendir.",
+      `Yardımcı çizgi eklendi: BD köşegeni. Eşkenar dörtgende köşegenler dik kesişir ve birbirini ortalar. Kesişim noktası M ise |MC| = ${p + q} / 2 = ${MC} cm ve DM ⊥ FC.`,
+      "FDC dik üçgeninde DM hipotenüse inen yükseklik. Öklit: |DC|² = |MC| · |FC|."],
+    sol: `AB ∥ DC ⇒ DE ⊥ DC, FDC D’de dik. Köşegenler dik ve birbirini ortalar: |AC| = ${p + q}, |MC| = ${MC}, DM ⊥ FC. Öklit: |DC|² = ${MC} · ${q} = ${n} ⇒ |DC| = ${side} cm.${v === 0 ? ` Çevre = 4 · ${side} = ${per} cm.` : ""}` };
+};
+const sqf = n => { for (let i = 2; i * i <= n; i++) while (n % (i * i) === 0) n /= i * i; return n; };
+G.h18 = function (r) {
+  // Dik üçgen ABC (A’da dik). F, E ∈ [AC]; |AF| : |FE| : |EC| = p : q : s. FH ∥ AB, DE ∥ BC, G = DE ∩ FH.
+  // |GH| = |AB|·|EC|/|AC|; D’den G’ye: yatay |AF|, düşey |AB|·|AF|/|AC| ⇒ Pisagor
+  const R = [[1, 1, 1], [1, 1, 2], [2, 1, 1], [1, 2, 1], [2, 1, 2], [1, 2, 2]];
+  let p, q, s, g, d, v, F, b, K, t = 0;
+  do {
+    [p, q, s] = R[ri(r, 0, 5)]; g = ri(r, 2, 10); d = ri(r, 5, 17); v = g * p / s; F = d * d - v * v; b = g * (p + q + s) / s; K = b * (p + q + s) / (2 * p); t++;
+  } while (t < 999 && (!Number.isInteger(v) || F <= 4 || !Number.isInteger(b) || !Number.isInteger(K) || (p === 1 && q === 1 && s === 1 && g === 4 && d === 8) || K * Math.sqrt(F) > 900 || d * d < 2 * v * v || ![1, 2, 3, 5, 6, 7].includes(sqf(F)) || Math.sqrt(F) * (p + q + s) / p / b < 0.6 || Math.sqrt(F) * (p + q + s) / p / b > 2.2));
+  const kk = m => m === 1 ? "k" : m + "k", area = sRad(K, F), n = p + q + s, f = Math.sqrt(F), c = f * n / p;
+  // Şekil: A’da dik; BC yatay olacak şekilde döndür; ayna: B sağda, C solda
+  const A0 = [0, 0], B0 = [b, 0], C0 = [0, c], ang = Math.atan2(C0[1] - B0[1], C0[0] - B0[0]), rot = P => { const x = P[0] - B0[0], y = P[1] - B0[1], co = Math.cos(-ang), si = Math.sin(-ang); return [-(x * co - y * si), x * si + y * co]; };
+  const at = k => [0, c * k / n], Fp = at(p), Ep = at(p + q), Dp = [b * (p + q) / n, 0], Hp = [b * (n - p) / n, c * p / n], Gp = [b * q / n, c * p / n];
+  const [A, B, C, D, E, Fq, H, Gq] = fitPts([A0, B0, C0, Dp, Ep, Fp, Hp, Gp].map(rot), 250, 120), Ctr = mid(B, C);
+  const eqT = p === q && q === s ? "|AF| = |FE| = |EC|" : `|AF| : |FE| : |EC| = ${p} : ${q} : ${s}`;
+  const fig = svg(`<polygon points="${A} ${B} ${C}" fill="var(--fill)"/>` + seg(D, E) + seg(Fq, H) + rmk(A, B, C, 10) + [Fq, E, D, H, Gq].map(dot).join("") +
+    lbl(A, Ctr, "A") + tx(B[0] + 4, B[1] + 16, "B", "start") + tx(C[0] - 4, C[1] + 16, "C", "end") + lbl(D, Ctr, "D", 12) + lbl(E, Ctr, "E", 12) + lbl(Fq, Ctr, "F", 12) + tx(H[0], H[1] + 16, "H") + tx(Gq[0] + 6, Gq[1] - 6, "G", "start") +
+    sideLbl(D, Gq, d, 1, 10) + sideLbl(Gq, H, g, 1, 9));
+  const Kp = Fq, w = [sRad(2 * K, F), sRad(K, F + 4 * v), sRad(K / 2 % 1 ? K * 3 : K / 2, F), sRad(K + n, F), "" + K * d];
+  return { text: `ABC dik üçgeninde [AB] ⊥ [AC], [FH] ∥ [AB], [DE] ∥ [BC] ve [DE] ∩ [FH] = {G}’dir. F ve E noktaları [AC] üzerinde, ${eqT}’dir. |DG| = ${d} birim ve |GH| = ${g} birim ise ABC üçgeninin alanı kaç birimkaredir?`, unit: " br²", ans: area,
+    wrong: w, fig, aux: seg(Gq, [+(Gq[0] + (A[0] - Fq[0])).toFixed(1), +(Gq[1] + (A[1] - Fq[1])).toFixed(1)]) + rmk([+(Gq[0] + (A[0] - Fq[0])).toFixed(1), +(Gq[1] + (A[1] - Fq[1])).toFixed(1)], Gq, D, 7),
+    hints: [`[AC]’yi ${n} eş parçaya bölmüş gibi düşün (|AF| = ${kk(p)}, |FE| = ${kk(q)}, |EC| = ${kk(s)}). FH ∥ AB ve DE ∥ BC benzer üçgenler oluşturur.`,
+      `Yardımcı çizgi eklendi: G’den AB’ye dik. Benzerliklerden |FH| = |AB|·${n - p}/${n} ve |FG| = |AB|·${q}/${n}, yani |GH| = |AB|·${s}/${n}. Buradan |AB| = ${b}.`,
+      `Oluşan dik üçgende yatay kenar |AF|, düşey kenar |AB|·${p}/${n} = ${v}, hipotenüs |DG| = ${d}. Pisagor ile |AF|’yi bul, sonra |AC| = ${p === 1 ? `${n}·|AF|` : `${n}·|AF|/${p}`}.`],
+    sol: `FH ∥ AB: |FH| = |AB|·|FC|/|AC| = |AB|·${n - p}/${n}. FG ∥ AD: |FG| = |AB|·|FE|/|AC| = |AB|·${q}/${n}. Fark: |GH| = |AB|·${s}/${n} = ${g} ⇒ |AB| = ${b}. G’den AB’ye inen dik: yatay |AF|, düşey ${b}·${p}/${n} = ${v}. Pisagor: |AF|² = ${d}² − ${v}² = ${F} ⇒ |AF| = ${sRad(1, F)}. |AC| = ${p === 1 ? `${n}·|AF|` : `${n}·|AF|/${p}`}${(n * Math.sqrt(F / sqf(F))) % p ? "" : " = " + sRad(n * Math.sqrt(F / sqf(F)) / p, sqf(F))}. Alan = ½ · ${b} · |AC| = ${area}.` };
+};
 // Kontrol sonrası elle değiştirilen günler: { gün: { seviye: şablon } }. Plandaki diğer günleri etkilemez.
 // m33 henüz havuzda değil (plan değişmesin diye); sadece burada kullanılıyor
-const OVERRIDE = { 2: { 0: "e24", 1: "m33", 2: "h5" }, 4: { 1: "m34", 2: "h16" }, 5: { 0: "e35", 1: "m35", 2: "h17" } };
+const OVERRIDE = { 2: { 0: "e24", 1: "m33", 2: "h5" }, 4: { 1: "m34", 2: "h16" }, 5: { 0: "e35", 1: "m35", 2: "h17" }, 6: { 1: "m36", 2: "h18" } };
 function buildDay(day) {
   return plan(day).map((id0, lvl) => {
-    const id = (OVERRIDE[day] && OVERRIDE[day][lvl]) || id0;
-    const r = mul(day * 7919 + lvl * 104729);
+    // "m32@6" = m32 şablonu, 6. günün sayılarıyla (saklanan soruyu başka güne taşımak için)
+    const [id, sd] = ((OVERRIDE[day] && OVERRIDE[day][lvl]) || id0).split("@");
+    const r = mul((sd ? +sd : day) * 7919 + lvl * 104729);
     const q = G[id](r);
     const wrongs = [...new Set(q.wrong.map(String))].filter(w => w !== String(q.ans)).slice(0, 3);
     q.options = shuffle(r, [String(q.ans), ...wrongs]);
