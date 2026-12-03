@@ -1685,6 +1685,10 @@ const endStroke = () => { if (!live) return; if (!live.era) { if (live.pts.lengt
 document.addEventListener("pointerup", endStroke);
 const cancelStroke = () => { if (!live) return; if (live.path) live.path.remove(); live = null; };
 document.addEventListener("pointercancel", cancelStroke);
+// Telefonda (özellikle iPhone Safari) kalem açıkken tek parmakla çizerken sayfa kaymasın; iki parmakla yakınlaştırma serbest
+const noScroll = ev => { if (pen && ev.touches.length === 1 && ev.target.closest && ev.target.closest("svg.ink")) ev.preventDefault(); };
+document.addEventListener("touchstart", noScroll, { passive: false });
+document.addEventListener("touchmove", noScroll, { passive: false });
 document.addEventListener("keydown", ev => { if (ev.key === "Escape") { const m = document.getElementById("resModal"); if (m) { clearInterval(resTimer); m.remove(); return; } if (big) { big = false; render(); } } });
 setInterval(() => { if (document.hidden || S.st[cur] || document.querySelector(".ad")) return; S.sec[cur] = (S.sec[cur] || 0) + 1; if (S.sec[cur] % 5 === 0) save(KEY, S); const e = $("tm"); if (e) e.textContent = "⏱ " + mmss(S.sec[cur]); }, 1000);
 document.addEventListener("keydown", ev => { if (ev.key === "Enter" && ev.target.id === "ansIn") $("ansBtn").click(); });
