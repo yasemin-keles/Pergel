@@ -1158,7 +1158,7 @@ const TAGS = {
   m25: "Çokgen",
   e20: "Doğruda açı", e21: "Doğruda açı", e22: "Paralellikte açı", e23: "Paralellikte açı", e24: "Doğruda açı", e25: "Çokgen", e26: "Çokgen", e27: "Çokgen", e28: "Pisagor|Kenarortay", e29: "Özel üçgen", e30: "Özel üçgen|Dörtgen", e31: "Analitik|Kenarortay", e32: "Dönüşüm", e33: "Analitik", e34: "Analitik",
   m26: "Paralellikte açı", m27: "Paralellikte açı", m28: "Çokgen", m29: "Pisagor", m30: "Pisagor|Dörtgen", m31: "Üçgen alanı", m32: "Analitik",
-  h14: "Analitik", h15: "Özel üçgen|Kenarortay", m33: "Çokgen|Özel üçgen", m34: "Üçgende açı|Paralellikte açı", h16: "Daire farkı", e35: "Çevrel çember|Üçgende açı", m35: "Analitik", h17: "Üçgende açı|İkizkenar", m36: "Öklit|Dörtgen", h18: "Benzerlik|Pisagor"
+  h14: "Analitik", h15: "Özel üçgen|Kenarortay", m33: "Çokgen|Özel üçgen", m34: "Üçgende açı|Paralellikte açı", h16: "Daire farkı", e35: "Çevrel çember|Üçgende açı", m35: "Analitik", h17: "Üçgende açı|İkizkenar", m36: "Öklit|Dörtgen", h18: "Benzerlik|Pisagor", e36: "Benzerlik|Dörtgen", m37: "Daire dilimi|Özel üçgen", h19: "Teğet çember|Pisagor"
 };
 const tagsOf = id => (TAGS[id] || id).split("|");
 // Havuz dönemleri: yeni şablon eklenince yeni dönem İLERİ bir günden başlar, geçmiş ve bugünkü günler değişmez
@@ -1338,9 +1338,62 @@ G.h18 = function (r) {
       `Oluşan dik üçgende yatay kenar |AF|, düşey kenar |AB|·${p}/${n} = ${v}, hipotenüs |DG| = ${d}. Pisagor ile |AF|’yi bul, sonra |AC| = ${p === 1 ? `${n}·|AF|` : `${n}·|AF|/${p}`}.`],
     sol: `FH ∥ AB: |FH| = |AB|·|FC|/|AC| = |AB|·${n - p}/${n}. FG ∥ AD: |FG| = |AB|·|FE|/|AC| = |AB|·${q}/${n}. Fark: |GH| = |AB|·${s}/${n} = ${g} ⇒ |AB| = ${b}. G’den AB’ye inen dik: yatay |AF|, düşey ${b}·${p}/${n} = ${v}. Pisagor: |AF|² = ${d}² − ${v}² = ${F} ⇒ |AF| = ${sRad(1, F)}. |AC| = ${p === 1 ? `${n}·|AF|` : `${n}·|AF|/${p}`}${(n * Math.sqrt(F / sqf(F))) % p ? "" : " = " + sRad(n * Math.sqrt(F / sqf(F)) / p, sqf(F))}. Alan = ½ · ${b} · |AC| = ${area}.` };
 };
+G.e36 = function (r) {
+  // Kare ABCD (ayna: A sağ altta). F ∈ [BC], |CF| = c, |FB| = f. AC ∩ DF = K, KE ⊥ AB. KFC ∼ KDA ⇒ |KE| = s²/(s + c)
+  const [s, c] = [[6, 3], [12, 6], [12, 4], [15, 10], [18, 9], [20, 5], [24, 8], [24, 12], [30, 15]][ri(r, 0, 8)], f = s - c, x = s * s / (s + c);
+  const L = 150, X0 = 225, Y0 = 175, P = (u, v) => [+(X0 - u / s * L).toFixed(1), +(Y0 - v / s * L).toFixed(1)];
+  const A = P(0, 0), B = P(s, 0), C = P(s, s), D = P(0, s), F = P(s, f), K = P(x, x), E = P(x, 0);
+  const fig = svg(`<polygon points="${A} ${B} ${C} ${D}" fill="var(--fill)"/>` + seg(A, C) + seg(D, F) + seg(K, E) + sq(E[0], E[1], -1, 1) + dot(K) + dot(F) +
+    tx(A[0] + 4, A[1] + 16, "A", "start") + tx(B[0] - 4, B[1] + 16, "B", "end") + tx(C[0] - 4, C[1] - 6, "C", "end") + tx(D[0] + 4, D[1] - 6, "D", "start") + tx(E[0], E[1] + 16, "E") + tx(F[0] - 6, F[1] + 4, "F", "end") + tx(K[0] - 8, K[1] - 4, "K", "end") +
+    tx(C[0] - 8, (C[1] + F[1]) / 2 + 4, c, "end") + tx(B[0] - 8, (B[1] + F[1]) / 2 + 4, f, "end") + tx(K[0] + 6, (K[1] + E[1]) / 2 + 4, "x", "start"));
+  return { text: `ABCD karesinde F ∈ [BC], [AC] ∩ [DF] = {K} ve [KE] ⊥ [AB]’dir. |CF| = ${c} cm ve |FB| = ${f} cm ise |KE| = x kaç cm’dir?`, unit: " cm", ans: x,
+    wrong: [s / 2, x + 2, x - 2, s * c / (s + c), s - c].filter(w => w > 0 && Number.isInteger(w)),
+    fig, aux: `<path d="M${K} L${C}"/><path d="M${K} L${A}"/>`,
+    hints: [`Karenin kenarı |CF| + |FB| = ${s} cm. [FC] ∥ [AD] olduğundan KFC ve KDA üçgenleri benzerdir.`,
+      `Benzerlik oranı |FC| / |AD| = ${c} / ${s}. Yani |KC| : |KA| = ${c} : ${s}.`,
+      `[KE] ∥ [CB] olduğundan |KE| / |CB| = |AK| / |AC| = ${s} / ${s + c}.`],
+    sol: `Kenar = ${c} + ${f} = ${s}. [FC] ∥ [AD] ⇒ KFC ∼ KDA, |KC| : |KA| = ${c} : ${s}. [KE] ∥ [CB] ⇒ |KE| = ${s} · ${s}/${s + c} = ${x} cm.` };
+};
+G.m37 = function (r) {
+  // O merkezli yay; m(∠AOB) = 30°, m(∠BOD) = φ. E ∈ [OB], EH ⊥ OA ⇒ |OE| = 2|EH|. CE ∥ DO ⇒ m(∠OEC) = 180 − φ. Kosinüs ⇒ |OC| = |OD| = x
+  let ph, h, k, e2, t = 0, OE, X2;
+  do { ph = [30, 45, 60][ri(r, 0, 2)]; h = ri(r, 1, 5); k = ri(r, 1, 6); OE = 2 * h;
+    X2 = ph === 30 ? OE * OE + 3 * k * k + 3 * OE * k : ph === 45 ? OE * OE + 2 * k * k + 2 * OE * k : OE * OE + k * k + OE * k; t++;
+  } while (t < 500 && ((ph === 30 && h === 2 && k === 2) || X2 > 400));
+  const ec = ph === 30 ? rad(k, 3) : ph === 45 ? rad(k, 2) : "" + k, ecv = ph === 30 ? k * Math.sqrt(3) : ph === 45 ? k * Math.sqrt(2) : k, x = Math.sqrt(X2), ans = sRad(1, X2);
+  const S = 175 / x, O = [40, 112], pt = (a, d) => [+(O[0] + d * S * Math.cos(a * Math.PI / 180)).toFixed(1), +(O[1] - d * S * Math.sin(a * Math.PI / 180)).toFixed(1)];
+  const A = pt(30, x), B = pt(0, x), D = pt(-ph, x), E = pt(0, OE), H = pt(30, OE * Math.cos(Math.PI / 6));
+  const u = [Math.cos(-ph * Math.PI / 180), -Math.sin(-ph * Math.PI / 180)], C = [+(E[0] + u[0] * ecv * S).toFixed(1), +(E[1] + u[1] * ecv * S).toFixed(1)];
+  const Rp = x * S, fig = svg(`<path d="M${O} L${A} A${Rp},${Rp} 0 0 1 ${D} Z" fill="var(--fill)"/>` + seg(O, B) + seg(E, H) + seg(E, C) + rmk(H, O, E, 8) + [E, C, H].map(dot).join("") +
+    tx(O[0] - 6, O[1] + 4, "O", "end") + lbl(A, O, "A") + lbl(B, O, "B") + lbl(C, O, "C") + lbl(D, O, "D") + tx(E[0] - 2, E[1] + 15, "E", "end") + tx(H[0] - 2, H[1] - 7, "H", "end") +
+    angLbl(O, A, B, "30°", 44) + angLbl(O, B, D, ph + "°", 44) + sideLbl(E, H, h, -1, 9) + sideLbl(E, C, ec, 1, 12) + sideLbl(O, D, "x", -1, 12));
+  const w = [sRad(1, Math.round(OE * OE + ecv * ecv)), sRad(1, Math.round(OE * OE + ecv * ecv + 2 * OE * ecv * Math.cos(ph * Math.PI / 180)) + 4), sRad(1, X2 + 8), sRad(1, X2 - 4), sRad(2, X2)];
+  return { text: `O merkezli yayda m(∠AOB) = 30° ve m(∠BOD) = ${ph}°’dir. E ∈ [OB], [EH] ⊥ [OA], [CE] ∥ [DO], |EH| = ${h} cm ve |CE| = ${ec} cm ise |OD| = x kaç cm’dir?`, unit: " cm", ans,
+    wrong: w, fig, aux: seg(O, C) + seg(C, [+(C[0]).toFixed(1), O[1]]) + rmk([+(C[0]).toFixed(1), O[1]], C, O, 7),
+    hints: [`EHO dik üçgeninde 30°’nin karşısındaki kenar hipotenüsün yarısıdır: |OE| = 2 · ${h}.`,
+      `Yardımcı çizgi eklendi: [OC]. Yarıçap olduğu için |OC| = |OD| = x. [CE] ∥ [DO] olduğundan m(∠OEC) = 180° − ${ph}° = ${180 - ph}°.`,
+      `OEC üçgeninde iki kenar (${OE} ve ${ec}) ile aradaki ${180 - ph}° açı biliniyor. C’den OB doğrusuna dikme indirip Pisagor uygula.`],
+    sol: `|OE| = 2|EH| = ${OE}. [CE] ∥ [DO] ⇒ m(∠OEC) = ${180 - ph}°. C’den OB’ye dikme: |CE| · cos${ph}° yatay, |CE| · sin${ph}° düşey. x² = (${OE} + ${ph === 30 ? `${k}√3 · √3/2` : ph === 45 ? `${k}√2 · √2/2` : `${k}/2`})² + (${ph === 30 ? `${k}√3/2` : ph === 45 ? `${k}` : `${k}√3/2`})² = ${X2} ⇒ x = ${ans} cm.` };
+};
+G.h19 = function (r) {
+  // [AB] çaplı yarım çember (merkez M, R). Küçük çember AB’ye C’de, yaya D’de içten teğet. |AC| = b, |CB| = a ⇒ r = ab/(a + b)
+  const [a, b] = [[12, 6], [30, 6], [12, 4], [24, 8], [24, 12], [30, 20], [36, 12], [60, 20]][ri(r, 0, 7)], R = (a + b) / 2, rr = a * b / (a + b), d = R - b;
+  const S = 250 / (a + b), A = [25, 170], B = [275, 170], M = [150, 170], C = [+(A[0] + b * S).toFixed(1), 170], O = [C[0], +(170 - rr * S).toFixed(1)];
+  const k = (R) / (R - rr), Dp = [+(M[0] + (O[0] - M[0]) * k).toFixed(1), +(M[1] + (O[1] - M[1]) * k).toFixed(1)], Rp = R * S;
+  const fig = svg(`<path d="M${A} A${Rp},${Rp} 0 0 1 ${B} Z" fill="var(--fill)"/>` + circ(O, rr * S, `fill="none"`) + dot(O) + dot(C) + dot(Dp) +
+    tx(A[0] - 4, A[1] + 4, "A", "end") + tx(B[0] + 4, B[1] + 4, "B", "start") + tx(C[0], C[1] + 16, "C") + lbl(Dp, M, "D") + tx(O[0] + 6, O[1] + 4, "O", "start") +
+    tx((A[0] + C[0]) / 2, 186, b) + tx((C[0] + B[0]) / 2, 186, a));
+  return { text: `[AB] çaplı yarım çembere O merkezli çember, [AB]’ye C noktasında, yaya D noktasında teğettir. |AC| = ${b} birim ve |CB| = ${a} birim ise O merkezli çemberin yarıçapı kaç birimdir?`, unit: " br", ans: rr,
+    wrong: [rr + 1, rr - 1, rr + 2, Math.round(R / 2) === rr ? rr + 3 : Math.round(R / 2), b].filter(w => w > 0 && w !== rr),
+    fig, aux: seg(M, Dp) + seg(O, C) + seg(M, O) + dot(M) + `<text x="${M[0]}" y="${M[1] + 16}" text-anchor="middle" stroke="none" fill="var(--pencil)">M</text>`,
+    hints: ["Yarım çemberin merkezi M’yi ve yarıçapını bul. İki çember içten teğetse merkezler ve teğet noktası aynı doğru üzerindedir.",
+      `Yardımcı çizgi eklendi: M, O ve D doğrusal. Büyük yarıçap R = ${a + b}/2 = ${R}, yani |MO| = ${R} − r. Ayrıca [OC] ⊥ [AB] ve |OC| = r.`,
+      `MCO dik üçgeninde |MC| = ${R} − ${b} = ${d}. Pisagor: ${d}² + r² = (${R} − r)².`],
+    sol: `R = ${a + b}/2 = ${R}, |MC| = ${R} − ${b} = ${d}. İçten teğetlikte |MO| = R − r. MCO dik üçgen: ${d}² + r² = (${R} − r)² ⇒ ${d * d} = ${R * R} − ${2 * R}r ⇒ r = ${R * R - d * d}/${2 * R} = ${rr} birim.` };
+};
 // Kontrol sonrası elle değiştirilen günler: { gün: { seviye: şablon } }. Plandaki diğer günleri etkilemez.
 // m33 henüz havuzda değil (plan değişmesin diye); sadece burada kullanılıyor
-const OVERRIDE = { 2: { 0: "e24", 1: "m33", 2: "h5" }, 4: { 1: "m34", 2: "h16" }, 5: { 0: "e35", 1: "m35", 2: "h17" }, 6: { 1: "m36", 2: "h18" } };
+const OVERRIDE = { 2: { 0: "e24", 1: "m33", 2: "h5" }, 4: { 1: "m34", 2: "h16" }, 5: { 0: "e35", 1: "m35", 2: "h17" }, 6: { 1: "m36", 2: "h18" }, 7: { 0: "e36", 1: "m37", 2: "h19" } };
 function buildDay(day) {
   return plan(day).map((id0, lvl) => {
     // "m32@6" = m32 şablonu, 6. günün sayılarıyla (saklanan soruyu başka güne taşımak için)
