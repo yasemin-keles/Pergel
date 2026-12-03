@@ -1304,7 +1304,7 @@ G.m36 = function (r) {
   const w = v === 0 ? [sRad(4, p * (p + q) / 2), sRad(2, n), sRad(4, q * q - p * p), sRad(4, n + 4), sRad(1, n)] : [sRad(1, p * (p + q) / 2), sRad(2, n), sRad(1, q * q - p * p), sRad(1, n + 4), sRad(4, n)];
   const fig = svg(`<polygon points="${A} ${B} ${C} ${D}" fill="var(--fill)"/>` + seg(A, C) + seg(D, E) + sq(E[0], E[1], 1, 1) + dot(F) +
     tx(A[0] + 4, A[1] + 16, "A", "start") + tx(B[0] - 4, B[1] + 16, "B", "end") + tx(C[0] - 4, C[1] - 6, "C", "end") + tx(D[0] + 4, D[1] - 6, "D", "start") + tx(E[0], E[1] + 16, "E") + tx(F[0] - 6, F[1] + 14, "F", "end") +
-    sideLbl(A, [A[0] + (F[0] - A[0]) * 0.6, A[1] + (F[1] - A[1]) * 0.6], p, -1, 10) + sideLbl(F, C, q, -1, 10));
+    sideLbl(A, F, p, 1, 10) + sideLbl(F, C, q, -1, 10));
   return { text: `ABCD eşkenar dörtgeninde [DE] ⊥ [AB], E ∈ [AB] ve [AC] ∩ [DE] = {F}’dir. |AF| = ${p} cm ve |FC| = ${q} cm ise ${ask} kaç cm’dir?`, unit: " cm", ans,
     wrong: w, fig, aux: seg(B, D) + rmk(mid(A, C), D, C, 8) + dot(mid(A, C)) + `<text x="${mid(A, C)[0] - 8}" y="${mid(A, C)[1] - 6}" text-anchor="end" stroke="none" fill="var(--pencil)">M</text>`,
     hints: ["AB ∥ DC olduğundan DE, DC’ye de diktir. Yani FDC üçgeni D köşesinde dik üçgendir.",
