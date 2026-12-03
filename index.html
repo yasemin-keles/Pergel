@@ -1478,7 +1478,7 @@ function render(f) {
 }
 function shareText() {
   const e = { ok0: "✅", ok1: "💡", fail: "❌" };
-  return `Pergel #${dayNum} · ${total()} puan\n` + S.st.map((s, i) => T.icons[i] + e[s]).join(" ") + `\n⏱ ${mmss(S.sec.reduce((a, b) => a + (b || 0), 0))} · 💡 ${S.hints.reduce((a, b) => a + b, 0)}\n` + location.href.split("#")[0];
+  return `Pergel #${dayNum} · ${total()} puan\n` + S.st.map((s, i) => T.icons[i] + e[s]).join(" ") + `\n⏱ ${mmss(S.sec.reduce((a, b) => a + (b || 0), 0))} · 💡 ${S.hints.reduce((a, b) => a + b, 0)}${streak.count > 0 ? ` · 🔥 ${streak.count} günlük seri` : ""}\n` + location.href.split("#")[0];
 }
 document.addEventListener("click", ev => {
   if (!pen && !kb && ev.target.closest && ev.target.closest(".pad")) { kb = true; render(true); return; }
