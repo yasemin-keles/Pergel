@@ -44,12 +44,13 @@ h1{font-size:2.4rem;font-weight:800;margin:0;letter-spacing:-.02em;line-height:1
 .fig svg{display:block;width:100%;height:auto}
 .fig{position:relative;overflow:hidden}
 .fig svg.ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.fig.draw svg.ink{pointer-events:auto;cursor:crosshair;touch-action:pinch-zoom}
+.fig.draw svg.ink{pointer-events:auto;cursor:crosshair;touch-action:none}
+body.penon{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .pad{position:relative;overflow:hidden;border:1px dashed var(--line);border-radius:4px;background-color:var(--card);background-image:linear-gradient(var(--grid) 1px,transparent 1px);background-size:100% 30px;aspect-ratio:4/5;min-height:340px;margin-bottom:10px}
 .pad textarea{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;color:var(--ink);font:inherit;font-size:1.15rem;line-height:30px;padding:0 12px;resize:none;outline:none;pointer-events:none}
 .pad.kb textarea{pointer-events:auto}
 .pad svg.ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.pad.draw svg.ink{pointer-events:auto;cursor:crosshair;touch-action:pinch-zoom}
+.pad.draw svg.ink{pointer-events:auto;cursor:crosshair;touch-action:none}
 .padbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:16px 0 8px}
 .padbar .lbl{font-weight:600;flex:1;min-width:110px}
 .syms{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
@@ -543,7 +544,15 @@ const seg = (...p) => `<path d="M${p.map(q => q[0] + "," + q[1]).join(" L")}"/>`
 const unit = (P, Q) => { const dx = Q[0] - P[0], dy = Q[1] - P[1], L = Math.hypot(dx, dy) || 1; return [dx / L, dy / L]; };
 const rmk = (V, P1, P2, s = 10) => { const u = unit(V, P1), w = unit(V, P2), f = v => v.toFixed(1); return `<path d="M${f(V[0] + u[0] * s)},${f(V[1] + u[1] * s)} L${f(V[0] + u[0] * s + w[0] * s)},${f(V[1] + u[1] * s + w[1] * s)} L${f(V[0] + w[0] * s)},${f(V[1] + w[1] * s)}" stroke-width="1.5"/>`; };
 // Açının içine, açıortay yönünde etiket
-const angLbl = (V, P1, P2, s, d = 22) => { const u = unit(V, P1), w = unit(V, P2); let bx = u[0] + w[0], by = u[1] + w[1]; const L = Math.hypot(bx, by) || 1; bx /= L; by /= L; return tx(+(V[0] + bx * d).toFixed(1), +(V[1] + by * d + 4).toFixed(1), s); };
+// Açı: köşede yay + yayın hemen dışında (küçük puntolu) değer. Eş açı işaretleri (•, ∘) yayın içine konur.
+const angLbl = (V, P1, P2, s, d = 22) => {
+  const u = unit(V, P1), w = unit(V, P2), f = v => v.toFixed(1); let bx = u[0] + w[0], by = u[1] + w[1]; const L = Math.hypot(bx, by) || 1; bx /= L; by /= L;
+  const th = Math.acos(Math.max(-1, Math.min(1, u[0] * w[0] + u[1] * w[1]))), mark = s === "•" || s === "∘";
+  const r = mark ? 11 : th < 0.45 ? 22 : th < 0.8 ? 16 : 12, sw = u[0] * w[1] - u[1] * w[0] > 0 ? 1 : 0;
+  const arc = `<path d="M${f(V[0] + u[0] * r)},${f(V[1] + u[1] * r)} A${r},${r} 0 0 ${sw} ${f(V[0] + w[0] * r)},${f(V[1] + w[1] * r)}" fill="none" stroke-width="1.3"/>`;
+  const k = mark ? r - 4.5 : r + (th < 0.8 ? 7 : 9) + (String(s).length > 3 ? 4 : 0);
+  return arc + `<text x="${f(V[0] + bx * k)}" y="${f(V[1] + by * k + 3.5)}" text-anchor="middle" stroke="none" font-size="${mark ? 10 : 9.5}">${s}</text>`;
+};
 // Doğru parçasının yanına (normal yönde) etiket; side = ±1
 const sideLbl = (P, Q, s, side = 1, d = 10) => { const u = unit(P, Q), n = [-u[1] * side, u[0] * side], M = mid(P, Q); return tx(+(M[0] + n[0] * d).toFixed(1), +(M[1] + n[1] * d + 4).toFixed(1), s, n[0] > 0.4 ? "start" : n[0] < -0.4 ? "end" : "middle"); };
 const ARC = (A, B, R, large, sw, x = "") => `<path d="M${A[0]},${A[1]} A${R.toFixed(1)},${R.toFixed(1)} 0 ${large} ${sw} ${B[0]},${B[1]}" ${x}/>`;
@@ -1158,13 +1167,17 @@ const TAGS = {
   m25: "Çokgen",
   e20: "Doğruda açı", e21: "Doğruda açı", e22: "Paralellikte açı", e23: "Paralellikte açı", e24: "Doğruda açı", e25: "Çokgen", e26: "Çokgen", e27: "Çokgen", e28: "Pisagor|Kenarortay", e29: "Özel üçgen", e30: "Özel üçgen|Dörtgen", e31: "Analitik|Kenarortay", e32: "Dönüşüm", e33: "Analitik", e34: "Analitik",
   m26: "Paralellikte açı", m27: "Paralellikte açı", m28: "Çokgen", m29: "Pisagor", m30: "Pisagor|Dörtgen", m31: "Üçgen alanı", m32: "Analitik",
-  h14: "Analitik", h15: "Özel üçgen|Kenarortay", m33: "Çokgen|Özel üçgen", m34: "Üçgende açı|Paralellikte açı", h16: "Daire farkı", e35: "Çevrel çember|Üçgende açı", m35: "Analitik", h17: "Üçgende açı|İkizkenar", m36: "Öklit|Dörtgen", h18: "Benzerlik|Pisagor", e36: "Benzerlik|Dörtgen", m37: "Daire dilimi|Özel üçgen", h19: "Teğet çember|Pisagor", h20: "İç merkez|Dörtgen", e37: "Paralellikte açı", m38: "Açıortay"
+  h14: "Analitik", h15: "Özel üçgen|Kenarortay", m33: "Çokgen|Özel üçgen", m34: "Üçgende açı|Paralellikte açı", h16: "Daire farkı", e35: "Çevrel çember|Üçgende açı", m35: "Analitik", h17: "Üçgende açı|İkizkenar", m36: "Öklit|Dörtgen", h18: "Benzerlik|Pisagor", e36: "Benzerlik|Dörtgen", m37: "Daire dilimi|Özel üçgen", h19: "Teğet çember|Pisagor", h20: "İç merkez|Dörtgen", e38: "Paralellikte açı|Çokgen", e39: "Paralellikte açı", e40: "Açıortay", m39: "Çember|Pisagor", m40: "İkizkenar|Benzerlik", e37: "Paralellikte açı", m38: "Açıortay"
 };
 const tagsOf = id => (TAGS[id] || id).split("|");
 // Havuz dönemleri: yeni şablon eklenince yeni dönem İLERİ bir günden başlar, geçmiş ve bugünkü günler değişmez
 // Parti 3 ile birlikte tam havuz. Gün #1 = 28.11.2026. Yeni partiler ileri bir günden yeni dönem olarak eklenir.
 const POOL2 = [[...POOL1[0], "e20", "e21", "e22", "e23", "e24", "e25", "e26", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34"], [...POOL1[1], "m25", "m26", "m27", "m28", "m29", "m30", "m31", "m32"], [...POOL1[2], "h14", "h15"]];
-const EPOCHS = [{ from: 1, pool: POOL2 }];
+// Gün #9’dan itibaren: kitap tadındaki şablonlar eklendi ve öne alındı (eski şablonlar daha seyrek gelir)
+const BOOK = new Set(["e35", "e36", "e37", "e38", "e39", "e40", "m33", "m34", "m35", "m36", "m37", "m38", "m39", "m40", "h16", "h17", "h18", "h19", "h20"]);
+const POOL3 = [[...POOL2[0], "e35", "e36", "e37", "e38", "e39", "e40"], [...POOL2[1], "m33", "m34", "m35", "m36", "m37", "m38", "m39", "m40"], [...POOL2[2], "h16", "h17", "h18", "h19", "h20"]];
+const EPOCHS = [{ from: 1, pool: POOL2 }, { from: 9, pool: POOL3, w: 60, gap: 12 }];
+const realIds = d => plan(d).map((id, l) => ((OVERRIDE[d] && OVERRIDE[d][l]) || id).split("@")[0]);
 const planMemo = {};
 function plan(day) {
   if (day < 1) return [];
@@ -1173,12 +1186,13 @@ function plan(day) {
   if (!E) return planMemo[day] = POOL0.map((p, l) => p[pickIdx(l, p.length, day)]);
   // En uzun süredir kullanılmayan (LRU) ve etiketi bugünle/dünle çakışmayan şablon seçilir
   const last = {}; E.pool.forEach((p, l) => shuffle(mul(E.from * 31 + l * 977 + 5), p).forEach((id, i) => { last[id] = -1000 - p.length + i; }));
-  let prev = plan(E.from - 1);
+  let prev = E.w ? realIds(E.from - 1) : plan(E.from - 1);
+  if (E.w) for (let d = Math.max(1, E.from - 40); d < E.from; d++) realIds(d).forEach(id => { if (id in last) last[id] = d; });
   for (let d = E.from; d <= day; d++) {
     if (planMemo[d]) { prev = planMemo[d]; planMemo[d].forEach(id => { last[id] = d; }); continue; }
     const ban = new Set(prev.flatMap(tagsOf)), pick = [null, null, null];
     for (const l of [2, 1, 0]) {
-      const ord = E.pool[l].slice().sort((a, b) => last[a] - last[b]), ok = id => !tagsOf(id).some(t => ban.has(t));
+      const sc = id => last[id] + (E.w && !BOOK.has(id) ? E.w : 0), ord = E.pool[l].slice().sort((a, b) => sc(a) - sc(b)), ok = id => !tagsOf(id).some(t => ban.has(t)) && (!E.gap || d - last[id] >= E.gap);
       const id = ord.find(ok) || ord.find(x => !pick.some(y => y && tagsOf(y).some(t => tagsOf(x).includes(t)))) || ord[0];
       pick[l] = id; last[id] = d; tagsOf(id).forEach(t => ban.add(t));
     }
@@ -1470,6 +1484,98 @@ G.m38 = function (r) {
       `Dış açıortay teoremi: |EC| / |BC| = |AE| / |AB|, yani x / (x + ${b}) = ${q} / ${p}.`],
     sol: `[AD] iç açıortay ve [AD] ⊥ [AC] ⇒ [AC] dış açıortay. Dış açıortay teoremi: x / (x + ${b}) = ${q} / ${p} ⇒ ${p}x = ${q}x + ${q * b} ⇒ ${p - q}x = ${q * b} ⇒ x = ${x} cm. (İç açıortaydan |BD| : |DE| = ${p} : ${q}.)` };
 };
+G.e38 = function (r) {
+  // Eşkenar üçgen içinde birbirine paralel üç doğru. Doğrular tabanla θ açısı yapar.
+  // Sağ kenarla (tepeye doğru) açı α = 60 + θ, sol kenarla (tepeye doğru) açı β = 60 − θ ⇒ α − β = 2θ, α + β = 120
+  let th, v, t = 0;
+  do { th = [10, 15, 20, 25, 30, 35][ri(r, 0, 5)]; v = ri(r, 0, 2); t++; } while (t < 99 && th === 20 && v === 0);
+  const al = 60 + th, be = 60 - th, s3 = Math.sqrt(3), B0 = [0, 0], C0 = [1, 0], A0 = [0.5, s3 / 2], d = [Math.cos(th * Math.PI / 180), Math.sin(th * Math.PI / 180)];
+  const hitR = P => { const k = ((C0[0] - P[0]) * (A0[1] - C0[1]) - (C0[1] - P[1]) * (A0[0] - C0[0])) / (d[0] * (A0[1] - C0[1]) - d[1] * (A0[0] - C0[0])); return [P[0] + d[0] * k, P[1] + d[1] * k]; };
+  const R0 = [0.18, 0], R1 = hitR(R0), Q0 = [0.5 * 0.42, s3 / 2 * 0.42], Q1 = hitR(Q0), P0 = [0.5 * 0.72, s3 / 2 * 0.72], P1 = hitR(P0), mi = ri(r, 0, 1) ? (p => [1 - p[0], p[1]]) : (p => p);
+  const pts = [A0, B0, C0, R0, R1, Q0, Q1, P0, P1].map(mi), [A, B, C, R, R2, Q, Q2, P, P2] = fitPts(pts, 230, 170);
+  // Ayna alındıysa “sağ/sol” yer değiştirir; etiketler noktalara bağlı olduğu için açılar doğru kalır
+  const fig = svg(`<polygon points="${A} ${B} ${C}" fill="var(--fill)"/>` + seg(R, R2) + seg(Q, Q2) + seg(P, P2) +
+    tx(A[0], A[1] - 8, "A") + tx(B[0] - 4, B[1] + 16, "B", "end") + tx(C[0] + 4, C[1] + 16, "C", "start") +
+    angLbl(R, R2, mi === null ? C : (mi([1, 0])[0] === 1 ? C : B), th + "°", 30) + angLbl(P2, P, A, "α", 26) + angLbl(Q, A, Q2, "β", 28));
+  const ask = ["α − β", "α", "β"][v], ans = [al - be, al, be][v];
+  return { text: `ABC eşkenar üçgeninin içine birbirine paralel üç doğru çizilmiştir. En alttaki doğru tabanla ${th}°’lik açı yapıyor. Şekildeki verilere göre ${ask} kaç derecedir?`, unit: "°", ans,
+    wrong: [[th, 120 - 2 * th, 4 * th, 60, 2 * th + 10, 2 * th - 10, 3 * th], [180 - al, 90 + th, 120 - th, 60 + 2 * th, al + 10, al - 10], [th, 90 - th, 60 - 2 * th, 120 - th, be + 10, be - 10]][v].filter(w => w > 0 && w !== ans),
+    fig, aux: (() => { const hz = (X, L) => `<path d="M${(X[0] - L).toFixed(1)},${X[1]} L${(X[0] + L).toFixed(1)},${X[1]}"/>`; return hz(P2, 40) + hz(Q, 40); })(),
+    hints: ["Eşkenar üçgenin her açısı 60°’dir. Doğrular paralel olduğu için hepsi tabanla aynı açıyı yapar.",
+      `Yardımcı çizgiler eklendi: kesişim noktalarından tabana paralel doğrular. Kenarlar tabanla 60° yapar; çizilen doğrular ise ${th}°.`,
+      `Sol kenarla açı: 60° − ${th}° = ${be}°. Sağ kenarla açı: dış açıdan 180° − (120° − ${th}°) = ${al}°.`],
+    sol: `Doğrular tabanla ${th}° yapar. Sol kenar tabanla 60° yaptığından β = 60 − ${th} = ${be}°. Sağ kenar tabanla 120° (içten 60°) yaptığından α = 180 − (120 − ${th}) = ${al}°.${v === 0 ? ` α − β = ${al} − ${be} = ${al - be}°.` : ""}` };
+};
+G.e39 = function (r) {
+  // O’dan çıkan üç ışın; ardışık ışınlar arasındaki açılar eşit. Her ışın üzerindeki noktadan aynı yöne paralel ışınlar.
+  // Işının paralellerle yaptığı açı 180 − φ ⇒ orta açı = (üst + alt)/2
+  let a, c, t = 0;
+  do { a = 100 + 5 * ri(r, 0, 8); c = a + 10 * ri(r, 3, 6); t++; } while (t < 99 && (c > 170 || (a === 140 && c === 160)));
+  const x = (a + c) / 2, mi = ri(r, 0, 1), f = g => [Math.cos(g * Math.PI / 180), Math.sin(g * Math.PI / 180)];
+  const O0 = [0, 0], A0 = f(180 - a).map(z => z * 1.0), M0 = f(180 - x).map(z => z * 0.85), C0 = f(180 - c).map(z => z * 0.75);
+  const ends = [A0, M0, C0].map(p => [p[0] + 0.9, p[1]]), m = p => mi ? [-p[0], p[1]] : p;
+  const [O, A, M, C, A2, M2, C2] = fitPts([O0, A0, M0, C0, ...ends].map(m), 230, 160);
+  const fig = svg(seg(O, A) + seg(O, M) + seg(O, C) + `<g stroke="var(--pencil)" stroke-width="3">${seg(A, A2)}${seg(M, M2)}${seg(C, C2)}</g>` + dot(O) +
+    lbl(O, mid(A, C), "O") + lbl(A, O, "A") + angLbl(A, O, A2, a + "°", 26) + angLbl(M, O, M2, "x", 26) + angLbl(C, O, C2, c + "°", 26) + angLbl(O, A, M, "•", 34) + angLbl(O, M, C, "•", 34));
+  return { text: `Şekildeki mavi ışınlar birbirine paraleldir ve O noktasında işaretli iki açı birbirine eşittir. Şekildeki verilere göre x kaç derecedir?`, unit: "°", ans: x,
+    wrong: [x + 5, x - 5, c - (c - a) / 4, a + c - 180, 360 - a - c + 50].filter(w => w > 0 && w < 180 && w !== x && Number.isInteger(w)),
+    fig, aux: (() => { const v = unit(A, A2), L = 46, back = P => `<path d="M${P} L${(P[0] - v[0] * L).toFixed(1)},${(P[1] - v[1] * L).toFixed(1)}"/>`; return back(A) + back(M) + back(C); })(),
+    hints: ["Her ışının paralel doğrularla yaptığı açıyı, O noktasındaki yönlere çevirmeyi düşün.",
+      `Yardımcı çizgiler eklendi: paralel ışınların geriye doğru uzantıları. Bir ışının bu uzantıyla yaptığı açı 180° − (verilen açı): üstte ${180 - a}°, altta ${180 - c}°.`,
+      `O’daki iki eş açı, bu farkın yarısıdır: (${180 - a} − ${180 - c}) / 2 = ${(c - a) / 2}°.`],
+    sol: `Paralel yönle açılar: OA için 180 − ${a} = ${180 - a}°, OC için 180 − ${c} = ${180 - c}°. Aradaki açı ${c - a}°, eşit iki parçaya bölünür: her biri ${(c - a) / 2}°. Orta ışın için 180 − x = ${180 - c} + ${(c - a) / 2} ⇒ x = ${x}°.` };
+};
+G.e40 = function (r) {
+  // Dış açıortay teoremi: [AD], A’nın dış açıortayı, D ∈ BC uzantısı. |CD| / |BD| = |AC| / |AB|
+  let p, q, b, x, t = 0;
+  do { p = ri(r, 3, 10); q = ri(r, 2, p - 1); b = ri(r, Math.max(3, p - q + 1), p + q - 1); x = q * b / (p - q); t++; }
+  while (t < 999 && (!Number.isInteger(x) || x > 2.2 * b || (p === 3 && q === 2 && b === 5) || p * p - ((p * p - q * q + b * b) / (2 * b)) ** 2 < (0.3 * p) ** 2));
+  const ax = (p * p - q * q + b * b) / (2 * b), A0 = [ax, Math.sqrt(p * p - ax * ax)], B0 = [0, 0], C0 = [b, 0], D0 = [b + x, 0], mi = ri(r, 0, 1), m = P => mi ? [-P[0], P[1]] : P;
+  const [A, B, C, D] = fitPts([A0, B0, C0, D0].map(m), 250, 130), v = unit(B, A), T = [+(A[0] + v[0] * 40).toFixed(1), +(A[1] + v[1] * 40).toFixed(1)];
+  const fig = svg(`<polygon points="${A} ${B} ${C}" fill="var(--fill)"/>` + seg(C, D) + seg(A, D) + seg(A, T) + angLbl(A, T, D, "∘", 20) + angLbl(A, D, C, "∘", 20) +
+    lbl(A, [A[0], A[1] + 40], "A") + tx(B[0], B[1] + 16, "B") + tx(C[0], C[1] + 16, "C") + tx(D[0], D[1] + 16, "D") + sideLbl(A, B, p, 1, 10) + sideLbl(A, C, q, -1, 9) + tx(mid(B, C)[0], B[1] + 16, b) + tx(mid(C, D)[0], C[1] + 16, "x"));
+  return { text: `ABC üçgeninde [AD], A köşesindeki dış açının açıortayıdır ve D, BC doğrusu üzerindedir. |AB| = ${p} cm, |AC| = ${q} cm ve |BC| = ${b} cm ise |CD| = x kaç cm’dir?`, unit: " cm", ans: x,
+    wrong: [...new Set([b * q / p, b * p / (p - q), x + b, x * 2, b * q / (p + q), x + 2, x - 1, x + 3, x + 1])].filter(w => w > 0 && Number.isInteger(w) && w !== x),
+    fig, hints: ["Dış açıortay, karşı kenarın uzantısını kenar oranında böler.", `Dış açıortay teoremi: |CD| / |BD| = |AC| / |AB| = ${q} / ${p}.`, `|BD| = x + ${b}. Denklem: x / (x + ${b}) = ${q} / ${p}.`],
+    sol: `Dış açıortay teoremi: x / (x + ${b}) = ${q} / ${p} ⇒ ${p}x = ${q}x + ${q * b} ⇒ ${p - q}x = ${q * b} ⇒ x = ${x} cm.` };
+};
+G.m39 = function (r) {
+  // ABCD dikdörtgen; A merkezli çember [AB]’yi E’de, [DC]’yi F’de keser. |EB| = e, |FC| = f, |BC| = h, |DF| = x.
+  // |AE| = |AF| = R, |AB| = R + e = x + f ⇒ R = x + f − e; Pisagor: R² = h² + x²
+  let e, f, h, x, t = 0;
+  do { e = ri(r, 1, 9); f = e + ri(r, 1, 6); h = ri(r, 4, 16); const g = f - e; x = (h * h - g * g) / (2 * g); t++;
+    if (Number.isInteger(x) && x >= 3 && x <= 3 * h && !(e === 5 && f === 7 && h === 8)) break; } while (t < 999);
+  const R = x + f - e, W = x + f, mi = ri(r, 0, 1), m = P => mi ? [W - P[0], P[1]] : P;
+  const A0 = [0, 0], B0 = [W, 0], C0 = [W, h], D0 = [0, h], E0 = [R, 0], F0 = [x, h];
+  const [A, B, C, D, E, F] = fitPts([A0, B0, C0, D0, E0, F0].map(m), 220, 140), s = Math.hypot(E[0] - A[0], E[1] - A[1]);
+  const fig = svg(`<polygon points="${A} ${B} ${C} ${D}" fill="var(--fill)"/>` + circ(A, s, `fill="none"`) + dot(E) + dot(F) +
+    tx(A[0] - 4 * (mi ? -1 : 1), A[1] + 16, "A", mi ? "start" : "end") + tx(B[0] + 4 * (mi ? -1 : 1), B[1] + 16, "B", mi ? "end" : "start") + tx(C[0] + 4 * (mi ? -1 : 1), C[1] - 6, "C", mi ? "end" : "start") + tx(D[0] - 4 * (mi ? -1 : 1), D[1] - 6, "D", mi ? "start" : "end") +
+    tx(E[0], E[1] + 16, "E") + tx(F[0], F[1] - 7, "F") + tx(mid(E, B)[0], E[1] + 16, e) + tx(mid(F, C)[0], F[1] - 7, f) + tx(mid(D, F)[0], D[1] - 7, "x") + tx(B[0] + 12 * (mi ? -1 : 1), mid(B, C)[1] + 4, h, mi ? "end" : "start"));
+  return { text: `ABCD dikdörtgeninde A merkezli çember [AB]’yi E noktasında, [DC]’yi F noktasında kesiyor. |EB| = ${e} cm, |FC| = ${f} cm ve |BC| = ${h} cm ise |DF| = x kaç cm’dir?`, unit: " cm", ans: x,
+    wrong: [x + 2, x - 2, R, x + f - e + 2, Math.round(Math.sqrt(h * h + (f - e) ** 2))].filter(w => w > 0 && Number.isInteger(w) && w !== x),
+    fig, aux: seg(A, F),
+    hints: ["Çemberin yarıçapı hem |AE| hem |AF|’dir. Dikdörtgende |AB| = |DC|.",
+      `Yardımcı çizgi eklendi: [AF] (yarıçap). |AB| = |AE| + ${e} ve |DC| = x + ${f} eşit olduğundan |AE| = x + ${f - e}.`,
+      `ADF dik üçgeninde Pisagor: (x + ${f - e})² = x² + ${h}².`],
+    sol: `|AE| = |AF| = R. |AB| = R + ${e} = |DC| = x + ${f} ⇒ R = x + ${f - e}. ADF dik üçgen: (x + ${f - e})² = x² + ${h * h} ⇒ ${2 * (f - e)}x + ${(f - e) ** 2} = ${h * h} ⇒ x = ${x} cm.` };
+};
+G.m40 = function (r) {
+  // |AB| = |AC| = a, |BC| = |BD| = b; CBD ikizkenar, [CD] ∩ [AB] = {E}, [CE] ⊥ [AB] ⇒ |BE| = b²/(2a), |AE| = a − b²/(2a)
+  const [a, b] = [[9, 6], [8, 4], [18, 12], [16, 8], [25, 10], [18, 6], [32, 16], [27, 18], [36, 12], [50, 20], [24, 12], [49, 14]][ri(r, 0, 11)], be = b * b / (2 * a), x = a - be;
+  const ok = Number.isInteger(be), h = Math.sqrt(b * b - be * be), mi = ri(r, 0, 1), m = P => mi ? [-P[0], P[1]] : P;
+  // B orijinde, AB yatay: A = (a, 0); C, AB’ye yükseklikle; D, C’nin E’ye göre simetriği
+  const B0 = [0, 0], A0 = [a, 0], E0 = [be, 0], C0 = [be, h], D0 = [be, -h];
+  const [B, A, E, C, D] = fitPts([B0, A0, E0, C0, D0].map(m), 240, 160), G0 = mid(mid(A, B), C);
+  const fig = svg(`<polygon points="${A} ${B} ${C}" fill="var(--fill)"/>` + `<polygon points="${C} ${B} ${D}" fill="none"/>` + rmk(E, A, C, 8) + lbl(A, G0, "A") + lbl(B, G0, "B") + lbl(C, G0, "C") + lbl(D, G0, "D") + tx(E[0] + (mi ? -6 : 6), E[1] + 16, "E", mi ? "end" : "start") +
+    sideLbl(A, C, a, -1, 10) + sideLbl(B, C, b, 1, 10) + sideLbl(B, D, b, -1, 10) + sideLbl(E, A, "x", -1, 10));
+  return { text: `ABC ve CBD ikizkenar üçgenlerdir: |AB| = |AC| = ${a} cm ve |BC| = |BD| = ${b} cm. [CD] ∩ [AB] = {E} ve [CE] ⊥ [AB] ise |AE| = x kaç cm’dir?`, unit: " cm", ans: x,
+    wrong: [...new Set([a - be / 2, be, a - b / 2, x + 1, x - 1, a - be * 2, x + 2])].filter(w => w > 0 && Number.isInteger(w) && w !== x),
+    fig, aux: (() => { const H = mid(B, C); return seg(A, H) + rmk(H, A, C, 7); })(),
+    hints: ["CE yüksekliği iki dik üçgen oluşturur: BEC ve AEC. |BE| = y, |AE| = x olsun; x + y = |AB|.",
+      `Yardımcı çizgi eklendi: A’dan BC’ye dikme (ikizkenarda kenarortay). BEC ve ABH dik üçgenleri B açısını paylaşır, benzerdir: |BE| / |BC| = (|BC|/2) / |AB|.`,
+      `|BE| = ${b}² / (2 · ${a}) = ${be}. x = ${a} − ${be}.`],
+    sol: `A’dan BC’ye dikme H, BC’nin orta noktası: |BH| = ${b / 2}. BEC ∼ BHA (B ortak, ikisi de dik): |BE| / ${b} = ${b / 2} / ${a} ⇒ |BE| = ${be}. x = ${a} − ${be} = ${x} cm. (CBD ikizkenar olduğundan E, [CD]’nin orta noktasıdır.)` };
+};
 // Kontrol sonrası elle değiştirilen günler: { gün: { seviye: şablon } }. Plandaki diğer günleri etkilemez.
 // m33 henüz havuzda değil (plan değişmesin diye); sadece burada kullanılıyor
 const OVERRIDE = { 2: { 0: "e24", 1: "m33", 2: "h5" }, 4: { 1: "m34", 2: "h16" }, 5: { 0: "e35", 1: "m35", 2: "h17" }, 6: { 1: "m36", 2: "h18" }, 7: { 0: "e36", 1: "m37", 2: "h19" }, 8: { 0: "e37", 1: "m38", 2: "h20" } };
@@ -1514,7 +1620,10 @@ let cur = Math.max(0, S.st.findIndex(s => !s));
 // ---------- Ekran ----------
 const $ = id => document.getElementById(id);
 const mmss = s => `${Math.floor(s / 60)}:${pad(s % 60)}`;
-const score = i => { const s = S.st[i]; if (!s || s === "fail") return 0; const b = [100, 200, 300][i], lim = [120, 240, 480][i]; return Math.max(0, Math.round(b * (1 - 0.25 * S.hints[i]) - 10 * S.bad[i].length + b * 0.5 * Math.max(0, 1 - (S.sec[i] || 0) / lim))); };
+// Puan: ilk denemede doğruysa taban + süre bonusu (en fazla %50). Yanlış deneme varsa süre bonusu yok; 1 yanlışta %40, 2 yanlışta %15. İpucu başına −%25.
+const score = i => { const s = S.st[i]; if (!s || s === "fail") return 0; const b = [100, 200, 300][i], lim = [120, 240, 480][i], w = S.bad[i].length, k = Math.max(0, 1 - 0.25 * S.hints[i]);
+  if (w === 0) return Math.round(b * k * (1 + 0.5 * Math.max(0, 1 - (S.sec[i] || 0) / lim)));
+  return Math.round(b * k * (w === 1 ? 0.4 : w === 2 ? 0.15 : 0)); };
 const total = () => S.st.reduce((a, _, i) => a + score(i), 0);
 const badge = c => ([[30, "💎"], [14, "🥇"], [7, "🥈"], [3, "🥉"]].find(b => c >= b[0]) || [0, ""])[1];
 function burst() { if (matchMedia("(prefers-reduced-motion:reduce)").matches) return; for (let i = 0; i < 24; i++) { const e = document.createElement("i"); e.className = "cf"; e.style.cssText = `left:${Math.random() * 100}vw;background:${["var(--pencil)", "var(--ok)", "var(--bad)", "var(--ink)"][i % 4]};animation-delay:${Math.random() * .4}s`; document.body.appendChild(e); setTimeout(() => e.remove(), 2400); } }
@@ -1582,6 +1691,7 @@ function padHtml() {
     <div class="pad ${pen ? "draw" : ""} ${kb ? "kb" : ""}"><textarea id="txt" placeholder="İşlemlerini buraya yaz ya da çiz" spellcheck="false" autocapitalize="off" autocomplete="off" enterkeyhint="enter" ${kb ? "" : "readonly tabindex=\"-1\""}>${esc(page().t)}</textarea><svg class="ink" data-s="pg" viewBox="0 0 1000 1000" preserveAspectRatio="none">${paths(page().ink)}</svg></div>`;
 }
 function render(f) {
+  document.body.classList.toggle("penon", !!pen); // kalem açıkken hızlı çizimde sayfa yazıları seçilmesin (iPad)
   $("meta").innerHTML = `#${dayNum}${PREVIEW ? " · önizleme" : " · " + dateKey.split("-").reverse().join(".")}<br>🔥 ${T.streak}: ${streak.count} ${badge(streak.count)}<br>⭐ ${total()} puan`;
   $("tabs").innerHTML = Q.map((q, i) => `<button class="tab" role="tab" aria-selected="${i === cur}" data-i="${i}">${ICO[i]}${T.levels[i]}<small>${{ ok0: "✅", ok1: "💡", fail: "❌" }[S.st[i]] || "&nbsp;"}</small></button>`).join("");
   const q = Q[cur], done = !!S.st[cur], h = S.hints[cur];
@@ -1776,7 +1886,7 @@ document.addEventListener("mousedown", ev => { if (ev.target.closest && ev.targe
 function quotaWarn() { if (window.__qs) return; window.__qs = 1; const t = document.createElement("div"); t.className = "fixtoast"; t.textContent = "Tarayıcı depolaması dolu: son çizimler kaydedilmeyebilir."; document.body.appendChild(t); setTimeout(() => t.remove(), 6000); }
 function howTo() {
   const o = document.createElement("div"); o.className = "ad";
-  o.innerHTML = `<div class="adc" style="text-align:left"><b>Nasıl oynanır?</b><ul style="padding-left:18px;margin:10px 0;line-height:1.5"><li>Her gün üç soru: kolay, orta, zor. Herkese aynı sorular gelir.</li><li>Dört şıktan birini seç. Yanlış şık elenir ve puanını düşürür.</li><li>Zorlanırsan üç ipucu var. İkinci ipucunda şekle yardımcı çizgi gelir. İpucu ve süre puanı etkiler.</li><li>Siteye her gün geldikçe serin bir artar. Bir gün atlarsan seri 1’den yeniden başlar.</li><li>Şeklin üstüne ve alttaki sayfalara çizebilir, yazabilirsin. Düz çizgi ve şekillerin düzelmesini istemezsen “Düzeltme”yi kapat.</li></ul><button class="btn main" id="howOk">Anladım</button></div>`;
+  o.innerHTML = `<div class="adc" style="text-align:left"><b>Nasıl oynanır?</b><ul style="padding-left:18px;margin:10px 0;line-height:1.5"><li>Her gün üç soru: kolay, orta, zor. Herkese aynı sorular gelir.</li><li>Dört şıktan birini seç. Yanlış şık elenir; yanlış denemeden sonra doğruyu bulsan da puanın çok düşer.</li><li>İlk denemede doğru bilirsen hız bonusu kazanırsın: ne kadar hızlıysan o kadar çok.</li><li>Zorlanırsan üç ipucu var. İkinci ipucunda şekle yardımcı çizgi gelir. Her ipucu puanı biraz azaltır.</li><li>Siteye her gün geldikçe serin bir artar. Bir gün atlarsan seri 1’den yeniden başlar.</li><li>Şeklin üstüne ve alttaki sayfalara çizebilir, yazabilirsin. Düz çizgi ve şekillerin düzelmesini istemezsen “Düzeltme”yi kapat.</li></ul><button class="btn main" id="howOk">Anladım</button></div>`;
   document.body.appendChild(o); o.querySelector("#howOk").onclick = () => { o.remove(); save("pergel:seen", true); };
 }
 (function prune() { try { const ks = Object.keys(localStorage).filter(k => /^pergel:\d{4}-\d{2}-\d{2}$/.test(k)).sort(); ks.slice(0, Math.max(0, ks.length - 10)).forEach(k => localStorage.removeItem(k)); } catch (e) {} })();
@@ -1784,5 +1894,6 @@ if (!load("pergel:seen", false)) howTo(); else if (S.st.every(Boolean)) setTimeo
 window.addEventListener("hashchange", () => location.reload());
 render();
 </script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "34d7fbd8dc8a45609c200f4efc5a45db"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
