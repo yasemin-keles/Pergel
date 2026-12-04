@@ -64,6 +64,7 @@ body.penon{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .btn.sm{padding:5px 10px;font-size:.9rem}
 .btn.on{background:var(--pencil);color:var(--bg);border-color:var(--pencil)}
 .fig text{fill:var(--ink);font-family:inherit;font-size:11px;font-weight:600}
+.fig text.m{font-size:9px;font-weight:500}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .opt{font:inherit;font-size:1.05rem;font-weight:600;padding:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:4px;cursor:pointer}
 .opt:hover:not(:disabled){border-color:var(--ink)}
@@ -162,7 +163,11 @@ const dayNum = hashDay ? +hashDay : Math.max(1, Math.floor((Date.UTC(now.getFull
 // ---------- Şekil çizimi ----------
 const svg = body => `<svg viewBox="0 0 300 200" role="img" aria-label="Soru şekli" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" style="color:var(--ink)">${body}</svg>`;
 const P = (pts, extra = "") => `<polygon points="${pts}" fill="var(--fill)" ${extra}/>`;
-const tx = (x, y, s, a = "middle") => `<text x="${x}" y="${y}" text-anchor="${a}" stroke="none">${s}</text>`;
+// Köşe adları (A, B, C′…) normal; ölçüler/değerler (sayı, x, açı…) küçük ve ince (class "m")
+const isVtx = s => /^[A-Z](['′]|[₀-₉0-9])?$/.test(String(s));
+const tx = (x, y, s, a = "middle") => `<text x="${x}" y="${y}" text-anchor="${a}" stroke="none"${isVtx(s) ? "" : ' class="m"'}>${s}</text>`;
+// Ölçü etiketini kenara yapıştır: yazının kutusu kenardan ~3 px uzakta, tam orta noktanın karşısında
+const hug = (M, n, s, gap = 3) => { const w = String(s).replace(/<[^>]+>/g, "").length * 5.2, h = 7, k = gap + Math.abs(n[0]) * w / 2 + Math.abs(n[1]) * h / 2; return tx(+(M[0] + n[0] * k).toFixed(1), +(M[1] + n[1] * k + 3.2).toFixed(1), s); };
 const sq = (x, y, d1 = 1, d2 = 1) => `<path d="M${x + 12 * d1},${y} v${-12 * d2} h${-12 * d1}" stroke-width="1.5" stroke-dasharray="none"/>`;
 
 // ---------- Soru şablonları (cevabı kod hesaplar) ----------
@@ -387,7 +392,7 @@ function triFig(a, b, c) {
   return { A, B, C, I, G, r: +(ar / s * k).toFixed(1), D: at(A, B, (s - a) * k), E: at(A, C, (s - a) * k), F: at(B, C, (s - b) * k) };
 }
 // Bir noktanın, ağırlık merkezinden dışarı doğru kaydırılmış etiketi
-const lbl = (P, G, s, d = 12) => { const dx = P[0] - G[0], dy = P[1] - G[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L; return tx(+(P[0] + ux * d).toFixed(1), +(P[1] + uy * d + 4).toFixed(1), s, ux > 0.35 ? "start" : ux < -0.35 ? "end" : "middle"); };
+const lbl = (P, G, s, d = 12) => { const dx = P[0] - G[0], dy = P[1] - G[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L; if (!isVtx(s)) return hug(P, [ux, uy], s); return tx(+(P[0] + ux * d).toFixed(1), +(P[1] + uy * d + 4).toFixed(1), s, ux > 0.35 ? "start" : ux < -0.35 ? "end" : "middle"); };
 const mid = (P, Q) => [(P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2];
 G.e7 = function (r) {
   const [a, b, c] = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [6, 8, 10], [9, 12, 15]][ri(r, 0, 5)], k = c > 15 ? 1 : ri(r, 1, 2);
@@ -551,10 +556,10 @@ const angLbl = (V, P1, P2, s, d = 22) => {
   const r = mark ? 11 : th < 0.45 ? 22 : th < 0.8 ? 16 : 12, sw = u[0] * w[1] - u[1] * w[0] > 0 ? 1 : 0;
   const arc = `<path d="M${f(V[0] + u[0] * r)},${f(V[1] + u[1] * r)} A${r},${r} 0 0 ${sw} ${f(V[0] + w[0] * r)},${f(V[1] + w[1] * r)}" fill="none" stroke-width="1.3"/>`;
   const k = mark ? r - 4.5 : r + (th < 0.8 ? 7 : 9) + (String(s).length > 3 ? 4 : 0);
-  return arc + `<text x="${f(V[0] + bx * k)}" y="${f(V[1] + by * k + 3.5)}" text-anchor="middle" stroke="none" font-size="${mark ? 10 : 9.5}">${s}</text>`;
+  return arc + `<text x="${f(V[0] + bx * k)}" y="${f(V[1] + by * k + 3.5)}" text-anchor="middle" stroke="none" class="m">${s}</text>`;
 };
 // Doğru parçasının yanına (normal yönde) etiket; side = ±1
-const sideLbl = (P, Q, s, side = 1, d = 10) => { const u = unit(P, Q), n = [-u[1] * side, u[0] * side], M = mid(P, Q); return tx(+(M[0] + n[0] * d).toFixed(1), +(M[1] + n[1] * d + 4).toFixed(1), s, n[0] > 0.4 ? "start" : n[0] < -0.4 ? "end" : "middle"); };
+const sideLbl = (P, Q, s, side = 1, d = 10) => { const u = unit(P, Q), n = [-u[1] * side, u[0] * side]; return hug(mid(P, Q), n, s); };
 const ARC = (A, B, R, large, sw, x = "") => `<path d="M${A[0]},${A[1]} A${R.toFixed(1)},${R.toFixed(1)} 0 ${large} ${sw} ${B[0]},${B[1]}" ${x}/>`;
 const PEN = 'stroke="var(--pencil)" stroke-width="3.5"';
 const CIRF = (c, R) => circ(c, R, 'fill="var(--fill)"');
@@ -1474,7 +1479,7 @@ G.m38 = function (r) {
   const [A, B, E, D, C] = fitPts([A0, B0, E0, D0, C0].map(m), 250, 130), mDE = mid(D, E);
   const fig = svg(`<polygon points="${A} ${B} ${C}" fill="var(--fill)"/>` + seg(A, D) + seg(A, E) + rmk(A, D, C, 9) + angLbl(A, B, D, "•", 22) + angLbl(A, D, E, "•", 22) +
     lbl(A, [A[0], A[1] + 40], "A") + tx(B[0] + 4, B[1] + 16, "B", "start") + tx(C[0] - 4, C[1] + 16, "C", "end") + tx(D[0], D[1] + 16, "D") + tx(E[0], E[1] + 16, "E") +
-    sideLbl(A, B, p, 1, 10) + sideLbl(A, E, q, -1, 9) + tx(mid(E, C)[0], E[1] + 16, "x") + `<text x="${mid(B, E)[0]}" y="${B[1] + 30}" text-anchor="middle" stroke="none" font-size="11">|BE| = ${b}</text>`);
+    sideLbl(A, B, p, 1, 10) + sideLbl(A, E, q, -1, 9) + tx(mid(E, C)[0], E[1] + 16, "x") + tx(mid(B, E)[0], B[1] + 28, `|BE| = ${b}`));
   const fr = (n, dd) => { const g = (a, c) => c ? g(c, a % c) : a, k = g(n, dd); return dd / k === 1 ? "" + n / k : `${n / k}/${dd / k}`; };
   return { text: `ABE üçgeninde [AD], BAE açısının açıortayıdır (D ∈ [BE]). C noktası BE doğrusu üzerinde ve [AD] ⊥ [AC]’dir. |AB| = ${p} cm, |AE| = ${q} cm ve |BE| = ${b} cm ise |EC| = x kaç cm’dir?`, unit: " cm", ans: x,
     wrong: [b * q / p, b * p / (p - q), x + 2, x * 2, b * q / (p + q), x - 2].filter(w => w > 0 && Number.isInteger(w) && w !== x),
