@@ -185,7 +185,7 @@ const G = {
     const b = 2 * ri(r, 3, 9), h = ri(r, 4, 12);
     return { text: `Tabanı ${b} cm, bu tabana ait yüksekliği ${h} cm olan üçgenin alanı kaç cm²’dir?`, unit: " cm²", ans: b * h / 2,
       wrong: [b * h, b + h, b * h / 2 + b, b * h / 2 - h],
-      fig: svg(P("40,165 260,165 195,45") + `<path d="M195,45 V165" stroke-dasharray="6 5"/>` + sq(195, 165, -1) + tx(150, 188, b + " cm") + tx(205, 110, h + " cm", "start")),
+      fig: svg(P("40,165 260,165 195,45") + `<path d="M195,45 V165" stroke-dasharray="6 5"/>` + sq(195, 165, -1) + tx(150, 180, b + " cm") + tx(189, 110, h + " cm", "end")),
       hints: ["Üçgenin alanı bir dikdörtgenin alanıyla ilişkili.", "Alan = taban × yükseklik / 2.", `${b} × ${h} = ${b * h}, bunu ikiye böl.`],
       sol: `Alan = (${b} × ${h}) / 2 = ${b * h / 2} cm².` };
   },
@@ -1174,15 +1174,15 @@ const TAGS = {
   m25: "Çokgen",
   e20: "Doğruda açı", e21: "Doğruda açı", e22: "Paralellikte açı", e23: "Paralellikte açı", e24: "Doğruda açı", e25: "Çokgen", e26: "Çokgen", e27: "Çokgen", e28: "Pisagor|Kenarortay", e29: "Özel üçgen", e30: "Özel üçgen|Dörtgen", e31: "Analitik|Kenarortay", e32: "Dönüşüm", e33: "Analitik", e34: "Analitik",
   m26: "Paralellikte açı", m27: "Paralellikte açı", m28: "Çokgen", m29: "Pisagor", m30: "Pisagor|Dörtgen", m31: "Üçgen alanı", m32: "Analitik",
-  h14: "Analitik", h15: "Özel üçgen|Kenarortay", m33: "Çokgen|Özel üçgen", m34: "Üçgende açı|Paralellikte açı", h16: "Daire farkı", e35: "Çevrel çember|Üçgende açı", m35: "Analitik", h17: "Üçgende açı|İkizkenar", m36: "Öklit|Dörtgen", h18: "Benzerlik|Pisagor", e36: "Benzerlik|Dörtgen", m37: "Daire dilimi|Özel üçgen", h19: "Teğet çember|Pisagor", h20: "İç merkez|Dörtgen", e38: "Paralellikte açı|Çokgen", e39: "Paralellikte açı", e40: "Açıortay", m39: "Çember|Pisagor", m40: "İkizkenar|Benzerlik", e37: "Paralellikte açı", m38: "Açıortay"
+  h14: "Analitik", h15: "Özel üçgen|Kenarortay", m33: "Çokgen|Özel üçgen", m34: "Üçgende açı|Paralellikte açı", h16: "Daire farkı", e35: "Çevrel çember|Üçgende açı", m35: "Analitik", h17: "Üçgende açı|İkizkenar", m36: "Öklit|Dörtgen", h18: "Benzerlik|Pisagor", e36: "Benzerlik|Dörtgen", m37: "Daire dilimi|Özel üçgen", h19: "Teğet çember|Pisagor", h20: "İç merkez|Dörtgen", e38: "Paralellikte açı|Çokgen", e39: "Paralellikte açı", e40: "Açıortay", m39: "Çember|Pisagor", m40: "İkizkenar|Benzerlik", e41: "Yamuk|Pisagor", m41: "Dörtgen|Alan oranı", h21: "İç merkez|Benzerlik", h22: "Çevrel çember|Pisagor", e37: "Paralellikte açı", m38: "Açıortay"
 };
 const tagsOf = id => (TAGS[id] || id).split("|");
 // Havuz dönemleri: yeni şablon eklenince yeni dönem İLERİ bir günden başlar, geçmiş ve bugünkü günler değişmez
 // Parti 3 ile birlikte tam havuz. Gün #1 = 28.11.2026. Yeni partiler ileri bir günden yeni dönem olarak eklenir.
 const POOL2 = [[...POOL1[0], "e20", "e21", "e22", "e23", "e24", "e25", "e26", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34"], [...POOL1[1], "m25", "m26", "m27", "m28", "m29", "m30", "m31", "m32"], [...POOL1[2], "h14", "h15"]];
 // Gün #9’dan itibaren: kitap tadındaki şablonlar eklendi ve öne alındı (eski şablonlar daha seyrek gelir)
-const BOOK = new Set(["e35", "e36", "e37", "e38", "e39", "e40", "m33", "m34", "m35", "m36", "m37", "m38", "m39", "m40", "h16", "h17", "h18", "h19", "h20"]);
-const POOL3 = [[...POOL2[0], "e35", "e36", "e37", "e38", "e39", "e40"], [...POOL2[1], "m33", "m34", "m35", "m36", "m37", "m38", "m39", "m40"], [...POOL2[2], "h16", "h17", "h18", "h19", "h20"]];
+const BOOK = new Set(["e35", "e36", "e37", "e38", "e39", "e40", "m33", "m34", "m35", "m36", "m37", "m38", "m39", "m40", "h16", "h17", "h18", "h19", "h20", "e41", "m41", "h21", "h22"]);
+const POOL3 = [[...POOL2[0], "e35", "e36", "e37", "e38", "e39", "e40", "e41"], [...POOL2[1], "m33", "m34", "m35", "m36", "m37", "m38", "m39", "m40", "m41"], [...POOL2[2], "h16", "h17", "h18", "h19", "h20", "h21", "h22"]];
 const EPOCHS = [{ from: 1, pool: POOL2 }, { from: 9, pool: POOL3, w: 60, gap: 12 }];
 const realIds = d => plan(d).map((id, l) => ((OVERRIDE[d] && OVERRIDE[d][l]) || id).split("@")[0]);
 const planMemo = {};
@@ -1196,14 +1196,16 @@ function plan(day) {
   let prev = E.w ? realIds(E.from - 1) : plan(E.from - 1);
   if (E.w) for (let d = Math.max(1, E.from - 40); d < E.from; d++) realIds(d).forEach(id => { if (id in last) last[id] = d; });
   for (let d = E.from; d <= day; d++) {
-    if (planMemo[d]) { prev = planMemo[d]; planMemo[d].forEach(id => { last[id] = d; }); continue; }
+    // Elle değiştirilen günlerde (OVERRIDE) gerçekte gösterilen şablonlar kullanılmış sayılır
+    const real = ids => E.w ? ids.map((id, l) => ((OVERRIDE[d] && OVERRIDE[d][l]) || id).split("@")[0]) : ids;
+    if (planMemo[d]) { prev = real(planMemo[d]); prev.forEach(id => { if (id in last) last[id] = d; }); continue; }
     const ban = new Set(prev.flatMap(tagsOf)), pick = [null, null, null];
     for (const l of [2, 1, 0]) {
       const sc = id => last[id] + (E.w && !BOOK.has(id) ? E.w : 0), ord = E.pool[l].slice().sort((a, b) => sc(a) - sc(b)), ok = id => !tagsOf(id).some(t => ban.has(t)) && (!E.gap || d - last[id] >= E.gap);
       const id = ord.find(ok) || ord.find(x => !pick.some(y => y && tagsOf(y).some(t => tagsOf(x).includes(t)))) || ord[0];
       pick[l] = id; last[id] = d; tagsOf(id).forEach(t => ban.add(t));
     }
-    planMemo[d] = prev = pick;
+    planMemo[d] = pick; prev = real(pick); prev.forEach(id => { if (id in last) last[id] = d; });
   }
   return planMemo[day];
 }
@@ -1568,7 +1570,7 @@ G.m39 = function (r) {
 };
 G.m40 = function (r) {
   // |AB| = |AC| = a, |BC| = |BD| = b; CBD ikizkenar, [CD] ∩ [AB] = {E}, [CE] ⊥ [AB] ⇒ |BE| = b²/(2a), |AE| = a − b²/(2a)
-  const [a, b] = [[9, 6], [8, 4], [18, 12], [16, 8], [25, 10], [18, 6], [32, 16], [27, 18], [36, 12], [50, 20], [24, 12], [49, 14]][ri(r, 0, 11)], be = b * b / (2 * a), x = a - be;
+  const [a, b] = [[9, 6], [8, 4], [18, 12], [16, 8], [25, 10], [40, 20], [32, 16], [27, 18], [36, 24], [50, 20], [24, 12], [45, 30]][ri(r, 0, 11)], be = b * b / (2 * a), x = a - be;
   const ok = Number.isInteger(be), h = Math.sqrt(b * b - be * be), mi = ri(r, 0, 1), m = P => mi ? [-P[0], P[1]] : P;
   // B orijinde, AB yatay: A = (a, 0); C, AB’ye yükseklikle; D, C’nin E’ye göre simetriği
   const B0 = [0, 0], A0 = [a, 0], E0 = [be, 0], C0 = [be, h], D0 = [be, -h];
@@ -1583,9 +1585,88 @@ G.m40 = function (r) {
       `|BE| = ${b}² / (2 · ${a}) = ${be}. x = ${a} − ${be}.`],
     sol: `A’dan BC’ye dikme H, BC’nin orta noktası: |BH| = ${b / 2}. BEC ∼ BHA (B ortak, ikisi de dik): |BE| / ${b} = ${b / 2} / ${a} ⇒ |BE| = ${be}. x = ${a} − ${be} = ${x} cm. (CBD ikizkenar olduğundan E, [CD]’nin orta noktasıdır.)` };
 };
+G.m41 = function (r) {
+  // ABCD paralelkenar, E ∈ [AB], K ∈ [BC], |CK| = k·|BK|, DK ∩ CE = M. A(EDM) = a, A(CKM) = c.
+  // A(DEC) = S/2, A(DKC) = S·k/(2(k+1)) ⇒ a − c = S/(2(k+1)) ⇒ S = 2(k+1)(a − c)
+  const T = [[1, 1, 2, 20, 6, 1], [1, 1, 3, 16, 5, 1], [1, 2, 3, 28, 8, 1], [1, 3, 4, 36, 10, 1], [1, 3, 5, 24, 7, 1], [2, 1, 2, 12, 3, 1], [2, 1, 4, 18, 5, 2], [2, 3, 4, 42, 9, 2], [2, 2, 5, 42, 11, 4], [2, 5, 6, 30, 6, 1], [2, 5, 8, 30, 7, 2], [3, 1, 3, 16, 4, 2], [3, 5, 6, 24, 4, 1], [4, 1, 4, 20, 5, 3], [4, 3, 4, 30, 5, 2], [4, 3, 8, 30, 7, 4], [5, 2, 5, 36, 8, 5], [5, 3, 5, 48, 9, 5]];
+  const [k, en, ed, S, a, c] = T[ri(r, 0, T.length - 1)], e = en / ed, sk = ri(r, 2, 5) / 10, mi = ri(r, 0, 1);
+  // Paralelkenar: A(0,0), B(1,0), D(sk,0.62); C = B + D
+  const A0 = [0, 0], B0 = [1, 0], D0 = [sk, 0.62], C0 = [1 + sk, 0.62], K0 = [1 + sk / (k + 1), 0.62 / (k + 1)], E0 = [e, 0];
+  const X = (P1, P2, P3, P4) => { const d = (P1[0] - P2[0]) * (P3[1] - P4[1]) - (P1[1] - P2[1]) * (P3[0] - P4[0]), t = ((P1[0] - P3[0]) * (P3[1] - P4[1]) - (P1[1] - P3[1]) * (P3[0] - P4[0])) / d; return [P1[0] + t * (P2[0] - P1[0]), P1[1] + t * (P2[1] - P1[1])]; };
+  const M0 = X(D0, K0, C0, E0), m = P => mi ? [1 + sk - P[0], P[1]] : P;
+  const [A, B, C, D, K, E, M] = fitPts([A0, B0, C0, D0, K0, E0, M0].map(m), 250, 150), Gc = mid(mid(A, B), mid(C, D));
+  const cen = (P, Q, R) => [(P[0] + Q[0] + R[0]) / 3, (P[1] + Q[1] + R[1]) / 3], c1 = cen(E, D, M), c2 = cen(C, K, M);
+  const fig = svg(`<polygon points="${A} ${B} ${C} ${D}" fill="none"/>` + `<polygon points="${E} ${D} ${M}" fill="var(--fill)"/>` + `<polygon points="${C} ${K} ${M}" fill="var(--fill)"/>` + seg(D, E) + seg(D, K) + seg(C, E) + dot(M) + dot(K) + dot(E) +
+    lbl(A, Gc, "A") + lbl(B, Gc, "B") + lbl(C, Gc, "C") + lbl(D, Gc, "D") + lbl(K, Gc, "K") + tx(E[0], E[1] + 16, "E") + tx(M[0], M[1] + 15, "M") + tx(c1[0], c1[1] + 4, a) + tx(c2[0], c2[1] + 4, c));
+  const kT = k === 1 ? "|CK| = |BK|" : `|CK| = ${k}·|BK|`;
+  return { text: `ABCD paralelkenarında E ∈ [AB], K ∈ [BC] ve [DK] ∩ [CE] = {M}’dir. ${kT}, A(EDM) = ${a} cm² ve A(CKM) = ${c} cm² ise A(ABCD) kaç cm²’dir?`, unit: " cm²", ans: S,
+    wrong: [...new Set([2 * (a + c) * (k + 1), (k + 1) * (a - c), 2 * (a - c) * k, S + 2 * (k + 1), S - 2 * (k + 1), 4 * (a + c)])].filter(w => w > 0 && w !== S),
+    fig, aux: (() => { const s = `<polygon points="${D} ${M} ${C}" fill="var(--pencil)" fill-opacity="0.15"/>`; return s + seg(D, C); })(),
+    hints: ["Bilmediğin parçaya, DMC üçgenine, bir ad ver: A(DMC) = y.",
+      `Yardımcı çizgi eklendi: DMC üçgeni. DEC üçgeninin tabanı DC, yüksekliği paralelkenarınki: A(DEC) = A(ABCD)/2 = ${a} + y.`,
+      `DKC üçgeni: K, [BC]’yi ${k === 1 ? "ikiye" : `1 : ${k} oranında`} böler, A(DKC) = A(DBC) · ${k}/${k + 1} = A(ABCD) · ${k}/${2 * (k + 1)} = ${c} + y. İki denklemi çıkar.`],
+    sol: `A(ABCD) = S, A(DMC) = y. A(DEC) = S/2 = ${a} + y. |CK| : |CB| = ${k} : ${k + 1} ⇒ A(DKC) = S · ${k}/${2 * (k + 1)} = ${c} + y. Çıkarınca S/${2 * (k + 1)} = ${a - c} ⇒ S = ${S} cm².` };
+};
+G.e41 = function (r) {
+  // [DC] yarım çemberin çapı, [AB] ∥ [DC] kiriş. R² = m² + h² (m = |AB|/2). A(ABCD) = (m + R)·h
+  const P = [[10, 6, 8], [10, 8, 6], [5, 3, 4], [5, 4, 3], [15, 9, 12], [15, 12, 9], [17, 8, 15], [17, 15, 8], [25, 7, 24], [25, 15, 20], [25, 20, 15], [20, 12, 16], [20, 16, 12], [26, 10, 24]];
+  const [R, m, h] = P[ri(r, 0, P.length - 1)], v = ri(r, 0, 1), area = (m + R) * h;
+  const S = 120 / R, O = [150, 175], D = [O[0] - R * S, 175], C = [O[0] + R * S, 175], A = [+(O[0] - m * S).toFixed(1), +(175 - h * S).toFixed(1)], B = [+(O[0] + m * S).toFixed(1), A[1]];
+  const fig = svg(`<path d="M${D} A${R * S},${R * S} 0 0 1 ${C}" fill="none"/>` + `<polygon points="${A} ${B} ${C} ${D}" fill="var(--fill)"/>` + dot(O) +
+    tx(D[0] - 4, D[1] + 4, "D", "end") + tx(C[0] + 4, C[1] + 4, "C", "start") + tx(A[0] - 6, A[1] - 6, "A", "end") + tx(B[0] + 6, B[1] - 6, "B", "start") + tx(O[0], O[1] - 7, "O") +
+    tx(mid(A, B)[0], A[1] - 6, 2 * m) + tx(150, 191, 2 * R));
+  return { text: `[DC], O merkezli yarım çemberin çapıdır. A ve B yay üzerinde, [AB] ∥ [DC]’dir. |AB| = ${2 * m} cm ve |DC| = ${2 * R} cm ise A(ABCD) kaç cm²’dir?`, unit: " cm²", ans: area,
+    wrong: [...new Set([2 * area, (m + R) * (h + 2), R * h * 2, (m + R) * R, area / 2, area + 2 * h, area - 2 * h])].filter(w => w > 0 && Number.isInteger(w) && w !== area),
+    fig, aux: (() => { const H = [A[0], 175]; return seg(O, A) + seg(A, H) + rmk(H, A, C, 7); })(),
+    hints: ["Yamuğun alanı için yüksekliğe ihtiyacın var. A noktası yay üzerinde: |OA| = yarıçap.",
+      `Yardımcı çizgi eklendi: [OA] ve A’dan çapa dikme. Yarıçap ${R}, dikmenin ayağı O’dan ${m} cm uzakta.`,
+      `Pisagor: h² = ${R}² − ${m}². Sonra Alan = (${2 * m} + ${2 * R}) / 2 · h.`],
+    sol: `|OA| = ${R} (yarıçap). A’dan dikmenin ayağı O’dan ${m} uzakta. h² = ${R * R} − ${m * m} = ${h * h} ⇒ h = ${h}. A(ABCD) = (${2 * m} + ${2 * R}) / 2 · ${h} = ${area} cm².` };
+};
+G.h21 = function (r) {
+  // D iç merkez; DK ∥ AB, DL ∥ AC (K, L ∈ [BC]). BD açıortay ⇒ DBK ikizkenar: |DK| = |BK| = p; benzer şekilde |DL| = |LC| = q.
+  // DKL ∼ ABC ⇒ |KL| / |BC| = |DK| / |AB| ⇒ |KL| = p(p + q)/(c − p), |AB| = c
+  let p, q, c, kl, t = 0, a, b;
+  do { p = ri(r, 2, 9); q = ri(r, 2, 9); c = ri(r, p + 2, 3 * p + 6); kl = p * (p + q) / (c - p); a = p + q + kl; b = q * c / p; t++; }
+  while (t < 999 && (!Number.isInteger(kl) || !Number.isInteger(b) || p === q || kl < 2 || a >= b + c || b >= a + c || c >= a + b || (p === 6 && q === 4) || a > 4 * Math.min(b, c)));
+  const ax = (c * c - b * b + a * a) / (2 * a), A0 = [ax, Math.sqrt(c * c - ax * ax)], B0 = [0, 0], C0 = [a, 0], I0 = [(a * A0[0] + b * B0[0] + c * C0[0]) / (a + b + c), (a * A0[1]) / (a + b + c)];
+  const K0 = [p, 0], L0 = [a - q, 0], mi = ri(r, 0, 1), mm = P => mi ? [a - P[0], P[1]] : P;
+  const [A, B, C, D, K, L] = fitPts([A0, B0, C0, I0, K0, L0].map(mm), 250, 150), Gc = mid(mid(A, B), C);
+  const fig = svg(`<polygon points="${A} ${B} ${C}" fill="var(--fill)"/>` + `<polygon points="${D} ${K} ${L}" fill="none"/>` + dot(D) +
+    lbl(A, Gc, "A") + lbl(B, Gc, "B") + lbl(C, Gc, "C") + tx(D[0], D[1] - 8, "D") + tx(K[0], K[1] + 16, "K") + tx(L[0], L[1] + 16, "L") +
+    tx(mid(B, K)[0], B[1] + 16, p) + tx(mid(L, C)[0], C[1] + 16, q) + tx(mid(K, L)[0], K[1] + 16, "x") + outLbl(A, B, c, C));
+  return { text: `ABC üçgeninde D, iç açıortayların kesişim noktasıdır. K, L ∈ [BC], [DK] ∥ [AB] ve [DL] ∥ [AC]’dir. |BK| = ${p} cm, |LC| = ${q} cm ve |AB| = ${c} cm ise |KL| = x kaç cm’dir?`, unit: " cm", ans: kl,
+    wrong: [...new Set([p + q, Math.abs(p - q), kl + 2, kl * 2, c - p, kl - 1])].filter(w => w > 0 && Number.isInteger(w) && w !== kl),
+    fig, aux: seg(B, D) + seg(C, D) + angLbl(B, D, K, "•", 0) + angLbl(D, B, K, "•", 0),
+    hints: ["[BD], B açısının açıortayı ve [DK] ∥ [AB]. DBK üçgeninin açılarına bak.",
+      `Yardımcı çizgi eklendi: [BD] ve [CD]. m(∠KDB) = m(∠DBA) (iç ters) = m(∠DBK). DBK ikizkenar: |DK| = |BK| = ${p}. Aynı şekilde |DL| = |LC| = ${q}.`,
+      `DKL ile ABC’nin kenarları paralel, üçgenler benzer: |KL| / |BC| = |DK| / |AB|, yani x / (x + ${p + q}) = ${p} / ${c}.`],
+    sol: `BD açıortay ve DK ∥ AB ⇒ DBK ikizkenar, |DK| = ${p}. Benzer şekilde |DL| = ${q}. DKL ∼ ABC: x / (x + ${p + q}) = ${p} / ${c} ⇒ ${c}x = ${p}x + ${p * (p + q)} ⇒ x = ${p * (p + q)} / ${c - p} = ${kl} cm.` };
+};
+G.h22 = function (r) {
+  // D, ABC’nin çevrel çemberinin merkezi (BC’nin altında). DE ⊥ BC ⇒ E, BC’nin orta noktası. A, E, D doğrusal ⇒ |AB| = |AC|.
+  // R² = (|BC|/2)² + |DE|², |AD| = R, |AE| = R − |DE| ⇒ |AB|² = (|BC|/2)² + |AE|²
+  const T = [[8, 6, 10], [6, 8, 10], [15, 8, 17], [8, 15, 17], [24, 7, 25], [20, 15, 25], [15, 20, 25], [12, 9, 15], [9, 12, 15], [16, 12, 20], [12, 16, 20], [21, 20, 29], [20, 21, 29], [12, 5, 13], [5, 12, 13]];
+  const [h, d, R] = T[ri(r, 0, T.length - 1)], ae = R - d, v = ri(r, 0, 2), ab2 = h * h + ae * ae; // v=2: |AB| ve |DE| verilir, |BC| sorulur (R için ikinci derece denklem)
+  const ans = v === 0 ? sRad(1, ab2) : v === 1 ? "" + h * ae : "" + 2 * h, S = Math.min(105 / h, 150 / (R + d)), E = [150, 20 + R * S - d * S + 0], Dp = [150, E[1] + d * S];
+  const B = [150 - h * S, E[1]], C = [150 + h * S, E[1]], A = [150, +(Dp[1] - R * S).toFixed(1)], rr = R * S;
+  const fig = svg(`<circle cx="${Dp[0]}" cy="${Dp[1].toFixed(1)}" r="${rr.toFixed(1)}" fill="none" stroke-width="1.6" stroke-dasharray="4 4" opacity="0.55"/>` + `<polygon points="${A} ${B} ${C}" fill="var(--fill)"/>` + seg(A, Dp) + seg(B, Dp) + seg(C, Dp) + rmk(E, C, Dp, 7) + dot(Dp) +
+    tx(A[0], A[1] - 7, "A") + tx(B[0] - 4, B[1] + 4, "B", "end") + tx(C[0] + 4, C[1] + 4, "C", "start") + tx(E[0] + 10, E[1] - 5, "E", "start") + tx(Dp[0], Dp[1] + 15, "D") +
+    sideLbl(E, Dp, d, 1));
+  const ask = v === 0 ? "|AB|" : v === 1 ? "A(ABC)" : "|BC|", unit = v === 1 ? " cm²" : " cm";
+  const w = v === 0 ? [sRad(1, h * h + d * d), sRad(1, h * h + (R + d) ** 2), sRad(1, ab2 + 4), sRad(2, ab2), "" + (h + ae)] : v === 1 ? ["" + h * R, "" + h * (R + d), "" + h * ae * 2, "" + h * d, "" + (h * ae + h)] : ["" + 2 * R, "" + h, "" + (2 * h + 2), "" + (2 * h - 2), "" + 2 * (R + d), sRad(2, ab2 - d * d)];
+  return { text: `D, ABC üçgeninin çevrel çemberinin merkezidir. [DE] ⊥ [BC], E ∈ [BC] ve A, E, D noktaları doğrusaldır. ${v === 2 ? `|DE| = ${d} cm ve |AB| = ${sRad(1, ab2)} cm` : `|DE| = ${d} cm ve |BC| = ${2 * h} cm`} ise ${ask} kaç${unit}’dir?`, unit, ans,
+    wrong: [...new Set(w)].filter(x => x !== ans),
+    fig: v === 2 ? fig.replace("</svg>", outLbl(A, B, sRad(1, ab2), C) + "</svg>") : fig.replace("</svg>", tx(20, 16, `|BC| = ${2 * h}`, "start") + "</svg>"),
+    aux: seg(A, B) + `<text x="${(B[0] + Dp[0]) / 2 - 8}" y="${(B[1] + Dp[1]) / 2 + 12}" text-anchor="end" stroke="none" fill="var(--pencil)" font-size="9">R</text>`,
+    hints: ["Çevrel çemberin merkezi üç köşeye eşit uzaklıktadır: |DA| = |DB| = |DC| = R. Merkezden kirişe inen dikme kirişi ortalar.",
+      v === 2 ? `Yardımcı çizgi eklendi: [DB] (yarıçap). DEB dik üçgeni: |BE|² = R² − ${d}². A, E, D doğrusal olduğundan |AE| = R − ${d}.` : `Yardımcı çizgi eklendi: [DB] (yarıçap). |BE| = ${2 * h}/2 = ${h} ve |DE| = ${d}; DEB dik üçgeninden R’yi bul.`,
+      v === 2 ? `AEB dik üçgeninde Pisagor: |AB|² = |BE|² + |AE|² = (R² − ${d}²) + (R − ${d})². Bu R için ikinci derece bir denklem.` : `A, E, D doğrusal ve |DA| = R ⇒ |AE| = R − ${d}. ${v === 0 ? "AEB dik üçgeninde Pisagor." : "A(ABC) = |BC| · |AE| / 2."}`],
+    sol: v === 2 ? `|DA| = |DB| = R. |AE| = R − ${d}, |BE|² = R² − ${d * d}. AEB: ${ab2} = R² − ${d * d} + (R − ${d})² ⇒ 2R² − ${2 * d}R − ${ab2} = 0 ⇒ R² − ${d}R − ${ab2 / 2} = 0 ⇒ R = ${R}. |BE|² = ${R * R} − ${d * d} = ${h * h} ⇒ |BE| = ${h}, |BC| = ${2 * h} cm.` : `|BE| = ${h}. DEB dik üçgen: R² = ${h}² + ${d}² = ${R * R} ⇒ R = ${R}. |AD| = R = ${R}, |AE| = ${R} − ${d} = ${ae}. ${v === 0 ? `|AB|² = ${h}² + ${ae}² = ${ab2} ⇒ |AB| = ${ans} cm.` : `A(ABC) = ${2 * h} · ${ae} / 2 = ${h * ae} cm².`}` };
+};
 // Kontrol sonrası elle değiştirilen günler: { gün: { seviye: şablon } }. Plandaki diğer günleri etkilemez.
 // m33 henüz havuzda değil (plan değişmesin diye); sadece burada kullanılıyor
-const OVERRIDE = { 2: { 0: "e24", 1: "m33", 2: "h5" }, 4: { 1: "m34", 2: "h16" }, 5: { 0: "e35", 1: "m35", 2: "h17" }, 6: { 1: "m36", 2: "h18" }, 7: { 0: "e36", 1: "m37", 2: "h19" }, 8: { 0: "e37", 1: "m38", 2: "h20" } };
+const OVERRIDE = { 2: { 0: "e24", 1: "m33", 2: "h5" }, 4: { 1: "m34", 2: "h16" }, 5: { 0: "e35", 1: "m35", 2: "h17" }, 6: { 1: "m36", 2: "h18" }, 7: { 0: "e36", 1: "m37", 2: "h19" }, 8: { 0: "e37", 1: "m38", 2: "h20" }, 9: { 0: "e41", 1: "m41", 2: "h22@19" }, 10: { 2: "h21@9" } };
 function buildDay(day) {
   return plan(day).map((id0, lvl) => {
     // "m32@6" = m32 şablonu, 6. günün sayılarıyla (saklanan soruyu başka güne taşımak için)
