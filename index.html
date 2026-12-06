@@ -1174,15 +1174,15 @@ const TAGS = {
   m25: "Çokgen",
   e20: "Doğruda açı", e21: "Doğruda açı", e22: "Paralellikte açı", e23: "Paralellikte açı", e24: "Doğruda açı", e25: "Çokgen", e26: "Çokgen", e27: "Çokgen", e28: "Pisagor|Kenarortay", e29: "Özel üçgen", e30: "Özel üçgen|Dörtgen", e31: "Analitik|Kenarortay", e32: "Dönüşüm", e33: "Analitik", e34: "Analitik",
   m26: "Paralellikte açı", m27: "Paralellikte açı", m28: "Çokgen", m29: "Pisagor", m30: "Pisagor|Dörtgen", m31: "Üçgen alanı", m32: "Analitik",
-  h14: "Analitik", h15: "Özel üçgen|Kenarortay", m33: "Çokgen|Özel üçgen", m34: "Üçgende açı|Paralellikte açı", h16: "Daire farkı", e35: "Çevrel çember|Üçgende açı", m35: "Analitik", h17: "Üçgende açı|İkizkenar", m36: "Öklit|Dörtgen", h18: "Benzerlik|Pisagor", e36: "Benzerlik|Dörtgen", m37: "Daire dilimi|Özel üçgen", h19: "Teğet çember|Pisagor", h20: "İç merkez|Dörtgen", e38: "Paralellikte açı|Çokgen", e39: "Paralellikte açı", e40: "Açıortay", m39: "Çember|Pisagor", m40: "İkizkenar|Benzerlik", e41: "Yamuk|Pisagor", m41: "Dörtgen|Alan oranı", h21: "İç merkez|Benzerlik", h22: "Çevrel çember|Pisagor", e37: "Paralellikte açı", m38: "Açıortay"
+  h14: "Analitik", h15: "Özel üçgen|Kenarortay", m33: "Çokgen|Özel üçgen", m34: "Üçgende açı|Paralellikte açı", h16: "Daire farkı", e35: "Çevrel çember|Üçgende açı", m35: "Analitik", h17: "Üçgende açı|İkizkenar", m36: "Öklit|Dörtgen", h18: "Benzerlik|Pisagor", e36: "Benzerlik|Dörtgen", m37: "Daire dilimi|Özel üçgen", h19: "Teğet çember|Pisagor", h20: "İç merkez|Dörtgen", e38: "Paralellikte açı|Çokgen", e39: "Paralellikte açı", e40: "Açıortay", m39: "Çember|Pisagor", m40: "İkizkenar|Benzerlik", e41: "Yamuk|Pisagor", m41: "Dörtgen|Alan oranı", h21: "İç merkez|Benzerlik", h22: "Çevrel çember|Pisagor", h23: "Çokgen|Çember açı", m42: "Çokgen|Üçgende açı", e37: "Paralellikte açı", m38: "Açıortay"
 };
 const tagsOf = id => (TAGS[id] || id).split("|");
 // Havuz dönemleri: yeni şablon eklenince yeni dönem İLERİ bir günden başlar, geçmiş ve bugünkü günler değişmez
 // Parti 3 ile birlikte tam havuz. Gün #1 = 28.11.2026. Yeni partiler ileri bir günden yeni dönem olarak eklenir.
 const POOL2 = [[...POOL1[0], "e20", "e21", "e22", "e23", "e24", "e25", "e26", "e27", "e28", "e29", "e30", "e31", "e32", "e33", "e34"], [...POOL1[1], "m25", "m26", "m27", "m28", "m29", "m30", "m31", "m32"], [...POOL1[2], "h14", "h15"]];
 // Gün #9’dan itibaren: kitap tadındaki şablonlar eklendi ve öne alındı (eski şablonlar daha seyrek gelir)
-const BOOK = new Set(["e35", "e36", "e37", "e38", "e39", "e40", "m33", "m34", "m35", "m36", "m37", "m38", "m39", "m40", "h16", "h17", "h18", "h19", "h20", "e41", "m41", "h21", "h22"]);
-const POOL3 = [[...POOL2[0], "e35", "e36", "e37", "e38", "e39", "e40", "e41"], [...POOL2[1], "m33", "m34", "m35", "m36", "m37", "m38", "m39", "m40", "m41"], [...POOL2[2], "h16", "h17", "h18", "h19", "h20", "h21", "h22"]];
+const BOOK = new Set(["e35", "e36", "e37", "e38", "e39", "e40", "m33", "m34", "m35", "m36", "m37", "m38", "m39", "m40", "h16", "h17", "h18", "h19", "h20", "e41", "m41", "h21", "h22", "h23", "m42"]);
+const POOL3 = [[...POOL2[0], "e35", "e36", "e37", "e38", "e39", "e40", "e41"], [...POOL2[1], "m33", "m34", "m35", "m36", "m37", "m38", "m39", "m40", "m41", "m42"], [...POOL2[2], "h16", "h17", "h18", "h19", "h20", "h21", "h22", "h23"]];
 const EPOCHS = [{ from: 1, pool: POOL2 }, { from: 9, pool: POOL3, w: 60, gap: 12 }];
 const realIds = d => plan(d).map((id, l) => ((OVERRIDE[d] && OVERRIDE[d][l]) || id).split("@")[0]);
 const planMemo = {};
@@ -1664,9 +1664,61 @@ G.h22 = function (r) {
       v === 2 ? `AEB dik üçgeninde Pisagor: |AB|² = |BE|² + |AE|² = (R² − ${d}²) + (R − ${d})². Bu R için ikinci derece bir denklem.` : `A, E, D doğrusal ve |DA| = R ⇒ |AE| = R − ${d}. ${v === 0 ? "AEB dik üçgeninde Pisagor." : "A(ABC) = |BC| · |AE| / 2."}`],
     sol: v === 2 ? `|DA| = |DB| = R. |AE| = R − ${d}, |BE|² = R² − ${d * d}. AEB: ${ab2} = R² − ${d * d} + (R − ${d})² ⇒ 2R² − ${2 * d}R − ${ab2} = 0 ⇒ R² − ${d}R − ${ab2 / 2} = 0 ⇒ R = ${R}. |BE|² = ${R * R} − ${d * d} = ${h * h} ⇒ |BE| = ${h}, |BC| = ${2 * h} cm.` : `|BE| = ${h}. DEB dik üçgen: R² = ${h}² + ${d}² = ${R * R} ⇒ R = ${R}. |AD| = R = ${R}, |AE| = ${R} − ${d} = ${ae}. ${v === 0 ? `|AB|² = ${h}² + ${ae}² = ${ab2} ⇒ |AB| = ${ans} cm.` : `A(ABC) = ${2 * h} · ${ae} / 2 = ${h * ae} cm².`}` };
 };
+G.h23 = function (r) {
+  // Gizli çember: düzgün n-genin C köşesinden |CA| = |CE| (iki köşegen). |CP| = |CA| ⇒ A, E, P, C merkezli çemberde.
+  // m(∠APE) = m(∠ACE)/2, m(∠ACE) = (n − 4)·180/n. Verilen m(∠DCP) = θ cevabı etkilemez (şaşırtmaca).
+  const n = [5, 6, 8, 10][ri(r, 0, 3)], th = 2 * ri(r, 5, 30), ace = (n - 4) * 180 / n, x = ace / 2, mi = ri(r, 0, 1);
+  const nm = { 5: "beşgen", 6: "altıgen", 8: "sekizgen", 10: "ongen" }[n], L = "ABCDEFGHIJ".slice(0, n).split("");
+  // Çokgen köşeleri: saat yönünde A, B, C, …; C = indeks 2
+  const V = L.map((_, i) => { const a = Math.PI / 2 + Math.PI / n - 2 * Math.PI * (i - 1) / n; return [Math.cos(a), Math.sin(a)]; });
+  const C0 = V[2], A0 = V[0], E0 = V[4], D0 = V[3], rad_ = Math.hypot(A0[0] - C0[0], A0[1] - C0[1]);
+  const aCD = Math.atan2(D0[1] - C0[1], D0[0] - C0[0]), aCB = Math.atan2(V[1][1] - C0[1], V[1][0] - C0[0]);
+  // P: CD’den dışa doğru θ kadar döndür (B’den uzaklaşan yön)
+  const sgn = Math.sin(aCD - aCB) > 0 ? 1 : -1, aP = aCD + sgn * th * Math.PI / 180, P0 = [C0[0] + rad_ * Math.cos(aP), C0[1] + rad_ * Math.sin(aP)];
+  const m = p => mi ? [-p[0], p[1]] : p, all = [...V, P0].map(m), F = fitPts(all, 240, 170), Vs = F.slice(0, n), P = F[n], [A, C, D, E] = [Vs[0], Vs[2], Vs[3], Vs[4]];
+  const ctr = Vs.reduce((s, p) => [s[0] + p[0] / n, s[1] + p[1] / n], [0, 0]);
+  const fig = svg(`<polygon points="${Vs.join(" ")}" fill="var(--fill)"/>` + seg(C, A) + seg(C, P) + seg(P, A) + seg(P, E) + dot(P) +
+    Vs.map((p, i) => lbl(p, ctr, L[i])).join("") + lbl(P, C, "P") + angLbl(C, D, P, th + "°", 0) + angLbl(P, A, E, "x", 0) + tickM(C, A) + tickM(C, P));
+  const w = [...new Set([th / 2, x + th / 2, 180 / n, ace, 90 - x, x + 9, (n - 2) * 90 / n, x + 6, x - 6, x + 12])].filter(v => v > 0 && v < 180 && v !== x);
+  return { text: `${L.join("")} bir düzgün ${nm}dir. P noktası çokgenin dışında, |CP| = |CA| ve m(∠DCP) = ${th}°’dir. m(∠APE) = x kaç derecedir?`, unit: "°", ans: x,
+    wrong: w, fig, aux: seg(C, E) + `<circle cx="${C[0]}" cy="${C[1]}" r="${Math.hypot(A[0] - C[0], A[1] - C[1]).toFixed(1)}" fill="none"/>`,
+    hints: ["|CA| ile eşit olan başka bir uzunluk var mı? Düzgün çokgende C’den A’ya ve E’ye giden köşegenler eşittir.",
+      "Yardımcı çizgi eklendi: [CE] ve C merkezli çember. |CA| = |CE| = |CP| olduğundan A, E ve P aynı çemberin üzerinde.",
+      `x bir çevre açı, ∠ACE ise aynı yayı gören merkez açı: x = m(∠ACE) / 2. Düzgün ${nm}de C’deki iç açı, köşegenlerle eş ${n - 2} parçaya ayrılır; her biri ${180 / n}°.`],
+    sol: `Düzgün ${nm}de |CA| = |CE|; ayrıca |CP| = |CA|. Yani A, E, P, C merkezli çemberin üzerinde. C’deki iç açı ${(n - 2) * 180 / n}°, köşegenlerle ${n - 2} eş parçaya ayrılır (${180 / n}°); m(∠ACE) = ${n - 4} · ${180 / n}° = ${ace}°. Çevre açı: x = ${ace} / 2 = ${x}°. (${th}°’lik açı sonucu etkilemez.)` };
+};
+G.m42 = function (r) {
+  // Düzgün çokgende C’den geçen simetri ekseni CH (beşgende H karşı kenarın orta noktası, altıgende karşı köşe), C açısını ikiye böler.
+  // [DC] üzerine içe doğru kare (DK köşegen ⇒ 45°) ya da eşkenar üçgen (DK kenar ⇒ 60°). T = DK ∩ CH.
+  // m(∠DTC) = 180 − yarım iç açı − (45 ya da 60); m(∠DTH) = 180 − m(∠DTC)
+  const combo = [[5, 4], [6, 4]][ri(r, 0, 1)], // beşgen+eşkenar üçgende T, K’ye çok yakın düşüp şekil okunmuyordu; çıkarıldı
+    [n, sh] = combo, v = ri(r, 0, 1), mi = ri(r, 0, 1);
+  const half = (n - 2) * 90 / n, kd = sh === 4 ? 45 : 60, dtc = 180 - half - kd, x = 180 - dtc;
+  const L = "ABCDEF".slice(0, n).split(""), V = L.map((_, i) => { const a = Math.PI / 2 - 2 * Math.PI * i / n + (n === 6 ? Math.PI / 6 : 0); return [Math.cos(a), Math.sin(a)]; });
+  const C0 = V[2], D0 = V[3], Hn = n === 5 ? [(V[4][0] + V[0][0]) / 2, (V[4][1] + V[0][1]) / 2] : V[5];
+  const ux = C0[0] - D0[0], uy = C0[1] - D0[1], cx = V.reduce((s, p) => s + p[0], 0) / n, cy = V.reduce((s, p) => s + p[1], 0) / n;
+  let nx = -uy, ny = ux; if ((cx - D0[0]) * nx + (cy - D0[1]) * ny < 0) { nx = -nx; ny = -ny; }
+  const K0 = sh === 4 ? [C0[0] + nx, C0[1] + ny] : [D0[0] + ux / 2 + nx * Math.sqrt(3) / 2, D0[1] + uy / 2 + ny * Math.sqrt(3) / 2], L0 = sh === 4 ? [D0[0] + nx, D0[1] + ny] : null;
+  const X = (P1, P2, P3, P4) => { const d = (P1[0] - P2[0]) * (P3[1] - P4[1]) - (P1[1] - P2[1]) * (P3[0] - P4[0]), t = ((P1[0] - P3[0]) * (P3[1] - P4[1]) - (P1[1] - P3[1]) * (P3[0] - P4[0])) / d; return [P1[0] + t * (P2[0] - P1[0]), P1[1] + t * (P2[1] - P1[1])]; };
+  const T0 = X(D0, K0, C0, Hn), m = p => mi ? [-p[0], p[1]] : p, pts = [...V, Hn, K0, T0, ...(L0 ? [L0] : [])].map(m), Fp = fitPts(pts, 230, 170);
+  const Vs = Fp.slice(0, n), [H, K, T] = Fp.slice(n, n + 3), Lp = L0 ? Fp[n + 3] : null, [C, D] = [Vs[2], Vs[3]], ctr = Vs.reduce((s, p) => [s[0] + p[0] / n, s[1] + p[1] / n], [0, 0]);
+  const sqPts = sh === 4 ? `${Lp} ${D} ${C} ${K}` : `${D} ${C} ${K}`;
+  const fig = svg(`<polygon points="${Vs.join(" ")}" fill="none"/>` + `<polygon points="${sqPts}" fill="var(--fill)"/>` + seg(D, K) + seg(C, H) + dot(T) + (n === 5 ? dot(H) + tickM(Vs[4], H) + tickM(H, Vs[0]) : "") +
+    Vs.map((p, i) => lbl(p, ctr, L[i])).join("") + (n === 5 ? lbl(H, ctr, "H") : "") + lbl(K, ctr, "K") + (Lp ? lbl(Lp, ctr, "L") : "") + tx(T[0] + 9, T[1] - 4, "T", "start") +
+    (v === 0 ? angLbl(T, D, n === 5 ? H : Vs[5], "x", 0) : angLbl(T, D, C, "x", 0)));
+  const shT = sh === 4 ? "DCKL bir karedir" : "DCK bir eşkenar üçgendir", Hname = n === 5 ? "H" : "F", hT = n === 5 ? " H, [EA]’nın orta noktasıdır (|EH| = |HA|)." : "";
+  const ask = v === 0 ? `m(∠DT${Hname})` : "m(∠DTC)", ans = v === 0 ? x : dtc;
+  return { text: `${L.join("")} bir düzgün ${n === 5 ? "beşgen" : "altıgen"}, ${shT} (çokgenin içinde).${hT} [DK] ∩ [C${Hname}] = {T} ise ${ask} = x kaç derecedir?`, unit: "°", ans,
+    wrong: [...new Set([180 - ans, ans + 9, ans - 9, half + kd, 2 * half - kd, ans + 15])].filter(w => w > 0 && w < 180 && w !== ans),
+    fig, aux: (() => { return `<path d="M${C} L${n === 5 ? H : Vs[5]}" stroke-dasharray="2 5"/>` + angLbl(C, D, n === 5 ? H : Vs[5], half + "°", 0) + angLbl(D, C, K, kd + "°", 0); })(),
+    hints: [n === 5 ? "|EH| = |HA|: C köşesinden karşı kenarın orta noktasına giden doğru, düzgün beşgenin simetri eksenidir." : "Düzgün altıgende C ile karşı köşe F’yi birleştiren doğru simetri eksenidir.",
+      `Yardımcı çizgi eklendi: Simetri ekseni C’deki ${(n - 2) * 180 / n}°’lik iç açıyı ikiye böler: m(∠${Hname}CD) = ${half}°. ${sh === 4 ? "[DK] karenin köşegeni: m(∠KDC) = 45°." : "DCK eşkenar: m(∠KDC) = 60°."}`,
+      `TDC üçgeninde açılar toplamı 180°. ${v === 0 ? `Sonra ${Hname}, T, C doğrusal olduğundan x = 180° − m(∠DTC).` : ""}`],
+    sol: `Simetri ekseninden m(∠${Hname}CD) = ${(n - 2) * 180 / n}/2 = ${half}°. ${sh === 4 ? "Kare köşegeni" : "Eşkenar üçgen"}: m(∠KDC) = ${kd}°. TDC’de m(∠DTC) = 180 − ${half} − ${kd} = ${dtc}°.${v === 0 ? ` ${Hname}, T, C doğrusal ⇒ x = 180 − ${dtc} = ${x}°.` : ""}` };
+};
 // Kontrol sonrası elle değiştirilen günler: { gün: { seviye: şablon } }. Plandaki diğer günleri etkilemez.
 // m33 henüz havuzda değil (plan değişmesin diye); sadece burada kullanılıyor
-const OVERRIDE = { 2: { 0: "e24", 1: "m33", 2: "h5" }, 4: { 1: "m34", 2: "h16" }, 5: { 0: "e35", 1: "m35", 2: "h17" }, 6: { 1: "m36", 2: "h18" }, 7: { 0: "e36", 1: "m37", 2: "h19" }, 8: { 0: "e37", 1: "m38", 2: "h20" }, 9: { 0: "e41", 1: "m41", 2: "h22@19" }, 10: { 2: "h21@9" } };
+const OVERRIDE = { 2: { 0: "e24", 1: "m33", 2: "h5" }, 4: { 1: "m34", 2: "h16" }, 5: { 0: "e35", 1: "m35", 2: "h17" }, 6: { 1: "m36", 2: "h18" }, 7: { 0: "e36", 1: "m37", 2: "h19" }, 8: { 0: "e37", 1: "m38", 2: "h20" }, 9: { 0: "e41", 1: "m41", 2: "h22@19" }, 10: { 0: "e40", 1: "m42@2", 2: "h21@9" } };
 function buildDay(day) {
   return plan(day).map((id0, lvl) => {
     // "m32@6" = m32 şablonu, 6. günün sayılarıyla (saklanan soruyu başka güne taşımak için)
