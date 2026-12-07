@@ -762,7 +762,7 @@ G.m22 = function (r) {
     wrong: [r2, r3, r1 + 1, r1 + 2, r1 + 3],
     fig: svg(pts.map((p, i) => circ([A, B, C][i], p[2] * k, 'fill="var(--fill)" fill-opacity=".6"')).join("") + `<polygon points="${A} ${B} ${C}" stroke-width="1.5"/>` + [A, B, C].map(dot).join("") + [A, B, C].map((p, i) => tx(p[0], p[1] - 7, "ABC"[i])).join("") + lbl(mid(A, B), Gc, c, 8) + lbl(mid(A, C), Gc, b, 8) + lbl(mid(B, C), Gc, a, 8)),
     hints: ["Dıştan teğet iki çemberin merkezleri arasındaki uzaklık neye eşittir?", "Merkezler arası uzaklık yarıçaplar toplamıdır: |AB| = r₁ + r₂, |AC| = r₁ + r₃, |BC| = r₂ + r₃.", `Üçünü topla: 2(r₁ + r₂ + r₃) = ${a + b + c}. Sonra ${a}’yı çıkar.`],
-    sol: `r₁ + r₂ = ${c}, r₁ + r₃ = ${b}, r₂ + r₃ = ${a}. Toplam: r₁ + r₂ + r₃ = ${(a + b + c) / 2}. r₁ = ${(a + b + c) / 2} − ${a} = ${r1} cm.` };
+    sol: `r₁ + r₂ = ${c}, r₁ + r₃ = ${b}, r₂ + r₃ = ${a}. Üçünü topla: 2(r₁ + r₂ + r₃) = ${c} + ${b} + ${a} = ${a + b + c}, yani r₁ + r₂ + r₃ = ${(a + b + c) / 2}. r₁ = ${(a + b + c) / 2} − ${a} = ${r1} cm.` };
 };
 const sector = (O, R, s0, al) => { const A = cp(s0, R, O[0], O[1]), B = cp(s0 + al, R, O[0], O[1]); return { A, B, d: `<path d="M${O[0]},${O[1]} L${A[0]},${A[1]} A${R},${R} 0 ${al > 180 ? 1 : 0} 0 ${B[0]},${B[1]} Z" fill="var(--fill)"/>` }; };
 G.m23 = function (r) {
@@ -1679,7 +1679,7 @@ G.h23 = function (r) {
   const ctr = Vs.reduce((s, p) => [s[0] + p[0] / n, s[1] + p[1] / n], [0, 0]);
   const fig = svg(`<polygon points="${Vs.join(" ")}" fill="var(--fill)"/>` + seg(C, A) + seg(C, P) + seg(P, A) + seg(P, E) + dot(P) +
     Vs.map((p, i) => lbl(p, ctr, L[i])).join("") + lbl(P, C, "P") + angLbl(C, D, P, th + "°", 0) + angLbl(P, A, E, "x", 0) + tickM(C, A) + tickM(C, P));
-  const w = [...new Set([th / 2, x + th / 2, 180 / n, ace, 90 - x, x + 9, (n - 2) * 90 / n, x + 6, x - 6, x + 12])].filter(v => v > 0 && v < 180 && v !== x);
+  const w = [...new Set([th / 2, x + th / 2, 180 / n, ace, 90 - x, x + 9, (n - 2) * 90 / n, x + 6, x - 6, x + 12])].filter(v => Number.isInteger(v) && v > 0 && v < 180 && v !== x);
   return { text: `${L.join("")} bir düzgün ${nm}dir. P noktası çokgenin dışında, |CP| = |CA| ve m(∠DCP) = ${th}°’dir. m(∠APE) = x kaç derecedir?`, unit: "°", ans: x,
     wrong: w, fig, aux: seg(C, E) + `<circle cx="${C[0]}" cy="${C[1]}" r="${Math.hypot(A[0] - C[0], A[1] - C[1]).toFixed(1)}" fill="none"/>`,
     hints: ["|CA| ile eşit olan başka bir uzunluk var mı? Düzgün çokgende C’den A’ya ve E’ye giden köşegenler eşittir.",
