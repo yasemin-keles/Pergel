@@ -46,12 +46,15 @@ h1{font-size:2.4rem;font-weight:800;margin:0;letter-spacing:-.02em;line-height:1
 .fig svg.ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .fig.draw svg.ink{pointer-events:auto;cursor:crosshair;touch-action:none}
 body.penon{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.pad{position:relative;overflow:hidden;border:1px dashed var(--line);border-radius:4px;background-color:var(--card);background-image:linear-gradient(var(--grid) 1px,transparent 1px);background-size:100% 30px;aspect-ratio:4/5;min-height:340px;margin-bottom:10px}
+.pad{position:relative;overflow:hidden;border:1px dashed var(--line);border-radius:4px 4px 0 0;background-color:var(--card);background-image:linear-gradient(var(--grid) 1px,transparent 1px);background-size:100% 30px;height:260px;min-height:160px}
+.grip{display:flex;align-items:center;justify-content:center;gap:6px;height:26px;margin-bottom:12px;border:1px dashed var(--line);border-top:0;border-radius:0 0 4px 4px;background:var(--bg);color:var(--soft);font-size:.8rem;cursor:ns-resize;touch-action:none;-webkit-user-select:none;user-select:none}
+.work{margin-bottom:12px}
+@media (orientation:landscape) and (max-height:600px) and (min-width:560px){.work{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}.work .fig{margin-bottom:0;position:sticky;top:0;z-index:2}.work .padbar{margin-top:0}}
 .pad textarea{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;color:var(--ink);font:inherit;font-size:1.15rem;line-height:30px;padding:0 12px;resize:none;outline:none;pointer-events:none}
 .pad.kb textarea{pointer-events:auto}
-.pad svg.ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pad svg.ink{position:absolute;top:0;left:0;width:100%;height:auto;aspect-ratio:4/5;min-height:100%;pointer-events:none}
 .pad.draw svg.ink{pointer-events:auto;cursor:crosshair;touch-action:none}
-.padbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:16px 0 8px}
+.padbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 6px}
 .padbar .lbl{font-weight:600;flex:1;min-width:110px}
 .syms{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
 .sym{font:inherit;min-width:38px;padding:6px 8px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:4px;cursor:pointer;font-weight:600}
@@ -65,8 +68,8 @@ body.penon{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .btn.on{background:var(--pencil);color:var(--bg);border-color:var(--pencil)}
 .fig text{fill:var(--ink);font-family:inherit;font-size:11px;font-weight:600}
 .fig text.m{font-size:9px;font-weight:500}
-.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.opt{font:inherit;font-size:1.05rem;font-weight:600;padding:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:4px;cursor:pointer}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt{font:inherit;font-size:1rem;font-weight:600;padding:8px 6px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:4px;cursor:pointer}
 .opt:hover:not(:disabled){border-color:var(--ink)}
 .opt.bad{border-color:var(--bad);color:var(--bad);text-decoration:line-through}
 .opt.good{border-color:var(--good);background:var(--good);color:#fff}
@@ -83,7 +86,6 @@ button:focus-visible{outline:3px solid var(--pencil);outline-offset:2px}
 .share{margin-top:16px;text-align:center}
 .res{max-width:380px;text-align:center;position:relative}.res .big{font-size:2.4rem;font-weight:800;line-height:1.1;margin:6px 0 2px}.res .lv{display:flex;justify-content:center;gap:14px;margin:12px 0;font-size:1.1rem}.res .lv span{display:flex;flex-direction:column;align-items:center;gap:2px}.res .lv .ico{margin:0}.res .st{display:flex;justify-content:center;gap:16px;color:var(--soft);margin:8px 0 14px}.res .nx{color:var(--soft);font-size:.9rem;margin-top:12px}.res .nx b{color:var(--ink);font-variant-numeric:tabular-nums}.res .x{position:absolute;top:6px;right:8px;border:0;background:none;color:var(--soft);font-size:1.3rem;cursor:pointer}
 .share pre{font:inherit;background:var(--card);border:1px dashed var(--ink);padding:10px;margin:0 0 10px;white-space:pre-wrap}
-@media (max-width:380px){.opts{grid-template-columns:1fr}}
 @media (max-width:600px){main{padding:12px 8px 40px}.card{padding:12px}}
 .figin{position:relative}
 .fig .figbtn{position:absolute;top:6px;right:6px;z-index:3;background:var(--card)}
@@ -1849,7 +1851,7 @@ function padHtml() {
     <button class="btn sm ghost" id="delPg" ${n < 2 ? "disabled" : ""}>Sil</button>
     <button class="btn sm ${kb ? "on" : ""}" id="kbBtn" aria-pressed="${kb}">⌨️ Klavye</button></div>
     ${kb ? `<div class="syms">${SYMS.map(s => `<button class="sym" data-ins="${s}">${s}</button>`).join("")}</div>` : ""}
-    <div class="pad ${pen ? "draw" : ""} ${kb ? "kb" : ""}"><textarea id="txt" placeholder="İşlemlerini buraya yaz ya da çiz" spellcheck="false" autocapitalize="off" autocomplete="off" enterkeyhint="enter" ${kb ? "" : "readonly tabindex=\"-1\""}>${esc(page().t)}</textarea><svg class="ink" data-s="pg" viewBox="0 0 1000 1000" preserveAspectRatio="none">${paths(page().ink)}</svg></div>`;
+    <div class="pad ${pen ? "draw" : ""} ${kb ? "kb" : ""}" id="pad"${padH ? ` style="height:${padH}px"` : ""}><textarea id="txt" placeholder="İşlemlerini buraya yaz ya da çiz" spellcheck="false" autocapitalize="off" autocomplete="off" enterkeyhint="enter" ${kb ? "" : "readonly tabindex=\"-1\""}>${esc(page().t)}</textarea><svg class="ink" data-s="pg" viewBox="0 0 1000 1000" preserveAspectRatio="none">${paths(page().ink)}</svg></div><div class="grip" id="grip" role="separator" aria-label="Karalama alanını büyüt ya da küçült">⇕ Sürükle: alanı büyüt / küçült</div>`;
 }
 function render(f) {
   document.body.classList.toggle("penon", !!pen); // kalem açıkken hızlı çizimde sayfa yazıları seçilmesin (iPad)
@@ -1865,15 +1867,14 @@ function render(f) {
       <button class="btn sm ghost" id="undoBtn">Geri al</button>
       <button class="btn sm ghost" id="clearBtn">Temizle</button>
     </div>
-    <div class="fig ${pen ? "draw" : ""} ${big ? "big" : ""}">${big ? bigBar() : ""}<div class="figin">${showAux(q)}<svg class="ink" data-s="fig" viewBox="0 0 1000 1000" preserveAspectRatio="none">${S.ink[cur].map(s => `<path d="${s.d}" style="${SS};stroke:${PC[s.c]}"/>`).join("")}</svg></div>${big ? "" : `<button class="btn sm figbtn" id="bigBtn">⤢ Büyüt</button>`}</div>
+    <div class="work"><div class="fig ${pen ? "draw" : ""} ${big ? "big" : ""}">${big ? bigBar() : ""}<div class="figin">${showAux(q)}<svg class="ink" data-s="fig" viewBox="0 0 1000 1000" preserveAspectRatio="none">${S.ink[cur].map(s => `<path d="${s.d}" style="${SS};stroke:${PC[s.c]}"/>`).join("")}</svg></div>${big ? "" : `<button class="btn sm figbtn" id="bigBtn">⤢ Büyüt</button>`}</div><div>${padHtml()}</div></div>
     ${typed(q) && !done ? ansRow(q) : ""}<div class="opts" ${typed(q) && !done ? "hidden" : ""}>${q.options.map(o => `<button class="opt ${S.bad[cur].includes(o) ? "bad" : ""} ${done && o === q.ans ? "good" : ""}" data-o="${o}" ${done || S.bad[cur].includes(o) ? "disabled" : ""}>${o}${q.unit}</button>`).join("")}</div>
     ${h ? `<div class="hint">${q.hints.slice(0, h).map((t, i) => `<div>💡 ${t}</div>`).join("")}</div>` : ""}
     ${done ? `<div class="sol"><b>${S.st[cur] === "fail" ? T.solution : T.right + " " + T.solution}</b>${q.sol}${S.st[cur] === "fail" ? "" : `<div class="note">+${score(cur)} puan · ⏱ ${mmss(S.sec[cur] || 0)}</div>`}${nextOpen() >= 0 ? `<div class="row"><button class="btn main" id="nextQ">Sonraki soru →</button></div>` : ""}</div>` : `
     <div class="row">
       <button class="btn" id="hintBtn" ${h >= 3 ? "disabled" : ""}>${h >= 3 ? T.noHint : ADS_ON && h > 0 ? `İpucu al <small class="adl">(reklam izle)</small>` : `İpucu al (${3 - h} kaldı)`}</button>
       <button class="btn ghost" id="giveBtn">${T.giveUp}</button>
-    </div>`}
-    ${padHtml()}`;
+    </div>`}`;
   const all = S.st.every(Boolean);
   $("share").innerHTML = all ? `<button class="btn main" id="resBtn">📊 Sonucu göster</button>` : "";
   if (f && kb && $("txt")) { const t = $("txt"); t.focus(); t.setSelectionRange(t.value.length, t.value.length); }
@@ -1932,6 +1933,17 @@ function erase(ev) {
   if (keep.length !== live.list.length) { live.list.length = 0; live.list.push(...keep); el.innerHTML = paths(live.list); save(KEY, S); }
 }
 const xy = (ev, el) => { const r = el.getBoundingClientRect(); return (((ev.clientX - r.left) / r.width) * 1000).toFixed(1) + " " + (((ev.clientY - r.top) / r.height) * 1000).toFixed(1); };
+// ---- Karalama alanı yüksekliği (tutamaçla sürükle; dokununca en küçük ↔ en büyük) ----
+let padH = load("pergel:padh", 0), grip = null;
+const padMax = () => { const s = document.querySelector("#pad svg.ink"); return s ? Math.round(s.getBoundingClientRect().height) : 260; };
+document.addEventListener("pointerdown", ev => {
+  const g = ev.target.closest && ev.target.closest("#grip"), p = document.getElementById("pad"); if (!g || !p) return;
+  ev.preventDefault(); try { g.setPointerCapture(ev.pointerId); } catch (e) {}
+  grip = { y0: ev.clientY, h0: p.offsetHeight, moved: false, p };
+});
+document.addEventListener("pointermove", ev => { if (!grip) return; const dy = ev.clientY - grip.y0; if (Math.abs(dy) > 4) grip.moved = true; if (grip.moved) grip.p.style.height = Math.max(160, Math.min(padMax(), grip.h0 + dy)) + "px"; });
+const gripEnd = () => { if (!grip) return; const m = padMax(); if (!grip.moved) grip.p.style.height = (grip.h0 < m - 4 ? m : 260) + "px"; padH = grip.p.offsetHeight; save("pergel:padh", padH); grip = null; };
+document.addEventListener("pointerup", gripEnd); document.addEventListener("pointercancel", gripEnd);
 document.addEventListener("pointerdown", ev => {
   if (ev.pointerType === "pen") lastPen = Date.now(); else if (ev.pointerType === "touch" && Date.now() - lastPen < 1500) return;
   const el = ev.target.closest && ev.target.closest("svg.ink");
