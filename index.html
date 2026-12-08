@@ -34,6 +34,10 @@ main{max-width:720px;margin:0 auto;padding:20px 16px 48px}
 header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:18px}
 h1{font-size:2.4rem;font-weight:800;margin:0;letter-spacing:-.02em;line-height:1}
 .meta{color:var(--soft);font-size:.9rem;text-align:right}
+.meta .lnk,.meta a.lnk{font-size:.9rem}
+.alist{max-height:60vh;overflow:auto;text-align:left;border-top:1px solid var(--line)}
+.arow{display:grid;grid-template-columns:3.2em 1fr auto;gap:8px;align-items:center;padding:9px 6px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+.arow:hover,.arow.on{background:var(--fill)}
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
 .tab{font:inherit;font-size:.92rem;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:5px 4px;border-radius:4px;cursor:pointer;font-weight:600;display:flex;align-items:center;justify-content:center;gap:5px;min-height:36px}
 .tab[aria-selected="true"]{border-color:var(--ink);box-shadow:3px 3px 0 var(--pencil)}
@@ -160,7 +164,13 @@ const dateKey = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDa
 const DEV_PREVIEW = false;
 const hashDay = DEV_PREVIEW ? (location.hash.match(/^#gun(\d+)$/) || [])[1] : undefined;
 const PREVIEW = !!hashDay;
-const dayNum = hashDay ? +hashDay : Math.max(1, Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(2026, 10, 28)) / 864e5) + 1);
+const todayNum = Math.max(1, Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(2026, 10, 28)) / 864e5) + 1);
+// Arşiv: #arsivN adresi geçmiş N. günü açar (bugün ve sonrası açılmaz). Seri ve günlük puanı etkilemez.
+const archM = location.hash.match(/^#arsiv(\d+)$/), ARCH = archM && +archM[1] >= 1 && +archM[1] < todayNum ? +archM[1] : 0;
+const dayNum = hashDay ? +hashDay : ARCH || todayNum;
+const dayDateOf = n => new Date(2026, 10, 27 + n);
+const dayDate = n => { const d = dayDateOf(n); return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`; };
+const dayKey = n => { const d = dayDateOf(n); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 
 // ---------- Şekil çizimi ----------
 const svg = body => `<svg viewBox="0 0 300 200" role="img" aria-label="Soru şekli" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" style="color:var(--ink)">${body}</svg>`;
@@ -1742,8 +1752,11 @@ G.h24 = function (r) {
 // Kontrol sonrası elle değiştirilen günler: { gün: { seviye: şablon } }. Plandaki diğer günleri etkilemez.
 // m33 henüz havuzda değil (plan değişmesin diye); sadece burada kullanılıyor
 const OVERRIDE = { 2: { 0: "e24", 1: "m33", 2: "h5" }, 4: { 1: "m34", 2: "h16" }, 5: { 0: "e35", 1: "m35", 2: "h17" }, 6: { 1: "m36", 2: "h18" }, 7: { 0: "e36", 1: "m37", 2: "h19" }, 8: { 0: "e37", 1: "m38", 2: "h20" }, 9: { 0: "e41", 1: "m41", 2: "h22@19" }, 10: { 0: "e40", 1: "m42@2", 2: "h21@9" }, 11: { 0: "e39", 1: "m22", 2: "h24@1" }, 13: { 1: "h11@11.2" } };
+// Yayında görüldüğü haliyle sabitlenmiş geçmiş sorular (şablon sonradan değiştiyse arşiv aynı kalsın diye)
+const FROZEN = {"3":{"0":{"id":"k1","text":"ABC eşkenar üçgeninde |DB| = |DE|, [DB] ⊥ [DE], E ∈ [CB] ve |AB| = 12 cm’dir. DBE üçgeninin alanı 16 cm² ise |CD| = x kaç cm’dir?","unit":" cm","ans":"4√5","options":["4√3","8","4√5","6√2"],"fig":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"Soru şekli\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linejoin=\"round\" style=\"color:var(--ink)\"><polygon points=\"65,172 235,172 150,24.8\" fill=\"var(--fill)\" /><path d=\"M150,24.8 L157.6,151.2\"/><path d=\"M235,172 L157.6,151.2 L178.3,73.9\"/><path d=\"M165.3,153.3 L167.4,145.5 L159.7,143.5\" stroke-width=\"1.5\"/><path d=\"M197.6,156.8 L195.0,166.4\" stroke-width=\"2\"/><path d=\"M163.1,111.3 L172.8,113.8\" stroke-width=\"2\"/><text x=\"59\" y=\"176\" text-anchor=\"end\" stroke=\"none\">A</text><text x=\"241\" y=\"176\" text-anchor=\"start\" stroke=\"none\">B</text><text x=\"150\" y=\"18.8\" text-anchor=\"middle\" stroke=\"none\">C</text><text x=\"149.6\" y=\"157.2\" text-anchor=\"end\" stroke=\"none\">D</text><text x=\"186.3\" y=\"75.9\" text-anchor=\"start\" stroke=\"none\">E</text><text x=\"150\" y=\"190\" text-anchor=\"middle\" stroke=\"none\">12 cm</text><text x=\"144.8\" y=\"92.5\" text-anchor=\"end\" stroke=\"none\">x</text></svg>","aux":"<path d=\"M157.6,151.2 L206.7,122.9\"/><path d=\"M200.6,126.4 L197.1,120.3 L203.2,116.8\" stroke-width=\"1.5\"/><text x=\"214.7\" y=\"124.9\" text-anchor=\"start\" stroke=\"none\">K</text>","hints":["DBE üçgeni ikizkenar ve dik. Alanından |DB|’yi bulabilirsin.","Yardımcı çizgi eklendi: D’den [BC]’ye dikme DK. ∠DBE = 45° olduğundan DKB de ikizkenar dik üçgen: |DK| = |BK|.","|DB|² / 2 = 16 ⇒ |DB| = 4√2, buradan |DK| = |BK| = 4. |CK| = 12 − 4."],"sol":"DBE ikizkenar dik üçgen: |DB|² / 2 = 16 ⇒ |DB| = 4√2 ve ∠DBC = 45°. D’den [BC]’ye DK dikmesi inilirse |DK| = |BK| = 4. Eşkenar üçgende |BC| = 12, yani |CK| = 8. CKD dik üçgeninde x² = 8² + 4² = 80, x = 4√5 cm."},"1":{"id":"k2","text":"ABCD ve DEFG birer paralelkenar, E ∈ [DC], D ∈ [AG]. |EC| = |EF|, |AD| = 8 cm, |DG| = 3 cm ve |DE| = x’tir. ABCD’nin alanı DEFG’nin alanının 4 katı ise x kaç cm’dir?","unit":" cm","ans":"6","options":["1","8","4","6"],"fig":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"Soru şekli\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linejoin=\"round\" style=\"color:var(--ink)\"><polygon points=\"50.3,182 190,182 233.5,65.6 93.8,65.6\" fill=\"var(--fill)\" /><polygon points=\"93.8,65.6 186.9,65.6 203.2,22 110.1,22\" fill=\"var(--fill)\" /><path d=\"M210.2,60.6 L210.2,70.6\" stroke-width=\"2\"/><path d=\"M190.4,42.0 L199.7,45.6\" stroke-width=\"2\"/><text x=\"44.3\" y=\"186\" text-anchor=\"end\" stroke=\"none\">A</text><text x=\"196\" y=\"186\" text-anchor=\"start\" stroke=\"none\">B</text><text x=\"239.5\" y=\"69.6\" text-anchor=\"start\" stroke=\"none\">C</text><text x=\"86.8\" y=\"69.6\" text-anchor=\"end\" stroke=\"none\">D</text><text x=\"188.9\" y=\"79.6\" text-anchor=\"middle\" stroke=\"none\">E</text><text x=\"209.2\" y=\"22\" text-anchor=\"start\" stroke=\"none\">F</text><text x=\"104.1\" y=\"22\" text-anchor=\"end\" stroke=\"none\">G</text><text x=\"63.6\" y=\"124.6\" text-anchor=\"end\" stroke=\"none\">8</text><text x=\"93.5\" y=\"44.6\" text-anchor=\"end\" stroke=\"none\">3</text><text x=\"140.35\" y=\"79.6\" text-anchor=\"middle\" stroke=\"none\">x</text></svg>","aux":"<path d=\"M110.1,22 V65.6 M93.8,65.6 V182\"/><text x=\"114.1\" y=\"43.8\" text-anchor=\"start\" stroke=\"none\">h₁</text><text x=\"97.8\" y=\"123.8\" text-anchor=\"start\" stroke=\"none\">h₂</text>","hints":["DEFG paralelkenar: karşılıklı kenarlar eşit. |EF| neye eşit, buradan |EC| ve |DC| ne olur?","Yardımcı çizgi eklendi: iki yükseklik. [AD] ile [DG] aynı doğru üzerinde olduğundan yükseklikler bu kenarlarla orantılı: h₂ / h₁ = 8 / 3.","|DC| = x + 3. Alanlar: (x + 3) · h₂ = 4 · x · h₁ ⇒ 8(x + 3) = 4 · 3 · x."],"sol":"|EF| = |DG| = 3 olduğundan |EC| = 3, |DC| = x + 3. İki paralelkenarın D’deki açısı aynı, yükseklikler |AD| ve |DG| ile orantılı. 8(x + 3) = 4 · 3 · x ⇒ 8x + 24 = 12x ⇒ 4x = 24 ⇒ x = 6 cm."}},"9":{"2":{"id":"h22","text":"D, ABC üçgeninin çevrel çemberinin merkezidir. [DE] ⊥ [BC], E ∈ [BC] ve A, E, D noktaları doğrusaldır. |DE| = 7 cm ve |AB| = 30 cm ise |BC| kaç cm’dir?","unit":" cm","ans":"48","options":["46","24","50","48"],"fig":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"Soru şekli\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linejoin=\"round\" style=\"color:var(--ink)\"><circle cx=\"150\" cy=\"129.4\" r=\"109.4\" fill=\"none\" stroke-width=\"1.6\" stroke-dasharray=\"4 4\" opacity=\"0.55\"/><polygon points=\"150,20 45,98.75 255,98.75\" fill=\"var(--fill)\"/><path d=\"M150,20 L150,129.375\"/><path d=\"M45,98.75 L150,129.375\"/><path d=\"M255,98.75 L150,129.375\"/><path d=\"M157.0,98.8 L157.0,105.8 L150.0,105.8\" stroke-width=\"1.5\"/><circle cx=\"150\" cy=\"129.375\" r=\"3\" fill=\"currentColor\" stroke=\"none\"/><text x=\"150\" y=\"13\" text-anchor=\"middle\" stroke=\"none\">A</text><text x=\"41\" y=\"102.75\" text-anchor=\"end\" stroke=\"none\">B</text><text x=\"259\" y=\"102.75\" text-anchor=\"start\" stroke=\"none\">C</text><text x=\"160\" y=\"93.75\" text-anchor=\"start\" stroke=\"none\">E</text><text x=\"150\" y=\"144.375\" text-anchor=\"middle\" stroke=\"none\">D</text><text x=\"144.4\" y=\"117.3\" text-anchor=\"middle\" stroke=\"none\" class=\"m\">7</text><text x=\"92.1\" y=\"55.4\" text-anchor=\"middle\" stroke=\"none\" class=\"m\">30</text></svg>","aux":"<path d=\"M150,20 L45,98.75\"/><text x=\"89.5\" y=\"126.0625\" text-anchor=\"end\" stroke=\"none\" fill=\"var(--pencil)\" font-size=\"9\">R</text>","hints":["Çevrel çemberin merkezi üç köşeye eşit uzaklıktadır: |DA| = |DB| = |DC| = R. Merkezden kirişe inen dikme kirişi ortalar.","Yardımcı çizgi eklendi: [DB] (yarıçap). DEB dik üçgeni: |BE|² = R² − 7². A, E, D doğrusal olduğundan |AE| = R − 7.","AEB dik üçgeninde Pisagor: |AB|² = |BE|² + |AE|² = (R² − 7²) + (R − 7)². Bu R için ikinci derece bir denklem."],"sol":"|DA| = |DB| = R. |AE| = R − 7, |BE|² = R² − 49. AEB: 900 = R² − 49 + (R − 7)² ⇒ 2R² − 14R − 900 = 0 ⇒ R² − 7R − 450 = 0 ⇒ R = 25. |BE|² = 625 − 49 = 576 ⇒ |BE| = 24, |BC| = 48 cm."}}};
 function buildDay(day) {
   return plan(day).map((id0, lvl) => {
+    if (FROZEN[day] && FROZEN[day][lvl]) return JSON.parse(JSON.stringify(FROZEN[day][lvl]));
     // "m32@6" = m32 şablonu, 6. günün sayılarıyla (saklanan soruyu başka güne taşımak için)
     const [id, sd] = ((OVERRIDE[day] && OVERRIDE[day][lvl]) || id0).split("@");
     const [sdd, sdl] = (sd || "").split("."), r = mul((sdd ? +sdd : day) * 7919 + (sdl ? +sdl : lvl) * 104729);
@@ -1758,10 +1771,10 @@ const buildToday = () => buildDay(dayNum);
 const Q = buildToday();
 
 // ---------- Kayıt (tarayıcıda) ----------
-const KEY = "pergel:" + (PREVIEW ? "onizleme" + dayNum : dateKey), SKEY = "pergel:seri";
+const KEY = "pergel:" + (PREVIEW ? "onizleme" + dayNum : ARCH ? "arsiv" + dayNum : dateKey), SKEY = "pergel:seri";
 const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { quotaWarn(); } };
-let S = load(KEY, null) || { st: [null, null, null], hints: [0, 0, 0], bad: [[], [], []] };
+let S = load(KEY, null) || (ARCH ? load("pergel:" + dayKey(ARCH), null) : null) || { st: [null, null, null], hints: [0, 0, 0], bad: [[], [], []] };
 S.ink = S.ink || [[], [], []];
 S.pg = S.pg || [0, 1, 2].map(() => [{ ink: [], t: "" }]);
 S.pi = S.pi || [0, 0, 0];
@@ -1777,7 +1790,7 @@ let streak = load(SKEY, { last: "", count: 0 });
 const yest = new Date(now); yest.setDate(yest.getDate() - 1);
 const yKey = `${yest.getFullYear()}-${pad(yest.getMonth() + 1)}-${pad(yest.getDate())}`;
 // Seri (Wordle gibi, kişisel): siteye gelinen ardışık günler. İlk gelişte 1, ertesi gün +1, bir gün atlanırsa yeniden 1.
-if (!PREVIEW && streak.last !== dateKey) { streak = { last: dateKey, count: streak.last === yKey ? streak.count + 1 : 1 }; save(SKEY, streak); }
+if (!PREVIEW && !ARCH && streak.last !== dateKey) { streak = { last: dateKey, count: streak.last === yKey ? streak.count + 1 : 1 }; save(SKEY, streak); }
 let cur = Math.max(0, S.st.findIndex(s => !s));
 
 // ---------- Ekran ----------
@@ -1824,18 +1837,18 @@ function resultModal() {
   const e = { ok0: "✅", ok1: "💡", fail: "❌" }, sec = S.sec.reduce((a, b) => a + (b || 0), 0), hn = S.hints.reduce((a, b) => a + b, 0), ok = S.st.filter(s => s && s !== "fail").length;
   const o = document.createElement("div"); o.className = "ad"; o.id = "resModal";
   o.innerHTML = `<div class="adc res" role="dialog" aria-label="Bugünün sonucu"><button class="x" id="resX" aria-label="Kapat">✕</button>
-    <b>${ok === 3 ? "Tebrikler, üçü de tamam!" : ok ? "Bugünlük bu kadar!" : "Yarın yeni sorular var!"}</b>
-    <div class="big">${total()} puan</div><div class="note" style="margin:0">Pergel #${dayNum}</div>
+    <b>${ok === 3 ? "Tebrikler, üçü de tamam!" : ARCH ? "Arşiv günü tamamlandı" : ok ? "Bugünlük bu kadar!" : "Yarın yeni sorular var!"}</b>
+    <div class="big">${total()} puan</div><div class="note" style="margin:0">${ARCH ? "Arşiv · " : ""}Pergel #${dayNum}${ARCH ? " · " + dayDate(dayNum) : ""}</div>
     <div class="lv">${S.st.map((s, i) => `<span>${ICO[i]}${e[s] || ""}</span>`).join("")}</div>
-    <div class="st"><span>⏱ ${mmss(sec)}</span><span>💡 ${hn}</span><span>🔥 ${streak.count}</span></div>
-    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn main" id="resCopy">${T.share}</button></div>
-    <div class="nx">Yeni sorular: <b id="resNext"></b></div></div>`;
+    <div class="st"><span>⏱ ${mmss(sec)}</span><span>💡 ${hn}</span>${ARCH ? "" : `<span>🔥 ${streak.count}</span>`}</div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">${ARCH ? `<button class="btn main" id="arsBtn">📚 Arşive dön</button><a class="btn ghost" href="./" style="text-decoration:none">Bugünün soruları</a>` : `<button class="btn main" id="resCopy">${T.share}</button><button class="btn ghost" id="arsBtn">📚 Arşiv</button>`}</div>
+    ${ARCH ? `<div class="nx">Arşiv puanı seriye ve günlük puana sayılmaz.</div>` : `<div class="nx">Yeni sorular: <b id="resNext"></b></div>`}</div>`;
   document.body.appendChild(o);
   const tick = () => { const n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1), d = Math.max(0, Math.floor((m - n) / 1000)), el = document.getElementById("resNext"); if (el) el.textContent = `${pad(Math.floor(d / 3600))}:${pad(Math.floor(d / 60) % 60)}:${pad(d % 60)}`; };
   tick(); clearInterval(resTimer); resTimer = setInterval(tick, 1000);
   const close = () => { clearInterval(resTimer); o.remove(); };
   o.addEventListener("click", ev => { if (ev.target === o || ev.target.id === "resX") close(); });
-  o.querySelector("#resCopy").onclick = ev => { const b = ev.currentTarget, done = () => { b.textContent = T.copied; }; try { navigator.clipboard.writeText(shareText()).then(done, done); } catch (er) { done(); } };
+  if (!ARCH) o.querySelector("#resCopy").onclick = ev => { const b = ev.currentTarget, done = () => { b.textContent = T.copied; }; try { navigator.clipboard.writeText(shareText()).then(done, done); } catch (er) { done(); } };
 }
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const paths = list => list.map(s => `<path d="${s.d}" style="${SS};stroke:${PC[s.c]}"/>`).join("");
@@ -1855,7 +1868,8 @@ function padHtml() {
 }
 function render(f) {
   document.body.classList.toggle("penon", !!pen); // kalem açıkken hızlı çizimde sayfa yazıları seçilmesin (iPad)
-  $("meta").innerHTML = `#${dayNum}${PREVIEW ? " · önizleme" : " · " + dateKey.split("-").reverse().join(".")}<br>🔥 ${T.streak}: ${streak.count} ${badge(streak.count)}<br>⭐ ${total()} puan`;
+  $("meta").innerHTML = ARCH ? `📚 Arşiv #${dayNum} · ${dayDate(dayNum)}<br>⭐ ${total()} puan <small>(sayılmaz)</small><br><a href="./" class="lnk">← Bugünün soruları</a> · <button class="lnk" id="arsBtn">Arşiv</button>`
+    : `#${dayNum}${PREVIEW ? " · önizleme" : " · " + dateKey.split("-").reverse().join(".")}<br>🔥 ${T.streak}: ${streak.count} ${badge(streak.count)}<br>⭐ ${total()} puan${todayNum > 1 ? `<br><button class="lnk" id="arsBtn">📚 Arşiv</button>` : ""}`;
   $("tabs").innerHTML = Q.map((q, i) => `<button class="tab" role="tab" aria-selected="${i === cur}" data-i="${i}">${ICO[i]}${T.levels[i]}<small>${{ ok0: "✅", ok1: "💡", fail: "❌" }[S.st[i]] || "&nbsp;"}</small></button>`).join("");
   const q = Q[cur], done = !!S.st[cur], h = S.hints[cur];
   $("card").innerHTML = `
@@ -1913,6 +1927,8 @@ document.addEventListener("click", ev => {
   else if (t.id === "hintBtn") { const go = () => { S.hints[cur] = Math.min(3, S.hints[cur] + 1); save(KEY, S); render(); }; if (!ADS_ON || S.hints[cur] === 0) go(); else playAd(go); }
   else if (t.id === "giveBtn") { markSolved(cur, "fail"); render(); }
   else if (t.id === "resBtn") resultModal();
+  else if (t.id === "arsBtn") { const m = document.getElementById("resModal"); if (m) { clearInterval(resTimer); m.remove(); } archList(); }
+  else if (t.id === "arsX") { const m = document.getElementById("arsModal"); if (m) m.remove(); }
   else if (t.id === "nextQ") { const nx = nextOpen(); if (nx >= 0) { cur = nx; render(); window.scrollTo({ top: 0, behavior: "smooth" }); } }
   else if (t.id === "shareBtn") {
     const done = () => { t.textContent = T.copied; };
@@ -2051,12 +2067,22 @@ document.addEventListener("pointercancel", cancelStroke);
 const noScroll = ev => { if (pen && ev.touches.length === 1 && ev.target.closest && ev.target.closest("svg.ink")) ev.preventDefault(); };
 document.addEventListener("touchstart", noScroll, { passive: false });
 document.addEventListener("touchmove", noScroll, { passive: false });
-document.addEventListener("keydown", ev => { if (ev.key === "Escape") { const m = document.getElementById("resModal"); if (m) { clearInterval(resTimer); m.remove(); return; } if (big) { big = false; render(); } } });
+document.addEventListener("keydown", ev => { if (ev.key === "Escape") { const a = document.getElementById("arsModal"); if (a) { a.remove(); return; } const m = document.getElementById("resModal"); if (m) { clearInterval(resTimer); m.remove(); return; } if (big) { big = false; render(); } } });
 setInterval(() => { if (document.hidden || S.st[cur] || document.querySelector(".ad")) return; S.sec[cur] = (S.sec[cur] || 0) + 1; if (S.sec[cur] % 5 === 0) save(KEY, S); const e = $("tm"); if (e) e.textContent = "⏱ " + mmss(S.sec[cur]); }, 1000);
 document.addEventListener("keydown", ev => { if (ev.key === "Enter" && ev.target.id === "ansIn") $("ansBtn").click(); });
 document.addEventListener("input", ev => { if (ev.target.id === "txt") { page().t = ev.target.value; save(KEY, S); } });
 document.addEventListener("mousedown", ev => { if (ev.target.closest && ev.target.closest(".sym")) ev.preventDefault(); });
 function quotaWarn() { if (window.__qs) return; window.__qs = 1; const t = document.createElement("div"); t.className = "fixtoast"; t.textContent = "Tarayıcı depolaması dolu: son çizimler kaydedilmeyebilir."; document.body.appendChild(t); setTimeout(() => t.remove(), 6000); }
+// Arşiv listesi: bugünden önceki günler, en yeni üstte. Oynanan günlerin sonucu yanında görünür.
+function archList() {
+  if (document.getElementById("arsModal")) return;
+  const e = { ok0: "✅", ok1: "💡", fail: "❌" }, st = n => { const s = load("pergel:arsiv" + n, null) || load("pergel:" + dayKey(n), null); return s && s.st && s.st.some(Boolean) ? s.st.map(x => e[x] || "▫️").join("") : ""; };
+  let rows = ""; for (let n = todayNum - 1; n >= 1; n--) rows += `<a class="arow${n === ARCH ? " on" : ""}" href="#arsiv${n}"><b>#${n}</b><span>${dayDate(n)}</span><span>${st(n)}</span></a>`;
+  const o = document.createElement("div"); o.className = "ad"; o.id = "arsModal";
+  o.innerHTML = `<div class="adc res" role="dialog" aria-label="Arşiv"><button class="x" id="arsX" aria-label="Kapat">✕</button><b>📚 Arşiv</b><div class="note" style="margin:4px 0 10px">Geçmiş günlerin soruları. Burada çözdüklerin seriye ve günlük puana sayılmaz.</div><div class="alist">${rows || "Arşiv yarın açılıyor."}</div></div>`;
+  document.body.appendChild(o);
+  o.addEventListener("click", ev => { if (ev.target === o) o.remove(); });
+}
 function howTo() {
   const o = document.createElement("div"); o.className = "ad";
   o.innerHTML = `<div class="adc" style="text-align:left"><b>Nasıl oynanır?</b><ul style="padding-left:18px;margin:10px 0;line-height:1.5"><li>Her gün üç soru: kolay, orta, zor. Herkese aynı sorular gelir.</li><li>Dört şıktan birini seç. Yanlış şık elenir; yanlış denemeden sonra doğruyu bulsan da puanın çok düşer.</li><li>İlk denemede doğru bilirsen hız bonusu kazanırsın: ne kadar hızlıysan o kadar çok.</li><li>Zorlanırsan üç ipucu var. İkinci ipucunda şekle yardımcı çizgi gelir. Her ipucu puanı biraz azaltır.</li><li>Siteye her gün geldikçe serin bir artar. Bir gün atlarsan seri 1’den yeniden başlar.</li><li>Şeklin üstüne ve alttaki sayfalara çizebilir, yazabilirsin. Düz çizgi ve şekillerin düzelmesini istemezsen “Düzeltme”yi kapat.</li></ul><button class="btn main" id="howOk">Anladım</button></div>`;
@@ -2067,7 +2093,7 @@ if (!load("pergel:seen", false)) howTo(); else if (S.st.every(Boolean)) setTimeo
 window.addEventListener("hashchange", () => location.reload());
 // Sayfa açık kalırsa ya da telefon sekmeyi önbellekten geri getirirse (iPhone Safari), yerel gün değişince yeni soruları yükle
 const dayChanged = () => { const n = new Date(); return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) !== Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()); };
-const reloadIfNewDay = () => { if (!hashDay && dayChanged()) location.reload(); };
+const reloadIfNewDay = () => { if (!hashDay && !ARCH && dayChanged()) location.reload(); };
 document.addEventListener("visibilitychange", () => { if (!document.hidden) reloadIfNewDay(); });
 window.addEventListener("pageshow", reloadIfNewDay);
 window.addEventListener("focus", reloadIfNewDay);
