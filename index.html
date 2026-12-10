@@ -33,6 +33,7 @@ background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradien
 main{max-width:720px;margin:0 auto;padding:20px 16px 48px}
 header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:18px}
 h1{font-size:2.4rem;font-weight:800;margin:0;letter-spacing:-.02em;line-height:1}
+.lsw{color:var(--soft);font-size:.8rem;line-height:28px;margin-top:4.6px;letter-spacing:.04em}.lsw button{background:none;border:0;padding:0 3px;font:inherit;color:inherit;cursor:pointer}.lsw button:first-child{padding-left:0}.lsw button[aria-pressed="true"]{color:var(--ink);font-weight:700}
 .meta{color:var(--soft);font-size:.9rem;text-align:right;line-height:28px}
 h1 .bl{display:inline-block;width:0;height:0}
 .meta .lnk,.meta a.lnk{font-size:.9rem}
@@ -125,7 +126,7 @@ button:focus-visible{outline:3px solid var(--pencil);outline-offset:2px}
 <body>
 <main>
 <header>
-  <h1>Pergel<i class="bl"></i></h1>
+  <div class="brand"><h1>Pergel<i class="bl"></i></h1><div class="lsw" id="lsw"></div></div>
   <div class="meta" id="meta"></div>
 </header>
 <div class="tabs" id="tabs" role="tablist"></div>
@@ -2046,6 +2047,7 @@ document.addEventListener("click", ev => {
   else if (t.dataset.ins) { const ta = $("txt"); if (ta && kb) { const a = ta.selectionStart, b = ta.selectionEnd, c = a + t.dataset.ins.length; ta.value = ta.value.slice(0, a) + t.dataset.ins + ta.value.slice(b); ta.setSelectionRange(c, c); ta.focus(); page().t = ta.value; save(KEY, S); } }
   else if (t.dataset.c) { penColor = t.dataset.c; pen = true; kb = false; eras = false; render(); }
   else if (t.id === "howBtn") howTo();
+  else if (t.dataset.setlang) { if (t.dataset.setlang !== LANG) { try { localStorage.setItem("pergel:lang", JSON.stringify(t.dataset.setlang)); } catch (e) {} location.reload(); } }
   else if (t.id === "langBtn") { try { localStorage.setItem("pergel:lang", JSON.stringify(LANG === "tr" ? "en" : "tr")); } catch (e) {} location.reload(); }
   else if (t.id === "fixBtn") { fixOn = !fixOn; save(FK, fixOn); render(); }
   else if (t.id === "origBtn") { if (lastCorr && lastCorr.s.orig) { const { el, list, s } = lastCorr; s.d = s.orig; s.ends = s.oends; delete s.orig; delete s.kind; if (el.isConnected) el.innerHTML = paths(list); else render(); save(KEY, S); } const ft = $("fixToast"); if (ft) ft.hidden = true; }
@@ -2228,6 +2230,7 @@ window.addEventListener("focus", reloadIfNewDay);
 setInterval(reloadIfNewDay, 30000);
 // Sabit sayfa metinleri (başlık, açıklama, alt bilgi) ve dil düğmesi
 (function staticLang() {
+  const lw = document.getElementById("lsw"); if (lw) lw.innerHTML = EN_READY ? ["tr", "en"].map(l => `<button data-setlang="${l}" aria-pressed="${LANG === l}" lang="${l}">${l.toUpperCase()}</button>`).join("·") : "";
   document.documentElement.lang = LANG;
   if (LANG === "en") {
     document.title = "Pergel · Daily geometry puzzle";
