@@ -132,7 +132,7 @@ button:focus-visible{outline:3px solid var(--pencil);outline-offset:2px}
 <section class="card" id="card" aria-live="polite"></section>
 <div class="share" id="share"></div>
 <p class="note">Her gün gel, serini sürdür.</p>
-<section class="about"><h2>Pergel nedir?</h2><p>Pergel, her gün herkese aynı 3 geometri sorusunu soran ücretsiz bir günlük geometri bulmacasıdır. Kolay, orta ve zor seviyede açı, üçgen, çokgen, çember ve analitik geometri soruları; her soruda 3 ipucu ve adım adım çözüm var. Üyelik gerekmez.</p></section>
+<section class="about"><h2>Pergel nedir?</h2><p>Her gün herkese aynı üç geometri sorusu. Şeklin üstüne çiz, düşün, çöz. Takılırsan üç ipucu, sonunda adım adım çözüm. Ücretsiz, üyelik yok.</p></section>
 <footer class="foot"><button class="lnk" id="howBtn">Nasıl oynanır?</button> · <a href="gizlilik.html" style="color:inherit">Gizlilik</a> · © 2026 Pergel</footer>
 </main>
 
@@ -2233,7 +2233,7 @@ setInterval(reloadIfNewDay, 30000);
     document.title = "Pergel · Daily geometry puzzle";
     const md = document.querySelector('meta[name="description"]'); if (md) md.content = "Pergel: the same 3 geometry puzzles for everyone, every day. Easy, medium and hard; triangles, circles, polygons and coordinate geometry. Free, no sign-up, with hints and solutions.";
     const nt = document.querySelector("main > p.note"); if (nt) nt.textContent = "Come back every day and keep your streak.";
-    const ab = document.querySelector("section.about"); if (ab) ab.innerHTML = "<h2>What is Pergel?</h2><p>Pergel is a free daily geometry puzzle that gives everyone the same 3 geometry questions each day. Easy, medium and hard questions on angles, triangles, polygons, circles and coordinate geometry; every question has 3 hints and a step-by-step solution. No sign-up needed.</p>";
+    const ab = document.querySelector("section.about"); if (ab) ab.innerHTML = "<h2>What is Pergel?</h2><p>Three geometry puzzles a day, the same for everyone. Sketch on the figure, think, solve. Stuck? Three hints, then a step-by-step solution. Free, no sign-up.</p>";
   }
   const ft = document.querySelector("footer.foot");
   if (ft) ft.innerHTML = `<button class="lnk" id="howBtn">${L("Nasıl oynanır?", "How to play")}</button> · <a href="gizlilik.html${L("", "#en")}" style="color:inherit">${L("Gizlilik", "Privacy")}</a>${EN_READY ? ` · <button class="lnk" id="langBtn" aria-label="${L("Dili değiştir", "Change language")}">${LANG === "tr" ? "<b>TR</b> | EN" : "TR | <b>EN</b>"}</button>` : ""} · © 2026 Pergel`;
