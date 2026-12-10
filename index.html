@@ -139,9 +139,10 @@ button:focus-visible{outline:3px solid var(--pencil);outline-offset:2px}
 <script>
 // ---------- Metinler (ileride İngilizce eklemek için buradan çevrilir) ----------
 // ---------- Dil (TR / EN) ----------
-// İngilizce tüm şablonlar çevrilene kadar kapalı: EN_READY = false iken yalnızca test anahtarıyla (localStorage "pergel:langtest" = "en") açılır.
-const EN_READY = false;
-const LANG = (() => { if (typeof PERGEL_LANG === "string") return PERGEL_LANG; try { if (!EN_READY) return localStorage.getItem("pergel:langtest") === "en" ? "en" : "tr"; const s = JSON.parse(localStorage.getItem("pergel:lang") || "null"); if (s === "tr" || s === "en") return s; } catch (e) {} return typeof navigator !== "undefined" && !/^tr\b/i.test(navigator.language || "") ? "en" : "tr"; })();
+// EN_READY = false yapılırsa İngilizce kapanır (yalnızca test anahtarıyla: localStorage "pergel:langtest" = "en").
+const EN_READY = true;
+const LANG = (() => { if (typeof PERGEL_LANG === "string") return PERGEL_LANG; try { if (!EN_READY) return localStorage.getItem("pergel:langtest") === "en" ? "en" : "tr"; const s = JSON.parse(localStorage.getItem("pergel:lang") || "null"); if (s === "tr" || s === "en") return s; } catch (e) {} // Türkiye'den girenler Türkçe: tarayıcı dillerinden biri Türkçeyse ya da saat dilimi İstanbul ise TR, değilse EN
+  try { const ls = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""]); if (ls.some(l => /^tr\b/i.test(l)) || Intl.DateTimeFormat().resolvedOptions().timeZone === "Europe/Istanbul") return "tr"; return "en"; } catch (e) { return "tr"; } })();
 const L = (tr, en) => LANG === "en" ? en : tr;
 const TL = L; // şablonlarda yerel "L" değişkeniyle çakışmasın diye
 const T = {
@@ -1853,7 +1854,7 @@ G.h27 = function (r) {
   const pts = [[0, a], [0, 0], [a, 0], [a, a], [a + b, 0], [a + b, b], [a, b]].map(mm), [A, B, C, D, E, F, Gq] = fitPts(pts, 250, 150);
   const fig = svg(`<polygon points="${B} ${D} ${F}" fill="var(--fill)" stroke-width="2"/><polygon points="${A} ${B} ${C} ${D}" fill="none"/><polygon points="${C} ${E} ${F} ${Gq}" fill="none"/>` +
     lbl(A, D, "A", 10) + tx(B[0], B[1] + 16, "B") + tx(C[0], C[1] + 16, "C") + lbl(D, B, "D", 10) + tx(E[0], E[1] + 16, "E") + lbl(F, C, "F", 10) + lbl(Gq, E, "G", 10) + hug(mid(B, C), [0, 1], a) + hug(mid(C, E), [0, 1], "?"));
-  return { text: TL(`ABCD ve CEFG birer karedir; B, C, E noktaları doğrusaldır. |BC| = ${a} cm ise BDF üçgeninin alanı kaç cm²’dir? (Küçük ya da büyük, CEFG karesinin kenarı verilmemiştir.)`, `ABCD and CEFG are squares; B, C, E are collinear. If |BC| = ${a} cm, what is the area of triangle BDF in cm²? (The side of square CEFG is not given; it may be smaller or larger.)`), unit: " cm²", ans,
+  return { text: TL(`ABCD ve CEFG birer karedir; B, C, E noktaları doğrusaldır. |BC| = ${a} cm ise BDF üçgeninin alanı kaç cm²’dir?`, `ABCD and CEFG are squares; B, C, E are collinear. If |BC| = ${a} cm, what is the area of triangle BDF in cm²?`), unit: " cm²", ans,
     wrong: [a * a, a * a / 4, a * a * 3 / 4, a * a / 2 + a].filter(w => w !== ans), fig, aux: `<path d="M${C[0]},${C[1]} L${F[0]},${F[1]}" stroke-dasharray="5 4" stroke-width="1.6"/>`,
     hints: TL([`Cevap CEFG’nin büyüklüğüne bağlı olamaz; yoksa soru eksik olurdu. Küçük kareyi istediğin gibi büyütüp küçült.`, `Yardımcı çizgi eklendi: [CF]. [BD] ve [CF] karelerin köşegenleri, ikisi de tabanla 45° yapar, yani [BD] ∥ [CF].`, `Tabanı [BD] olan BDF ile BDC üçgenlerinin yükseklikleri eşittir (F ve C, BD’ye paralel aynı doğru üzerinde). A(BDF) = A(BDC).`], [`The answer can’t depend on the size of CEFG; otherwise the question would be missing data. Imagine growing or shrinking that square.`, `Helper line added: [CF]. [BD] and [CF] are diagonals of the squares; both make 45° with the base, so [BD] ∥ [CF].`, `Triangles BDF and BDC on base [BD] have equal heights (F and C lie on a line parallel to BD). A(BDF) = A(BDC).`]),
     sol: TL(`[BD] ve [CF] karelerin köşegenleridir; ikisi de BE doğrusuyla 45° yapar ⇒ [BD] ∥ [CF]. Paralel doğrular arasında aynı tabana (BD) sahip üçgenlerin alanları eşittir: A(BDF) = A(BDC) = ${a} · ${a} / 2 = ${ans} cm². Küçük karenin kenarı hiç gerekmez.` , `[BD] and [CF] are diagonals of the squares; both make 45° with line BE ⇒ [BD] ∥ [CF]. Triangles on the same base (BD) between parallel lines have equal areas: A(BDF) = A(BDC) = ${a} · ${a} / 2 = ${ans} cm². The side of the other square is not needed at all.`)};
@@ -2235,7 +2236,7 @@ setInterval(reloadIfNewDay, 30000);
     const ab = document.querySelector("section.about"); if (ab) ab.innerHTML = "<h2>What is Pergel?</h2><p>Pergel is a free daily geometry puzzle that gives everyone the same 3 geometry questions each day. Easy, medium and hard questions on angles, triangles, polygons, circles and coordinate geometry; every question has 3 hints and a step-by-step solution. No sign-up needed.</p>";
   }
   const ft = document.querySelector("footer.foot");
-  if (ft) ft.innerHTML = `<button class="lnk" id="howBtn">${L("Nasıl oynanır?", "How to play")}</button> · <a href="gizlilik.html" style="color:inherit">${L("Gizlilik", "Privacy")}</a>${EN_READY ? ` · <button class="lnk" id="langBtn" aria-label="${L("Dili değiştir", "Change language")}">${LANG === "tr" ? "<b>TR</b> | EN" : "TR | <b>EN</b>"}</button>` : ""} · © 2026 Pergel`;
+  if (ft) ft.innerHTML = `<button class="lnk" id="howBtn">${L("Nasıl oynanır?", "How to play")}</button> · <a href="gizlilik.html${L("", "#en")}" style="color:inherit">${L("Gizlilik", "Privacy")}</a>${EN_READY ? ` · <button class="lnk" id="langBtn" aria-label="${L("Dili değiştir", "Change language")}">${LANG === "tr" ? "<b>TR</b> | EN" : "TR | <b>EN</b>"}</button>` : ""} · © 2026 Pergel`;
 })();
 render();
 // Kareli kâğıdı başlığa hizala: "Pergel" ve sağdaki satırlar çizgilerin üstüne otursun, sol kenar dikey çizgiye denk gelsin
