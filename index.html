@@ -4,11 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pergel · Günlük geometri sorusu</title>
-<meta name="description" content="Pergel: her gün herkese aynı 3 günlük geometri sorusu. Kolay, orta ve zor; üçgen, çember, çokgen ve analitik geometri. Ücretsiz, üyeliksiz, ipuçlu ve çözümlü.">
+<meta name="description" content="Her gün herkese aynı üç geometri sorusu: kolay, orta, zor. Şeklin üstüne çiz, düşün, çöz; takılırsan ipucu, sonunda adım adım çözüm. Ücretsiz, üyelik yok.">
 <link rel="canonical" href="https://heypergel.com/">
 <meta name="theme-color" content="#17284a">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pergel">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Pergel">
 <meta property="og:locale" content="tr_TR">
@@ -52,11 +57,11 @@ h1 .bl{display:inline-block;width:0;height:0}
 .fig svg.ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .fig.draw svg.ink{pointer-events:auto;cursor:crosshair;touch-action:none}
 body.penon{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.pad{position:relative;overflow:hidden;border:1px dashed var(--line);border-radius:4px 4px 0 0;background-color:var(--card);background-image:linear-gradient(var(--grid) 1px,transparent 1px);background-size:100% 30px;height:260px;min-height:160px}
+.pad{position:relative;overflow:hidden;border:1px dashed var(--line);border-radius:4px 4px 0 0;background-color:var(--card);background-image:linear-gradient(var(--grid) 1px,transparent 1px);background-size:100% 28px;height:112px;min-height:84px}
 .grip{display:flex;align-items:center;justify-content:center;gap:6px;height:26px;margin-bottom:12px;border:1px dashed var(--line);border-top:0;border-radius:0 0 4px 4px;background:var(--bg);color:var(--soft);font-size:.8rem;cursor:ns-resize;touch-action:none;-webkit-user-select:none;user-select:none}
 .work{margin-bottom:12px}
 @media (orientation:landscape) and (max-height:600px) and (min-width:560px){.work{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}.work .fig{margin-bottom:0;position:sticky;top:0;z-index:2}.work .padbar{margin-top:0}}
-.pad textarea{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;color:var(--ink);font:inherit;font-size:1.15rem;line-height:30px;padding:0 12px;resize:none;outline:none;pointer-events:none}
+.pad textarea{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;color:var(--ink);font:inherit;font-size:1.15rem;line-height:28px;padding:0 12px;resize:none;outline:none;pointer-events:none}
 .pad.kb textarea{pointer-events:auto}
 .pad svg.ink{position:absolute;top:0;left:0;width:100%;height:auto;aspect-ratio:4/5;min-height:100%;pointer-events:none}
 .pad.draw svg.ink{pointer-events:auto;cursor:crosshair;touch-action:none}
@@ -102,9 +107,12 @@ button:focus-visible{outline:3px solid var(--pencil);outline-offset:2px}
 .adl{font-size:.8em;font-weight:400}
 .fixtoast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;background:var(--card);border:2px solid var(--ink);border-radius:4px;padding:6px 10px;display:flex;gap:10px;align-items:center;font-size:.9rem}
 .fixtoast button{font:inherit;cursor:pointer;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px;padding:4px 8px}
-.foot{text-align:center;color:var(--soft);font-size:.85rem;margin:18px 0}
-.about{color:var(--soft);font-size:.82rem;line-height:1.5;text-align:center;max-width:520px;margin:22px auto 0}
-.about h2{font-size:.9rem;margin:0 0 4px}
+.foot{text-align:center;color:var(--soft);font-size:.85rem;line-height:28px;margin:28px 0}
+.about{color:var(--soft);font-size:.82rem;line-height:28px;text-align:center;max-width:520px;margin:28px auto 0}
+.about h2{font-size:.9rem;line-height:28px;margin:0}
+main > p.note{line-height:28px;margin-top:28px;margin-bottom:0}
+#cd{font-variant-numeric:tabular-nums;white-space:nowrap}
+.about p{margin:0}
 .lnk{background:none;border:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;padding:0}
 .tmr{float:right;color:var(--soft);font-size:.9rem;font-variant-numeric:tabular-nums;margin-left:8px}
 .ansrow{display:flex;gap:8px;align-items:center}
@@ -132,7 +140,7 @@ button:focus-visible{outline:3px solid var(--pencil);outline-offset:2px}
 <div class="tabs" id="tabs" role="tablist"></div>
 <section class="card" id="card" aria-live="polite"></section>
 <div class="share" id="share"></div>
-<p class="note">Her gün gel, serini sürdür.</p>
+<p class="note">Her gün gel, serini sürdür.<span id="cd"></span></p>
 <section class="about"><h2>Pergel nedir?</h2><p>Her gün herkese aynı üç geometri sorusu. Şeklin üstüne çiz, düşün, çöz. Takılırsan üç ipucu, sonunda adım adım çözüm. Ücretsiz, üyelik yok.</p></section>
 <footer class="foot"><button class="lnk" id="howBtn">Nasıl oynanır?</button> · <a href="gizlilik.html" style="color:inherit">Gizlilik</a> · © 2026 Pergel</footer>
 </main>
@@ -817,11 +825,11 @@ function tanFig(R, r0, d, ic) {
 const twoTan = (ic) => function (r) {
   const L3 = ic ? [[3, 4, 5], [4, 3, 5], [5, 12, 13], [6, 8, 10], [8, 6, 10], [12, 5, 13], [8, 15, 17], [9, 12, 15], [12, 9, 15]] : [[5, 12, 13], [6, 8, 10], [9, 12, 15], [8, 15, 17], [12, 16, 20], [7, 24, 25]];
   const [p, L, d] = L3[ri(r, 0, L3.length - 1)], v = ri(r, 0, 1);
-  let R0, r0; if (ic) { R0 = ri(r, Math.ceil(p / 2), p - 1); r0 = p - R0; } else { r0 = ri(r, 1, Math.max(1, Math.floor((d - p - 1) / 2))); R0 = r0 + p; }
+  let R0, r0; if (ic) { R0 = ri(r, Math.ceil(p / 2), p - Math.ceil(p / 3)); r0 = p - R0; } else { r0 = ri(r, 1, Math.max(1, Math.floor((d - p - 1) / 2))); R0 = r0 + p; }
   const F = tanFig(R0, r0, d, ic), nm = ic ? TL("iç", "internal") : TL("dış", "external"), fm = ic ? `(${R0} + ${r0})` : `(${R0} − ${r0})`;
   return { text: TL(v ? `O₁ ve O₂ merkezli çemberlerin yarıçapları ${R0} cm ve ${r0} cm’dir. [AB] ortak ${nm} teğet ve |AB| = ${L} cm ise |O₁O₂| kaç cm’dir?` : `O₁ ve O₂ merkezli çemberlerin yarıçapları ${R0} cm ve ${r0} cm, merkezleri arasındaki uzaklık ${d} cm’dir. [AB] ortak ${nm} teğet olduğuna göre |AB| kaç cm’dir?`, v ? `Circles with centers O₁ and O₂ have radii ${R0} cm and ${r0} cm. [AB] is a common ${nm} tangent and |AB| = ${L} cm. What is |O₁O₂| in cm?` : `Circles with centers O₁ and O₂ have radii ${R0} cm and ${r0} cm, and the distance between their centers is ${d} cm. Given that [AB] is a common ${nm} tangent, what is |AB| in cm?`), unit: " cm", ans: v ? d : L,
     wrong: v ? [d + 1, d - 1, d + 2, L + p, R0 + r0 + L] : [L + 1, L - 1, L + 2, d - p, d],
-    fig: svg(CIRF(F.O1, F.R) + CIRF(F.O2, F.r) + seg(F.O1, F.O2) + seg(F.A, F.B) + seg(F.O1, F.A) + seg(F.O2, F.B) + dot(F.O1) + dot(F.O2) + dot(F.A) + dot(F.B) + tx(F.O1[0], F.O1[1] + 15, "O₁") + tx(F.O2[0], F.O2[1] + 15, "O₂") + lbl(F.A, F.O1, "A", 10) + lbl(F.B, F.O2, "B", 10) + sideLbl(F.O1, F.A, R0, -1, 8) + sideLbl(F.O2, F.B, r0, ic ? -1 : 1, 8) + tx((F.O1[0] + F.O2[0]) / 2 + (ic ? 18 : 0), 104 + 15, v ? "?" : d) + sideLbl(F.A, F.B, v ? L : "?", ic ? 1 : -1, 9)),
+    fig: svg(CIRF(F.O1, F.R) + CIRF(F.O2, F.r) + seg(F.O1, F.O2) + seg(F.A, F.B) + seg(F.O1, F.A) + seg(F.O2, F.B) + dot(F.O1) + dot(F.O2) + dot(F.A) + dot(F.B) + tx(F.O1[0], F.O1[1] + 15, "O₁") + (ic ? tx(F.O2[0] + 4, F.O2[1] - F.r - 7, "O₂") : tx(F.O2[0], F.O2[1] + 15, "O₂")) + lbl(F.A, F.O1, "A", 10) + lbl(F.B, F.O2, "B", 10) + sideLbl(F.O1, F.A, R0, -1, 8) + (ic && F.r < 20 ? tx(F.O2[0] + F.r + 5, F.O2[1] + 4, r0, "start") : sideLbl(F.O2, F.B, r0, ic ? -1 : 1, 8)) + tx((F.O1[0] + F.O2[0]) / 2 + (ic ? 18 : 0), 104 + 15, v ? "?" : d) + (ic && v ? "" : sideLbl(F.A, F.B, v ? L : "?", ic ? 1 : -1, 9))),
     aux: seg(F.O1, F.H) + seg(F.O2, F.H) + rmk(F.H, F.O1, F.O2, 8),
     hints: TL(["Teğet, değme noktasındaki yarıçapa diktir. O₁A ve O₂B, AB’ye dik.", `Yardımcı çizgi eklendi: AB’ye paralel çizgi bir dik üçgen oluşturur. Dik kenarlar |AB| ve ${ic ? "R + r" : "R − r"}, hipotenüs |O₁O₂|.`, v ? `|O₁O₂|² = ${L}² + ${fm}².` : `|AB|² = ${d}² − ${fm}².`], ["A tangent is perpendicular to the radius at the point of tangency. O₁A and O₂B are perpendicular to AB.", `Helper line added: a line parallel to AB forms a right triangle. Its legs are |AB| and ${ic ? "R + r" : "R − r"}, its hypotenuse is |O₁O₂|.`, v ? `|O₁O₂|² = ${L}² + ${fm}².` : `|AB|² = ${d}² − ${fm}².`]),
     sol: TL(v ? `Oluşan dik üçgende dik kenarlar |AB| = ${L} ve ${fm} = ${p}. |O₁O₂|² = ${L}² + ${p}² = ${d * d}, |O₁O₂| = ${d} cm.` : `Oluşan dik üçgende hipotenüs |O₁O₂| = ${d}, bir dik kenar ${fm} = ${p}. |AB|² = ${d}² − ${p}² = ${L * L}, |AB| = ${L} cm.` , v ? `In the right triangle formed, the legs are |AB| = ${L} and ${fm} = ${p}. |O₁O₂|² = ${L}² + ${p}² = ${d * d}, |O₁O₂| = ${d} cm.` : `In the right triangle formed, the hypotenuse is |O₁O₂| = ${d} and one leg is ${fm} = ${p}. |AB|² = ${d}² − ${p}² = ${L * L}, |AB| = ${L} cm.`)};
@@ -1198,7 +1206,7 @@ const TAGS = {
   m25: "Çokgen",
   e20: "Doğruda açı", e21: "Doğruda açı", e22: "Paralellikte açı", e23: "Paralellikte açı", e24: "Doğruda açı", e25: "Çokgen", e26: "Çokgen", e27: "Çokgen", e28: "Pisagor|Kenarortay", e29: "Özel üçgen", e30: "Özel üçgen|Dörtgen", e31: "Analitik|Kenarortay", e32: "Dönüşüm", e33: "Analitik", e34: "Analitik",
   m26: "Paralellikte açı", m27: "Paralellikte açı", m28: "Çokgen", m29: "Pisagor", m30: "Pisagor|Dörtgen", m31: "Üçgen alanı", m32: "Analitik",
-  h14: "Analitik", h15: "Özel üçgen|Kenarortay", e42: "Özel üçgen|Dörtgen", m43: "Yamuk|İkizkenar", h26: "Yamuk|Pisagor", m44: "Çemberde iç/dış açı", h27: "Kare|Üçgen alanı", h28: "Benzerlik|Tales", e43: "Dörtgen|Pisagor", m45: "İkizkenar|Üçgende açı", h29: "Özel üçgen|Eşkenar", e44: "Açıortay|Benzerlik", m46: "Teğet çember|Çemberde yay", h30: "Çokgen|Altıgen", h31: "Dönüşüm|Kare", m33: "Çokgen|Özel üçgen", m34: "Üçgende açı|Paralellikte açı", h16: "Daire farkı", e35: "Çevrel çember|Üçgende açı", m35: "Analitik", h17: "Üçgende açı|İkizkenar", m36: "Öklit|Dörtgen", h18: "Benzerlik|Pisagor", e36: "Benzerlik|Dörtgen", m37: "Daire dilimi|Özel üçgen", h19: "Teğet çember|Pisagor", h20: "İç merkez|Dörtgen", e38: "Paralellikte açı|Çokgen", e39: "Paralellikte açı", e40: "Açıortay", m39: "Çember|Pisagor", m40: "İkizkenar|Benzerlik", e41: "Yamuk|Pisagor", m41: "Dörtgen|Alan oranı", h21: "İç merkez|Benzerlik", h22: "Çevrel çember|Pisagor", h23: "Çokgen|Çember açı", m42: "Çokgen|Üçgende açı", h24: "Kuvvet|Yarım çember", h25: "Açıortay|İç merkez", e37: "Paralellikte açı", m38: "Açıortay"
+  h14: "Analitik", h15: "Özel üçgen|Kenarortay", e42: "Özel üçgen|Dörtgen", m43: "Yamuk|İkizkenar", h26: "Yamuk|Pisagor", m44: "Çemberde iç/dış açı", h27: "Kare|Üçgen alanı", h28: "Benzerlik|Tales", e43: "Dörtgen|Pisagor", m45: "İkizkenar|Üçgende açı", h29: "Özel üçgen|Eşkenar", e44: "Açıortay|Benzerlik", m46: "Teğet çember|Çemberde yay", h30: "Çokgen|Altıgen", h31: "Dönüşüm|Kare", e45: "Analitik|Kenarortay", m47: "Eşlik|Üçgende açı", m48: "Yamuk|Orta taban", m33: "Çokgen|Özel üçgen", m34: "Üçgende açı|Paralellikte açı", h16: "Daire farkı", e35: "Çevrel çember|Üçgende açı", m35: "Analitik", h17: "Üçgende açı|İkizkenar", m36: "Öklit|Dörtgen", h18: "Benzerlik|Pisagor", e36: "Benzerlik|Dörtgen", m37: "Daire dilimi|Özel üçgen", h19: "Teğet çember|Pisagor", h20: "İç merkez|Dörtgen", e38: "Paralellikte açı|Çokgen", e39: "Paralellikte açı", e40: "Açıortay", m39: "Çember|Pisagor", m40: "İkizkenar|Benzerlik", e41: "Yamuk|Pisagor", m41: "Dörtgen|Alan oranı", h21: "İç merkez|Benzerlik", h22: "Çevrel çember|Pisagor", h23: "Çokgen|Çember açı", m42: "Çokgen|Üçgende açı", h24: "Kuvvet|Yarım çember", h25: "Açıortay|İç merkez", e37: "Paralellikte açı", m38: "Açıortay"
 };
 const tagsOf = id => (TAGS[id] || id).split("|");
 // Havuz dönemleri: yeni şablon eklenince yeni dönem İLERİ bir günden başlar, geçmiş ve bugünkü günler değişmez
@@ -2034,7 +2042,69 @@ G.h31 = function (r) {
     sol: TL(`BPC’yi B etrafında 90° döndürelim: C → A, P → P′. |BP′| = |BP| = ${b}, |AP′| = |CP| = ${c}, ∠PBP′ = 90° ⇒ |PP′| = ${b}√2, ∠BPP′ = 45°. APP′’de ${a * a} + ${2 * b * b} = ${c * c} ⇒ ∠APP′ = 90° ⇒ ∠APB = 135°. A’dan BP uzantısına dikme AH: ∠APH = 45° ⇒ |AH| = |PH| = ${a}/√2. |AB|² = |AH|² + (|BP| + |PH|)² = ${a * a}/2 + (${b} + ${a}/√2)² = ${a * a}/2 + ${b * b} + ${k}√2 + ${a * a}/2 = ${n1} + ${k}√2. A(ABCD) = |AB|² = ${n1} + ${k}√2 cm².`,
       `Rotate BPC by 90° about B: C → A, P → P′. |BP′| = |BP| = ${b}, |AP′| = |CP| = ${c}, ∠PBP′ = 90° ⇒ |PP′| = ${b}√2, ∠BPP′ = 45°. In APP′, ${a * a} + ${2 * b * b} = ${c * c} ⇒ ∠APP′ = 90° ⇒ ∠APB = 135°. Drop AH ⊥ line BP (on the extension): ∠APH = 45° ⇒ |AH| = |PH| = ${a}/√2. |AB|² = |AH|² + (|BP| + |PH|)² = ${a * a}/2 + (${b} + ${a}/√2)² = ${a * a}/2 + ${b * b} + ${k}√2 + ${a * a}/2 = ${n1} + ${k}√2. Area(ABCD) = |AB|² = ${n1} + ${k}√2 cm².`) };
 };
-const OVERRIDE = { 2: { 0: "e24", 1: "m33", 2: "h5" }, 4: { 1: "m34", 2: "h16" }, 5: { 0: "e35", 1: "m35", 2: "h17" }, 6: { 1: "m36", 2: "h18" }, 7: { 0: "e36", 1: "m37", 2: "h19" }, 8: { 0: "e37", 1: "m38", 2: "h20" }, 9: { 0: "e41", 1: "m41", 2: "h22@19" }, 10: { 0: "e40", 1: "m42@2", 2: "h21@9" }, 11: { 0: "e39", 1: "m22", 2: "h24@1" }, 12: { 0: "m11@12.1", 1: "h23@12.2", 2: "h25" }, 13: { 0: "e42", 1: "m43", 2: "h26" }, 14: { 1: "h27@14.2", 2: "h28" }, 15: { 0: "e43", 1: "m45", 2: "h29" }, 16: { 0: "e44", 1: "m46", 2: "h31" } };
+G.e45 = function (r) {
+  // Koordinat düzleminde ABC, A köşesinden çizilen kenarortayın uzunluğu: D = [BC]'nin orta noktası, |AD| Pisagor üçlüsü
+  const W = [[2, 1], [3, 1], [1, 3], [2, 3], [3, 2], [4, 1], [1, 2]], V = [[3, 4], [4, 3], [-3, 4], [-4, 3], [3, -4], [4, -3], [-3, -4], [-4, -3], [6, 8], [8, 6], [-6, 8], [8, -6]];
+  let A, B, C, D, v;
+  for (let i = 0; i < 400; i++) {
+    const w = W[ri(r, 0, W.length - 1)], sw = ri(r, 0, 1) ? 1 : -1; v = V[ri(r, 0, V.length - 1)]; D = [ri(r, 2, 8), ri(r, 3, 8)];
+    B = [D[0] - w[0], D[1] - sw * w[1]]; C = [D[0] + w[0], D[1] + sw * w[1]]; A = [D[0] + v[0], D[1] + v[1]];
+    const ok = [A, B, C].every(p => p[0] >= 1 && p[0] <= 9 && p[1] >= 2 && p[1] <= 9), det = (B[0] - A[0]) * (C[1] - A[1]) - (C[0] - A[0]) * (B[1] - A[1]);
+    if (ok && Math.abs(det) >= 12 && Math.hypot(A[0] - B[0], A[1] - B[1]) >= 4 && Math.hypot(A[0] - C[0], A[1] - C[1]) >= 4) break;
+    if (i === 399) { D = [5, 4]; B = [3, 3]; C = [7, 5]; v = [-3, 4]; A = [2, 8]; }
+  }
+  const ans = Math.hypot(v[0], v[1]), G0 = [(A[0] + B[0] + C[0]) / 3, (A[1] + B[1] + C[1]) / 3];
+  const P = q => [X(q[0]), Y(q[1])], lb = (n, q) => { const p = P(q), g = P(G0), d = [p[0] - g[0], p[1] - g[1]], l = Math.hypot(...d) || 1; const x = Math.min(250, Math.max(62, p[0] + d[0] / l * 10)), y = d[1] > 0 ? p[1] + 19 : p[1] - 10; return tx(x, y, `${n}(${q[0]},${q[1]})`); };
+  const fig = svg(`<polygon points="${[A, B, C].map(q => P(q).join(",")).join(" ")}" fill="var(--fill)"/>` + '<path d="M20,175 H285 M30,185 V12" stroke-width="1.5"/>' + tx(288, 172, "x", "start") + tx(36, 16, "y", "start") +
+    [A, B, C].map(q => `<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="4" fill="currentColor" stroke="none"/>`).join("") + lb("A", A) + lb("B", B) + lb("C", C));
+  const pd = P(D), pa = P(A);
+  return { text: TL(`Köşeleri A(${A[0]}, ${A[1]}), B(${B[0]}, ${B[1]}) ve C(${C[0]}, ${C[1]}) olan ABC üçgeninde A köşesinden çizilen kenarortayın uzunluğu kaç birimdir?`,
+      `In triangle ABC with vertices A(${A[0]}, ${A[1]}), B(${B[0]}, ${B[1]}) and C(${C[0]}, ${C[1]}), what is the length of the median from vertex A, in units?`), unit: TL(" birim", " units"), ans,
+    wrong: [ans + 1, ans - 1, ans + 2, ans * 2, ans + 3].filter(w => w > 0 && w !== ans), fig,
+    aux: `<path d="M${pa[0]},${pa[1]} L${pd[0]},${pd[1]}" stroke-dasharray="5 4" stroke-width="1.6"/><circle cx="${pd[0]}" cy="${pd[1]}" r="4" fill="var(--pencil)" stroke="none"/>` + tx(pd[0] + (v[0] > 0 ? -10 : 10), pd[1] + (v[1] > 0 ? 16 : -8), "D"),
+    hints: TL([`A’dan çizilen kenarortay, A’yı [BC]’nin orta noktasına bağlar.`, `Yardımcı nokta eklendi: D = ((${B[0]} + ${C[0]}) / 2, (${B[1]} + ${C[1]}) / 2) = (${D[0]}, ${D[1]}).`, `|AD| = √((${A[0]} − ${D[0]})² + (${A[1]} − ${D[1]})²).`],
+      [`The median from A joins A to the midpoint of [BC].`, `Helper point added: D = ((${B[0]} + ${C[0]}) / 2, (${B[1]} + ${C[1]}) / 2) = (${D[0]}, ${D[1]}).`, `|AD| = √((${A[0]} − ${D[0]})² + (${A[1]} − ${D[1]})²).`]),
+    sol: TL(`[BC]’nin orta noktası D = ((${B[0]} + ${C[0]}) / 2, (${B[1]} + ${C[1]}) / 2) = (${D[0]}, ${D[1]}). |AD|² = (${A[0]} − ${D[0]})² + (${A[1]} − ${D[1]})² = ${v[0] * v[0]} + ${v[1] * v[1]} = ${ans * ans} ⇒ |AD| = ${ans} birim.`,
+      `The midpoint of [BC] is D = ((${B[0]} + ${C[0]}) / 2, (${B[1]} + ${C[1]}) / 2) = (${D[0]}, ${D[1]}). |AD|² = (${A[0]} − ${D[0]})² + (${A[1]} − ${D[1]})² = ${v[0] * v[0]} + ${v[1] * v[1]} = ${ans * ans} ⇒ |AD| = ${ans} units.`) };
+};
+G.m47 = function (r) {
+  // ABCD kare, K: BA'nın A ötesinde uzantısı, M ∈ [BC], [KD] ⊥ [DM]. DAK ≅ DCM ⇒ |DK| = |DM| ⇒ ∠DKM = 45°. ∠AKD = β ⇒ ∠MKB = β − 45° ⇒ x = ∠KMB = 135° − β
+  const be = [58, 62, 64, 66, 68, 72][ri(r, 0, 5)], ans = 135 - be, R = Math.PI / 180, t = Math.tan((90 - be) * R);
+  const mi = ri(r, 0, 1), mm = Q => mi ? [-Q[0], Q[1]] : Q;
+  const [A, B, C, D, K, M] = fitPts([[0, 0], [1, 0], [1, 1], [0, 1], [-t, 0], [1, 1 - t]].map(mm), 240, 150);
+  const fig = svg(`<polygon points="${A} ${B} ${C} ${D}" fill="none"/>` + seg(K, A) + seg(K, D) + seg(D, M) + seg(K, M) + rmk(D, K, M, 9) +
+    lbl(A, C, "A", 10) + lbl(B, D, "B", 10) + lbl(C, A, "C", 10) + lbl(D, B, "D", 10) + lbl(K, M, "K", 10) + tx(M[0] + (mi ? -12 : 12), M[1] + 4, "M") +
+    angLbl(K, D, A, "", 22) + (() => { const u1 = unit(K, D), u2 = unit(K, M), w = [u1[0] + u2[0], u1[1] + u2[1]], l = Math.hypot(...w); return tx(K[0] + w[0] / l * 40, K[1] + w[1] / l * 40 + 4, `${be}°`); })() + angLbl(M, K, B, "x", 24));
+  return { text: TL(`ABCD bir karedir. K, [BA]’nın A tarafındaki uzantısında, M, [BC] üzerindedir ve [KD] ⊥ [DM]’dir. m(∠AKD) = ${be}° ise m(∠KMB) = x kaç derecedir?`,
+      `ABCD is a square. K is on the extension of [BA] beyond A, M is on [BC], and [KD] ⊥ [DM]. If m(∠AKD) = ${be}°, what is m(∠KMB) = x in degrees?`), unit: "°", ans,
+    wrong: [be - 45, 90 - be, be, 180 - be, 2 * (90 - be) + 45, ans + 10].filter(w => w > 0 && w !== ans), fig,
+    aux: "",
+    hints: TL([`DAK ve DCM dik üçgenlerini karşılaştır: |DA| = |DC| ve A ile C’deki açılar 90°.`, `∠ADK ve ∠CDM, ikisi de 90° − ∠ADM’dir; yani eşit. O hâlde DAK ≅ DCM ve |DK| = |DM|.`, `KDM ikizkenar dik üçgen: ∠DKM = 45°. Buradan ∠MKB = ${be}° − 45°; sonra KBM dik üçgeninde x.`],
+      [`Compare right triangles DAK and DCM: |DA| = |DC| and the angles at A and C are 90°.`, `∠ADK and ∠CDM both equal 90° − ∠ADM, so they are equal. Hence DAK ≅ DCM and |DK| = |DM|.`, `KDM is an isosceles right triangle: ∠DKM = 45°. So ∠MKB = ${be}° − 45°; then x in right triangle KBM.`]),
+    sol: TL(`∠KDM = 90° = ∠ADC ⇒ ∠ADK = ∠CDM. |DA| = |DC|, ∠DAK = ∠DCM = 90° ⇒ DAK ≅ DCM ⇒ |DK| = |DM|. KDM ikizkenar dik üçgen ⇒ ∠DKM = 45°. ∠MKB = ∠AKD − ∠DKM = ${be}° − 45° = ${be - 45}°. KBM üçgeninde ∠B = 90° ⇒ x = 90° − ${be - 45}° = ${ans}°.`,
+      `∠KDM = 90° = ∠ADC ⇒ ∠ADK = ∠CDM. |DA| = |DC|, ∠DAK = ∠DCM = 90° ⇒ DAK ≅ DCM ⇒ |DK| = |DM|. KDM is an isosceles right triangle ⇒ ∠DKM = 45°. ∠MKB = ∠AKD − ∠DKM = ${be}° − 45° = ${be - 45}°. In triangle KBM, ∠B = 90° ⇒ x = 90° − ${be - 45}° = ${ans}°.`) };
+};
+G.m48 = function (r) {
+  // ABCD yamuk, [AB] ∥ [DC] ∥ [KL], K ∈ [BC]; [DL], [AL] açıortay. LK doğrusu AD'yi N'de keser: |NL| = |ND| = |NA| ⇒ N orta nokta, NK orta taban ⇒ |KL| = (a + b)/2 − |AD|/2 ⇒ |AD| = a + b − 2x
+  const [a, b, x, h] = [[6, 16, 5, 9], [4, 14, 3, 9], [6, 18, 7, 8], [8, 18, 6, 12], [5, 15, 4, 9]][ri(r, 0, 4)];
+  const ad = a + b - 2 * x, ans = ad, dA = Math.sqrt(ad * ad - h * h);
+  const A0 = [0, 0], B0 = [b, 0], D0 = [dA, h], C0 = [dA + a, h], N0 = [dA / 2, h / 2], L0 = [dA / 2 + ad / 2, h / 2], K0 = [(b + dA + a) / 2, h / 2];
+  const mi = ri(r, 0, 1), mm = Q => mi ? [-Q[0], Q[1]] : Q;
+  const [A, B, C, D, N, L, K] = fitPts([A0, B0, C0, D0, N0, L0, K0].map(mm), 250, 140);
+  const fig = svg(`<polygon points="${A} ${B} ${C} ${D}" fill="none"/>` + seg(K, L) + seg(D, L) + seg(A, L) + dot(L) +
+    lbl(A, C, "A", 10) + lbl(B, D, "B", 10) + lbl(C, A, "C", 10) + lbl(D, B, "D", 10) + tx(K[0] + (mi ? -11 : 11), K[1] + 4, "K") + tx(L[0], L[1] + 16, "L") +
+    angLbl(D, C, L, "", 16) + angLbl(D, L, A, "", 20) + angLbl(A, L, B, "", 16) + angLbl(A, D, L, "", 20) +
+    hug(mid(D, C), [0, -1], a) + tx(mid(A, B)[0], mid(A, B)[1] + 19, b) + hug(mid(K, L), [0, -1], x));
+  return { text: TL(`ABCD yamuğunda [AB] ∥ [DC] ∥ [KL] ve K, [BC] üzerindedir. [DL] ve [AL] sırasıyla D ve A açılarının açıortaylarıdır. |DC| = ${a} cm, |AB| = ${b} cm ve |KL| = ${x} cm ise |AD| kaç cm’dir?`,
+      `In trapezoid ABCD, [AB] ∥ [DC] ∥ [KL] and K is on [BC]. [DL] and [AL] are the bisectors of angles D and A. If |DC| = ${a} cm, |AB| = ${b} cm and |KL| = ${x} cm, what is |AD| in cm?`), unit: " cm", ans,
+    wrong: [(a + b) / 2, a + b - x, 2 * x, b - a, ad + 2, ad - 2].filter(w => w > 0 && w !== ans && Number.isInteger(w)), fig,
+    aux: `<path d="M${N[0]},${N[1]} L${L[0]},${L[1]}" stroke-dasharray="5 4" stroke-width="1.6"/>` + dot(N) + tx(N[0] + (mi ? 12 : -12), N[1] + 4, "N"),
+    hints: TL([`[KL]’yi AD’ye kadar uzat; kestiği nokta N olsun (yardımcı çizgi). Açıortay ile paralel bir arada: ikizkenar üçgen ara.`, `∠NLD = ∠LDC (iç ters açı) = ∠NDL ⇒ |NL| = |ND|. Aynı şekilde |NL| = |NA|. O hâlde N, [AD]’nin orta noktası ve |NL| = |AD| / 2.`, `N orta nokta ve NK ∥ AB ⇒ [NK] orta taban: |NK| = (${a} + ${b}) / 2. |NK| = |NL| + |LK|.`],
+      [`Extend [KL] to AD and call the intersection N (helper line). A bisector together with a parallel: look for an isosceles triangle.`, `∠NLD = ∠LDC (alternate angles) = ∠NDL ⇒ |NL| = |ND|. Likewise |NL| = |NA|. So N is the midpoint of [AD] and |NL| = |AD| / 2.`, `N is a midpoint and NK ∥ AB ⇒ [NK] is the midline: |NK| = (${a} + ${b}) / 2. |NK| = |NL| + |LK|.`]),
+    sol: TL(`KL doğrusu AD’yi N’de kessin. ∠NLD = ∠LDC = ∠NDL ⇒ |NL| = |ND|; ∠NLA = ∠LAB = ∠NAL ⇒ |NL| = |NA|. N orta nokta, |NL| = |AD| / 2. NK ∥ AB olduğundan [NK] orta taban: |NK| = (${a} + ${b}) / 2 = ${(a + b) / 2}. |AD| / 2 + ${x} = ${(a + b) / 2} ⇒ |AD| / 2 = ${(a + b) / 2 - x} ⇒ |AD| = ${ad} cm.`,
+      `Let line KL meet AD at N. ∠NLD = ∠LDC = ∠NDL ⇒ |NL| = |ND|; ∠NLA = ∠LAB = ∠NAL ⇒ |NL| = |NA|. N is the midpoint, |NL| = |AD| / 2. Since NK ∥ AB, [NK] is the midline: |NK| = (${a} + ${b}) / 2 = ${(a + b) / 2}. |AD| / 2 + ${x} = ${(a + b) / 2} ⇒ |AD| / 2 = ${(a + b) / 2 - x} ⇒ |AD| = ${ad} cm.`) };
+};
+const OVERRIDE = { 2: { 0: "e24", 1: "m33", 2: "h5" }, 4: { 1: "m34", 2: "h16" }, 5: { 0: "e35", 1: "m35", 2: "h17" }, 6: { 1: "m36", 2: "h18" }, 7: { 0: "e36", 1: "m37", 2: "h19" }, 8: { 0: "e37", 1: "m38", 2: "h20" }, 9: { 0: "e41", 1: "m41", 2: "h22@19" }, 10: { 0: "e40", 1: "m42@2", 2: "h21@9" }, 11: { 0: "e39", 1: "m22", 2: "h24@1" }, 12: { 0: "m11@12.1", 1: "h23@12.2", 2: "h25" }, 13: { 0: "e42", 1: "m43", 2: "h26" }, 14: { 1: "h27@14.2", 2: "h28" }, 15: { 0: "e43", 1: "m45", 2: "h29" }, 16: { 0: "e44", 1: "m46", 2: "h31" }, 17: { 0: "e45", 1: "m48", 2: "m47@17.1" } };
 // Yayında görüldüğü haliyle sabitlenmiş geçmiş sorular (şablon sonradan değiştiyse arşiv aynı kalsın diye)
 const FROZEN = {"3":{"0":{"id":"k1","text":"ABC eşkenar üçgeninde |DB| = |DE|, [DB] ⊥ [DE], E ∈ [CB] ve |AB| = 12 cm’dir. DBE üçgeninin alanı 16 cm² ise |CD| = x kaç cm’dir?","unit":" cm","ans":"4√5","options":["4√3","8","4√5","6√2"],"fig":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"Soru şekli\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linejoin=\"round\" style=\"color:var(--ink)\"><polygon points=\"65,172 235,172 150,24.8\" fill=\"var(--fill)\" /><path d=\"M150,24.8 L157.6,151.2\"/><path d=\"M235,172 L157.6,151.2 L178.3,73.9\"/><path d=\"M165.3,153.3 L167.4,145.5 L159.7,143.5\" stroke-width=\"1.5\"/><path d=\"M197.6,156.8 L195.0,166.4\" stroke-width=\"2\"/><path d=\"M163.1,111.3 L172.8,113.8\" stroke-width=\"2\"/><text x=\"59\" y=\"176\" text-anchor=\"end\" stroke=\"none\">A</text><text x=\"241\" y=\"176\" text-anchor=\"start\" stroke=\"none\">B</text><text x=\"150\" y=\"18.8\" text-anchor=\"middle\" stroke=\"none\">C</text><text x=\"149.6\" y=\"157.2\" text-anchor=\"end\" stroke=\"none\">D</text><text x=\"186.3\" y=\"75.9\" text-anchor=\"start\" stroke=\"none\">E</text><text x=\"150\" y=\"190\" text-anchor=\"middle\" stroke=\"none\">12 cm</text><text x=\"144.8\" y=\"92.5\" text-anchor=\"end\" stroke=\"none\">x</text></svg>","aux":"<path d=\"M157.6,151.2 L206.7,122.9\"/><path d=\"M200.6,126.4 L197.1,120.3 L203.2,116.8\" stroke-width=\"1.5\"/><text x=\"214.7\" y=\"124.9\" text-anchor=\"start\" stroke=\"none\">K</text>","hints":["DBE üçgeni ikizkenar ve dik. Alanından |DB|’yi bulabilirsin.","Yardımcı çizgi eklendi: D’den [BC]’ye dikme DK. ∠DBE = 45° olduğundan DKB de ikizkenar dik üçgen: |DK| = |BK|.","|DB|² / 2 = 16 ⇒ |DB| = 4√2, buradan |DK| = |BK| = 4. |CK| = 12 − 4."],"sol":"DBE ikizkenar dik üçgen: |DB|² / 2 = 16 ⇒ |DB| = 4√2 ve ∠DBC = 45°. D’den [BC]’ye DK dikmesi inilirse |DK| = |BK| = 4. Eşkenar üçgende |BC| = 12, yani |CK| = 8. CKD dik üçgeninde x² = 8² + 4² = 80, x = 4√5 cm.","en":{"text":"In equilateral triangle ABC, |DB| = |DE|, [DB] ⊥ [DE], E ∈ [CB] and |AB| = 12 cm. If the area of triangle DBE is 16 cm², what is |CD| = x in cm?","hints":["Triangle DBE is an isosceles right triangle. You can find |DB| from its area.","Helper line added: the perpendicular DK from D to [BC]. Since ∠DBE = 45°, DKB is also an isosceles right triangle: |DK| = |BK|.","|DB|² / 2 = 16 ⇒ |DB| = 4√2, so |DK| = |BK| = 4. |CK| = 12 − 4."],"sol":"DBE is an isosceles right triangle: |DB|² / 2 = 16 ⇒ |DB| = 4√2 and ∠DBC = 45°. Dropping the perpendicular DK from D to [BC] gives |DK| = |BK| = 4. In the equilateral triangle |BC| = 12, so |CK| = 8. In right triangle CKD, x² = 8² + 4² = 80, x = 4√5 cm."}},"1":{"id":"k2","text":"ABCD ve DEFG birer paralelkenar, E ∈ [DC], D ∈ [AG]. |EC| = |EF|, |AD| = 8 cm, |DG| = 3 cm ve |DE| = x’tir. ABCD’nin alanı DEFG’nin alanının 4 katı ise x kaç cm’dir?","unit":" cm","ans":"6","options":["1","8","4","6"],"fig":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"Soru şekli\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linejoin=\"round\" style=\"color:var(--ink)\"><polygon points=\"50.3,182 190,182 233.5,65.6 93.8,65.6\" fill=\"var(--fill)\" /><polygon points=\"93.8,65.6 186.9,65.6 203.2,22 110.1,22\" fill=\"var(--fill)\" /><path d=\"M210.2,60.6 L210.2,70.6\" stroke-width=\"2\"/><path d=\"M190.4,42.0 L199.7,45.6\" stroke-width=\"2\"/><text x=\"44.3\" y=\"186\" text-anchor=\"end\" stroke=\"none\">A</text><text x=\"196\" y=\"186\" text-anchor=\"start\" stroke=\"none\">B</text><text x=\"239.5\" y=\"69.6\" text-anchor=\"start\" stroke=\"none\">C</text><text x=\"86.8\" y=\"69.6\" text-anchor=\"end\" stroke=\"none\">D</text><text x=\"188.9\" y=\"79.6\" text-anchor=\"middle\" stroke=\"none\">E</text><text x=\"209.2\" y=\"22\" text-anchor=\"start\" stroke=\"none\">F</text><text x=\"104.1\" y=\"22\" text-anchor=\"end\" stroke=\"none\">G</text><text x=\"63.6\" y=\"124.6\" text-anchor=\"end\" stroke=\"none\">8</text><text x=\"93.5\" y=\"44.6\" text-anchor=\"end\" stroke=\"none\">3</text><text x=\"140.35\" y=\"79.6\" text-anchor=\"middle\" stroke=\"none\">x</text></svg>","aux":"<path d=\"M110.1,22 V65.6 M93.8,65.6 V182\"/><text x=\"114.1\" y=\"43.8\" text-anchor=\"start\" stroke=\"none\">h₁</text><text x=\"97.8\" y=\"123.8\" text-anchor=\"start\" stroke=\"none\">h₂</text>","hints":["DEFG paralelkenar: karşılıklı kenarlar eşit. |EF| neye eşit, buradan |EC| ve |DC| ne olur?","Yardımcı çizgi eklendi: iki yükseklik. [AD] ile [DG] aynı doğru üzerinde olduğundan yükseklikler bu kenarlarla orantılı: h₂ / h₁ = 8 / 3.","|DC| = x + 3. Alanlar: (x + 3) · h₂ = 4 · x · h₁ ⇒ 8(x + 3) = 4 · 3 · x."],"sol":"|EF| = |DG| = 3 olduğundan |EC| = 3, |DC| = x + 3. İki paralelkenarın D’deki açısı aynı, yükseklikler |AD| ve |DG| ile orantılı. 8(x + 3) = 4 · 3 · x ⇒ 8x + 24 = 12x ⇒ 4x = 24 ⇒ x = 6 cm.","en":{"text":"ABCD and DEFG are parallelograms, E ∈ [DC], D ∈ [AG]. |EC| = |EF|, |AD| = 8 cm, |DG| = 3 cm and |DE| = x. If the area of ABCD is 4 times the area of DEFG, what is x in cm?","hints":["In parallelogram DEFG, opposite sides are equal. What is |EF| equal to, and what do |EC| and |DC| become?","Helper lines added: the two heights. Since [AD] and [DG] lie on the same line, the heights are proportional to these sides: h₂ / h₁ = 8 / 3.","|DC| = x + 3. Areas: (x + 3) · h₂ = 4 · x · h₁ ⇒ 8(x + 3) = 4 · 3 · x."],"sol":"Since |EF| = |DG| = 3, |EC| = 3 and |DC| = x + 3. The two parallelograms have the same angle at D, so their heights are proportional to |AD| and |DG|. 8(x + 3) = 4 · 3 · x ⇒ 8x + 24 = 12x ⇒ 4x = 24 ⇒ x = 6 cm."}}},"9":{"2":{"id":"h22","text":"D, ABC üçgeninin çevrel çemberinin merkezidir. [DE] ⊥ [BC], E ∈ [BC] ve A, E, D noktaları doğrusaldır. |DE| = 7 cm ve |AB| = 30 cm ise |BC| kaç cm’dir?","unit":" cm","ans":"48","options":["46","24","50","48"],"fig":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"Soru şekli\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linejoin=\"round\" style=\"color:var(--ink)\"><circle cx=\"150\" cy=\"129.4\" r=\"109.4\" fill=\"none\" stroke-width=\"1.6\" stroke-dasharray=\"4 4\" opacity=\"0.55\"/><polygon points=\"150,20 45,98.75 255,98.75\" fill=\"var(--fill)\"/><path d=\"M150,20 L150,129.375\"/><path d=\"M45,98.75 L150,129.375\"/><path d=\"M255,98.75 L150,129.375\"/><path d=\"M157.0,98.8 L157.0,105.8 L150.0,105.8\" stroke-width=\"1.5\"/><circle cx=\"150\" cy=\"129.375\" r=\"3\" fill=\"currentColor\" stroke=\"none\"/><text x=\"150\" y=\"13\" text-anchor=\"middle\" stroke=\"none\">A</text><text x=\"41\" y=\"102.75\" text-anchor=\"end\" stroke=\"none\">B</text><text x=\"259\" y=\"102.75\" text-anchor=\"start\" stroke=\"none\">C</text><text x=\"160\" y=\"93.75\" text-anchor=\"start\" stroke=\"none\">E</text><text x=\"150\" y=\"144.375\" text-anchor=\"middle\" stroke=\"none\">D</text><text x=\"144.4\" y=\"117.3\" text-anchor=\"middle\" stroke=\"none\" class=\"m\">7</text><text x=\"92.1\" y=\"55.4\" text-anchor=\"middle\" stroke=\"none\" class=\"m\">30</text></svg>","aux":"<path d=\"M150,20 L45,98.75\"/><text x=\"89.5\" y=\"126.0625\" text-anchor=\"end\" stroke=\"none\" fill=\"var(--pencil)\" font-size=\"9\">R</text>","hints":["Çevrel çemberin merkezi üç köşeye eşit uzaklıktadır: |DA| = |DB| = |DC| = R. Merkezden kirişe inen dikme kirişi ortalar.","Yardımcı çizgi eklendi: [DB] (yarıçap). DEB dik üçgeni: |BE|² = R² − 7². A, E, D doğrusal olduğundan |AE| = R − 7.","AEB dik üçgeninde Pisagor: |AB|² = |BE|² + |AE|² = (R² − 7²) + (R − 7)². Bu R için ikinci derece bir denklem."],"sol":"|DA| = |DB| = R. |AE| = R − 7, |BE|² = R² − 49. AEB: 900 = R² − 49 + (R − 7)² ⇒ 2R² − 14R − 900 = 0 ⇒ R² − 7R − 450 = 0 ⇒ R = 25. |BE|² = 625 − 49 = 576 ⇒ |BE| = 24, |BC| = 48 cm.","en":{"text":"D is the circumcenter of triangle ABC. [DE] ⊥ [BC] with E ∈ [BC], and A, E, D are collinear. If |DE| = 7 cm and |AB| = 30 cm, what is |BC| in cm?","hints":["The circumcenter is equidistant from the three vertices: |DA| = |DB| = |DC| = R. The perpendicular from the center to a chord bisects it.","Helper line added: [DB] (a radius). Right triangle DEB: |BE|² = R² − 7². Since A, E, D are collinear, |AE| = R − 7.","Pythagoras in right triangle AEB: |AB|² = |BE|² + |AE|² = (R² − 7²) + (R − 7)². This is a quadratic in R."],"sol":"|DA| = |DB| = R. |AE| = R − 7, |BE|² = R² − 49. AEB: 900 = R² − 49 + (R − 7)² ⇒ 2R² − 14R − 900 = 0 ⇒ R² − 7R − 450 = 0 ⇒ R = 25. |BE|² = 625 − 49 = 576 ⇒ |BE| = 24, |BC| = 48 cm."}}}};
 function buildDay(day) {
@@ -2236,15 +2306,16 @@ function erase(ev) {
 }
 const xy = (ev, el) => { const r = el.getBoundingClientRect(); return (((ev.clientX - r.left) / r.width) * 1000).toFixed(1) + " " + (((ev.clientY - r.top) / r.height) * 1000).toFixed(1); };
 // ---- Karalama alanı yüksekliği (tutamaçla sürükle; dokununca en küçük ↔ en büyük) ----
-let padH = load("pergel:padh", 0), grip = null;
-const padMax = () => { const s = document.querySelector("#pad svg.ink"); return s ? Math.round(s.getBoundingClientRect().height) : 260; };
+let padH = load("pergel:padh2", 0), grip = null;
+const PAD0 = 112; // karalama alanının varsayılan yüksekliği (4 çizgi); isteyen tutamaçla büyütür
+const padMax = () => { const s = document.querySelector("#pad svg.ink"); return s ? Math.round(s.getBoundingClientRect().height) : PAD0; };
 document.addEventListener("pointerdown", ev => {
   const g = ev.target.closest && ev.target.closest("#grip"), p = document.getElementById("pad"); if (!g || !p) return;
   ev.preventDefault(); try { g.setPointerCapture(ev.pointerId); } catch (e) {}
   grip = { y0: ev.clientY, h0: p.offsetHeight, moved: false, p };
 });
-document.addEventListener("pointermove", ev => { if (!grip) return; const dy = ev.clientY - grip.y0; if (Math.abs(dy) > 4) grip.moved = true; if (grip.moved) grip.p.style.height = Math.max(160, Math.min(padMax(), grip.h0 + dy)) + "px"; });
-const gripEnd = () => { if (!grip) return; const m = padMax(); if (!grip.moved) grip.p.style.height = (grip.h0 < m - 4 ? m : 260) + "px"; padH = grip.p.offsetHeight; save("pergel:padh", padH); grip = null; };
+document.addEventListener("pointermove", ev => { if (!grip) return; const dy = ev.clientY - grip.y0; if (Math.abs(dy) > 4) grip.moved = true; if (grip.moved) grip.p.style.height = Math.max(84, Math.min(padMax(), grip.h0 + dy)) + "px"; });
+const gripEnd = () => { if (!grip) return; const m = padMax(); if (!grip.moved) grip.p.style.height = (grip.h0 < m - 4 ? m : PAD0) + "px"; padH = grip.p.offsetHeight; save("pergel:padh2", padH); grip = null; };
 document.addEventListener("pointerup", gripEnd); document.addEventListener("pointercancel", gripEnd);
 document.addEventListener("pointerdown", ev => {
   if (ev.pointerType === "pen") lastPen = Date.now(); else if (ev.pointerType === "touch" && Date.now() - lastPen < 1500) return;
@@ -2390,8 +2461,8 @@ setInterval(reloadIfNewDay, 30000);
   document.documentElement.lang = LANG;
   if (LANG === "en") {
     document.title = "Pergel · Daily geometry puzzle";
-    const md = document.querySelector('meta[name="description"]'); if (md) md.content = "Pergel: the same 3 geometry puzzles for everyone, every day. Easy, medium and hard; triangles, circles, polygons and coordinate geometry. Free, no sign-up, with hints and solutions.";
-    const nt = document.querySelector("main > p.note"); if (nt) nt.textContent = "Come back every day and keep your streak.";
+    const md = document.querySelector('meta[name="description"]'); if (md) md.content = "Three geometry puzzles a day, the same for everyone: easy, medium, hard. Sketch on the figure, think, solve; hints if you get stuck, then a step-by-step solution. Free, no sign-up.";
+    const nt = document.querySelector("main > p.note"); if (nt) nt.innerHTML = 'Come back every day and keep your streak.<span id="cd"></span>';
     const ab = document.querySelector("section.about"); if (ab) ab.innerHTML = "<h2>What is Pergel?</h2><p>Three geometry puzzles a day, the same for everyone. Sketch on the figure, think, solve. Stuck? Three hints, then a step-by-step solution. Free, no sign-up.</p>";
   }
   const ft = document.querySelector("footer.foot");
@@ -2400,7 +2471,15 @@ setInterval(reloadIfNewDay, 30000);
 render();
 // Kareli kâğıdı başlığa hizala: "Pergel" ve sağdaki satırlar çizgilerin üstüne otursun, sol kenar dikey çizgiye denk gelsin
 const gridAlign = () => { const m = document.querySelector("main"), b = document.querySelector("h1 .bl"); if (!m || !b) return; const x = m.getBoundingClientRect().left + 16 + scrollX, y = b.getBoundingClientRect().top + scrollY, md = v => ((Math.round(v) % 28) + 28) % 28; document.body.style.backgroundPosition = `${md(x)}px ${md(y)}px`; };
-gridAlign(); window.addEventListener("resize", gridAlign); try { document.fonts.ready.then(gridAlign); } catch (e) {}
+// Alt yazılar (not, Pergel nedir?, altbilgi) kareli kağıda: ilk satırın taban çizgisini ızgaraya oturt; satır yüksekliği 28px olduğundan gerisi de oturur
+const snapBottom = () => { const n = document.querySelector("main > p.note"), b = document.querySelector("h1 .bl"); if (!n || !b) return; n.style.marginTop = "28px"; const i = document.createElement("i"); i.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline"; n.prepend(i); const d = i.getBoundingClientRect().top - b.getBoundingClientRect().top; i.remove(); n.style.marginTop = (28 + ((28 - ((d % 28) + 28) % 28) % 28)) + "px"; };
+// Karalama alanının çizgileri sayfanın kareli kâğıdıyla aynı hizada (28px)
+const padAlign = () => { const p = document.getElementById("pad"), b = document.querySelector("h1 .bl"); if (!p || !b) return; const top = p.getBoundingClientRect().top + p.clientTop, off = (((b.getBoundingClientRect().top - top) % 28) + 28) % 28; p.style.backgroundPosition = `0 ${off.toFixed(1)}px`; const t = p.querySelector("textarea"); if (t) t.style.paddingTop = off.toFixed(1) + "px"; };
+// Yeni sorulara geri sayım (yerel gece yarısı)
+const cdTick = () => { const el = document.getElementById("cd"); if (!el) return; const n = new Date(), s = Math.max(0, Math.floor((new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1) - n) / 1000)), f = v => String(v).padStart(2, "0"); el.textContent = s > 0 ? ` · ${L("Yeni sorulara", "New puzzles in")} ${f(Math.floor(s / 3600))}:${f(Math.floor(s / 60) % 60)}:${f(s % 60)}` : ` · ${L("Yeni sorular hazır, sayfayı yenile", "New puzzles are ready, refresh the page")}`; };
+cdTick(); setInterval(cdTick, 1000);
+const gridAll = () => { gridAlign(); snapBottom(); padAlign(); };
+gridAll(); window.addEventListener("resize", gridAll); try { const ro = () => { snapBottom(); padAlign(); }; new ResizeObserver(ro).observe(document.getElementById("card")); new MutationObserver(ro).observe(document.getElementById("card"), { childList: true }); } catch (e) {} try { document.fonts.ready.then(gridAll); } catch (e) {}
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "34d7fbd8dc8a45609c200f4efc5a45db"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
