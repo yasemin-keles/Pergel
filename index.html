@@ -78,7 +78,7 @@ body.penon{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .btn.sm{padding:5px 10px;font-size:.9rem}
 .btn.on{background:var(--pencil);color:var(--bg);border-color:var(--pencil)}
 .fig text{fill:var(--ink);font-family:inherit;font-size:11px;font-weight:600}
-.fig text.m{font-size:9px;font-weight:500}
+.fig text.m{font-size:9px;font-weight:500}.fig text.sv{font-size:9px;font-weight:700;fill:var(--pencil)}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .opt{font:inherit;font-size:1rem;font-weight:600;padding:8px 6px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:4px;cursor:pointer}
 .opt:hover:not(:disabled){border-color:var(--ink)}
@@ -194,6 +194,10 @@ const svg = body => `<svg viewBox="0 0 300 200" role="img" aria-label="${L("Soru
 const P = (pts, extra = "") => `<polygon points="${pts}" fill="var(--fill)" ${extra}/>`;
 // Köşe adları (A, B, C′…) normal; ölçüler/değerler (sayı, x, açı…) küçük ve ince (class "m")
 const isVtx = s => /^[A-Z](['′]|[₀-₉0-9])?$/.test(String(s));
+const sv = (x, y, s, a = "middle") => `<text x="${x}" y="${y}" text-anchor="${a}" stroke="none" class="sv">${s}</text>`;
+// Çözüm etiketleri (yalnız soru bittikten sonra görselde): kenarın ortasından iç noktaya doğru / açının açıortayı boyunca
+const svIn = (P, Q, I, s, d = 13) => { const M = [(P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2], dx = I[0] - M[0], dy = I[1] - M[1], L = Math.hypot(dx, dy) || 1; return sv(+(M[0] + dx / L * d).toFixed(1), +(M[1] + dy / L * d + 3).toFixed(1), s); };
+const svBis = (V, P1, P2, s, k = 30) => { const u = [P1[0] - V[0], P1[1] - V[1]], w = [P2[0] - V[0], P2[1] - V[1]], lu = Math.hypot(...u) || 1, lw = Math.hypot(...w) || 1, b = [u[0] / lu + w[0] / lw, u[1] / lu + w[1] / lw], L = Math.hypot(...b) || 1; return sv(+(V[0] + b[0] / L * k).toFixed(1), +(V[1] + b[1] / L * k + 3).toFixed(1), s); };
 const tx = (x, y, s, a = "middle") => `<text x="${x}" y="${y}" text-anchor="${a}" stroke="none"${isVtx(s) ? "" : ' class="m"'}>${s}</text>`;
 // Ölçü etiketini kenara yapıştır: yazının kutusu kenardan ~3 px uzakta, tam orta noktanın karşısında
 const hug = (M, n, s, gap = 3) => { const w = String(s).replace(/<[^>]+>/g, "").length * 5.2, h = 7, k = gap + Math.abs(n[0]) * w / 2 + Math.abs(n[1]) * h / 2; return tx(+(M[0] + n[0] * k).toFixed(1), +(M[1] + n[1] * k + 3.2).toFixed(1), s); };
@@ -520,6 +524,7 @@ G.m12 = function (r) {
     wrong: [y, z, x + 1, x + 2, x - 1],
     fig: svg(P(`${F.A} ${F.B} ${F.C}`) + `<circle cx="${F.I[0]}" cy="${F.I[1]}" r="${F.r}" stroke="var(--pencil)" stroke-width="2.5"/>` + `<circle cx="${F.D[0]}" cy="${F.D[1]}" r="3" fill="currentColor" stroke="none"/>` + lbl(F.A, F.G, "A") + lbl(F.B, F.G, "B") + lbl(F.C, F.G, "C") + lbl(F.D, F.I, "D", 10) + lbl(x > y ? mid(F.A, F.D) : mid(F.D, F.B), F.G, c) + lbl(mid(F.A, F.C), F.G, b) + lbl(mid(F.B, F.C), F.G, a)),
     aux: `<circle cx="${F.E[0]}" cy="${F.E[1]}" r="3" fill="var(--pencil)"/><circle cx="${F.F[0]}" cy="${F.F[1]}" r="3" fill="var(--pencil)"/>`,
+    solv: svIn(F.A, F.D, F.I, x) + svIn(F.D, F.B, F.I, y) + svIn(F.A, F.E, F.I, x) + svIn(F.E, F.C, F.I, z) + svIn(F.B, F.F, F.I, y) + svIn(F.F, F.C, F.I, z),
     hints: TL(["Dışarıdaki bir noktadan çembere çizilen iki teğet parçası eşittir.", "Yardımcı noktalar eklendi: diğer değme noktaları. A’dan çıkan teğet parçaları x, B’den y, C’den z olsun. Kenarlar x + y, x + z, y + z olur.", `x + y = ${c}, x + z = ${b}, y + z = ${a}. Üçünü toplayıp ikiye böl, sonra ${a}’yı çıkar.`], ["The two tangent segments from an outside point to a circle are equal.", "Helper points added: the other points of tangency. Let the tangent segments from A, B, C be x, y, z. The sides are x + y, x + z, y + z.", `x + y = ${c}, x + z = ${b}, y + z = ${a}. Add all three, halve, then subtract ${a}.`]),
     sol: TL(`Teğet parçaları A’dan x, B’den y, C’den z olsun. x + y = ${c}, x + z = ${b}, y + z = ${a}. Toplarsak 2(x + y + z) = ${2 * s}, x + y + z = ${s}. x = ${s} − ${a} = ${x} cm.` , `Let the tangent segments from A, B, C be x, y, z. x + y = ${c}, x + z = ${b}, y + z = ${a}. Adding gives 2(x + y + z) = ${2 * s}, so x + y + z = ${s}. x = ${s} − ${a} = ${x} cm.`)};
 };
@@ -2298,7 +2303,8 @@ G.m51 = function (r) {
   const W = [rad(AC2), rad(BD2 - 4 * e * e), rad(4 * s * s - h * h), rad(BD2 + 4 * e * e), rad(BD2 / 2 * 1 + 2 * s), String(2 * s), rad(4 * h * h)].filter((w, i, a) => w !== ans && a.indexOf(w) === i);
   return { text: TL(`ABCD bir eşkenar dörtgendir. [AE] ⊥ [DC] ve E noktası [DC] üzerindedir. |AB| = ${s} cm ve |DE| = ${d} cm ise |BD| kaç cm’dir?`,
       `ABCD is a rhombus. [AE] ⊥ [DC] with E on [DC]. If |AB| = ${s} cm and |DE| = ${d} cm, what is |BD| in cm?`), unit: " cm", ans,
-    wrong: W, fig, aux: "",
+    wrong: W, fig, aux: `<path d="M${A} L${C}"/>`,
+    solv: svIn(A, E, C, `${h}`) + svIn(E, C, B, `${e}`, 10) + svIn(A, C, D, `√${AC2}`, 12) + sv(+(B[0] + (D[0] - B[0]) * 0.22).toFixed(1), +(B[1] + (D[1] - B[1]) * 0.22 - 7).toFixed(1), `${ans}`),
     hints: TL([`Eşkenar dörtgende bütün kenarlar ${s}. ADE dik üçgeninden |AE|’yi bul; |EC| = ${s} − ${d} = ${e}.`, `AEC dik üçgeninden önce |AC|’yi bul.`, `Eşkenar dörtgenin köşegenleri birbirini dik ortalar: (|AC|/2)² + (|BD|/2)² = ${s}², yani |AC|² + |BD|² = 4·${s}².`],
       [`All sides of a rhombus are ${s}. Find |AE| from right triangle ADE; |EC| = ${s} − ${d} = ${e}.`, `First find |AC| from right triangle AEC.`, `The diagonals of a rhombus bisect each other at right angles: (|AC|/2)² + (|BD|/2)² = ${s}², so |AC|² + |BD|² = 4·${s}².`]),
     sol: TL(`ADE’de |AE|² = ${s}² − ${d}² = ${h * h} ⇒ |AE| = ${h}. |EC| = ${e}. AEC’de |AC|² = ${h * h} + ${e * e} = ${AC2}. Köşegenler dik ortalaştığı için |AC|² + |BD|² = 4·${s}² = ${4 * s * s} ⇒ |BD|² = ${BD2} ⇒ |BD| = ${ans} cm.`,
@@ -2379,9 +2385,11 @@ G.h36 = function (r) {
   const fig = svg(`<polygon points="${A} ${B} ${C}" fill="none"/>` + seg(A, D) + rmk(D, C, A, 8) + angLbl(B, A, C, "2α", 20) + angLbl(C, A, B, "α", 30) +
     lbl(A, D, "A", 10) + lbl(B, C, "B", 10) + lbl(C, B, "C", 10) + tx(D[0], D[1] + 16, "D") + sideLbl(A, C, "?", mi ? -1 : 1));
   const W = [rad(ad2 + 4 * b * b), rad(ad2 + a * a), rad(ad2 + (a + 2 * b) ** 2), rad(2 * a * a), String(dc), rad(AC2 + 4 * b * b)].filter((w, i, arr) => w !== ans && arr.indexOf(w) === i);
+  const Ex = [2 * D[0] - B[0], 2 * D[1] - B[1]];
   return { text: TL(`ABC üçgeninde [AD] ⊥ [BC], D noktası [BC] üzerindedir ve m(ABC) = 2·m(ACB)’dir. |AB| = ${a} cm ve |BD| = ${b} cm ise |AC| kaç cm’dir?`,
       `In triangle ABC, [AD] ⊥ [BC] with D on [BC], and m(ABC) = 2·m(ACB). If |AB| = ${a} cm and |BD| = ${b} cm, what is |AC| in cm?`), unit: " cm", ans,
-    wrong: W, fig, aux: "",
+    wrong: W, fig, aux: `<path d="M${A} L${2 * D[0] - B[0]},${2 * D[1] - B[1]}"/>`,
+    solv: sv(Ex[0], Ex[1] + 16, "E") + svIn(D, Ex, A, `${b}`, 10) + svIn(Ex, C, A, `${a}`, 10) + svIn(A, Ex, C, `${a}`, 12) + svIn(A, D, B, `${ad}`, 12) + svIn(A, C, B, `${ans}`, 14),
     hints: TL([`[DC] üzerinde |DE| = |BD| olacak biçimde bir E noktası al ve [AE]’yi çiz.`, `ABE ikizkenar: |AE| = |AB| = ${a} ve m(AEB) = m(B) = 2α. Bu açı AEC üçgeninin dış açısı, demek ki m(EAC) = α.`, `AEC de ikizkenar: |EC| = |AE| = ${a}. Böylece |DC| = ${b} + ${a}. |AD|’yi ABD’den bul, sonra ADC’de Pisagor.`],
       [`Take a point E on [DC] with |DE| = |BD| and draw [AE].`, `ABE is isosceles: |AE| = |AB| = ${a} and m(AEB) = m(B) = 2α. That angle is an exterior angle of triangle AEC, so m(EAC) = α.`, `AEC is isosceles too: |EC| = |AE| = ${a}. So |DC| = ${b} + ${a}. Find |AD| from ABD, then use Pythagoras in ADC.`]),
     sol: TL(`|DE| = |BD| = ${b} olacak şekilde E ∈ [DC] alalım. ABE ikizkenar ⇒ |AE| = ${a}, m(AEB) = 2α. Dış açıdan m(EAC) = 2α − α = α ⇒ |EC| = |AE| = ${a}. |DC| = ${b} + ${a} = ${dc}. ABD’de |AD|² = ${a * a} − ${b * b} = ${ad2}. ADC’de |AC|² = ${ad2} + ${dc * dc} = ${AC2} ⇒ |AC| = ${ans} cm.`,
@@ -2501,6 +2509,7 @@ G.m57 = function (r) {
   return { text: TL(`ABDC dörtgeninde E noktası [BC] köşegeni üzerindedir. [AE], BAC açısının; [DE] de BDC açısının açıortayıdır. |AB| = ${a} cm, |AC| = ${b} cm ve ABDC dörtgeninin çevresi ${P} cm ise ${Q} kaç cm’dir?`,
       `In quadrilateral ABDC, point E lies on diagonal [BC]. [AE] bisects angle BAC and [DE] bisects angle BDC. If |AB| = ${a} cm, |AC| = ${b} cm and the perimeter of ABDC is ${P} cm, what is ${Q} in cm?`), unit: " cm", ans,
     wrong: W, fig, aux: "",
+    solv: svIn(B, E, A, `${p}k`) + svIn(E, C, A, `${q}k`) + svIn(B, D, E, `${p}t = ${c}`, 16) + svIn(D, C, E, `${q}t = ${d}`, 16),
     hints: TL([`ABC üçgeninde iç açıortay teoremi: |BE| / |EC| = |AB| / |AC| = ${a} / ${b}.`, `Aynı E noktası DBC üçgeninde de açıortayın ayağı: |DB| / |DC| = |BE| / |EC| = ${p} / ${q}.`, `|BD| + |DC| = ${P} − ${a} − ${b} = ${c + d}. Bunu ${p} : ${q} oranında paylaştır.`],
       [`In triangle ABC, the angle bisector theorem gives |BE| / |EC| = |AB| / |AC| = ${a} / ${b}.`, `The same point E is the foot of the bisector in triangle DBC too: |DB| / |DC| = |BE| / |EC| = ${p} / ${q}.`, `|BD| + |DC| = ${P} − ${a} − ${b} = ${c + d}. Split this in the ratio ${p} : ${q}.`]),
     sol: TL(`ABC’de açıortay teoremi: |BE|/|EC| = ${a}/${b} = ${p}/${q}. DBC’de [DE] açıortay ve aynı E noktasına iniyor: |BD|/|DC| = |BE|/|EC| = ${p}/${q}. |BD| = ${p}t, |DC| = ${q}t olsun. Çevre: ${a} + ${b} + ${p + q}t = ${P} ⇒ t = ${k}. ${Q} = ${ans} cm.`,
@@ -2552,9 +2561,11 @@ G.e50 = function (r) {
     lbl(A, C, "A", 10) + lbl(B, E, "B", 10) + lbl(C, A, "C", 10) + lbl(D, A, "D", 10) + lbl(E, B, "E", 10) + lbl(T, B, "T", 9) + lbl(K, D, "K", 9) + lbl(L, E, "L", 9));
   const giv = mode ? `m(TBC) = ${tb}°, m(EDK) = ${dk}° ve m(DEL) = ${y}°` : `m(BCD) = ${c}°, m(TBC) = ${tb}° ve m(EDK) = ${dk}°`, Q = mode ? "m(BCD)" : "m(DEL)";
   const W = (mode ? [180 - c, c + 10, c - 10, 540 - a - tb - dk - y, 360 - a - tb - dk - y] : [e, y + 10, y - 10, 540 - a - c - tb - dk, 180 - y + 10]).filter((w, i, arr) => w > 0 && w < 180 && w !== ans && arr.indexOf(w) === i);
+  const I = [(A[0] + B[0] + C[0] + D[0] + E[0]) / 5, (A[1] + B[1] + C[1] + D[1] + E[1]) / 5];
   return { text: TL(`ABCDE bir dışbükey beşgendir. T, K ve L noktaları sırasıyla [AB], [CD] ve [AE] kenarlarının B, D ve E taraflarındaki uzantıları üzerindedir. m(BAE) = ${a}°, ${giv} ise ${Q} kaç derecedir?`,
       `ABCDE is a convex pentagon. Points T, K and L lie on the extensions of sides [AB], [CD] and [AE] beyond B, D and E respectively. If m(BAE) = ${a}°, ${giv.replace(" ve ", " and ")}, what is ${Q} in degrees?`), unit: "°", ans,
     wrong: W, fig, aux: "",
+    solv: svBis(B, A, C, `${b}°`) + svBis(D, C, E, `${d}°`) + svBis(E, D, A, `${e}°`) + (mode ? svBis(C, B, D, `= ${c}°`, 30) : svBis(E, D, L, `= ${y}°`, 46)),
     hints: TL([`Bir köşedeki iç açı ile dış açının toplamı 180°’dir. m(TBC) ve m(EDK) birer dış açı.`, `Beşgenin iç açıları toplamı (5 − 2)·180° = 540°. Ya da dış açılar toplamı 360°.`, mode ? `İç açılar: A = ${a}°, B = ${b}°, D = ${d}°, E = 180° − ${y}° = ${e}°. Kalanı C’dir.` : `İç açılar: A = ${a}°, B = 180° − ${tb}° = ${b}°, C = ${c}°, D = 180° − ${dk}° = ${d}°. Önce E’yi bul, sonra 180°’den çıkar.`],
       [`At a vertex, the interior and exterior angles add up to 180°. m(TBC) and m(EDK) are exterior angles.`, `The interior angles of a pentagon add up to (5 − 2)·180° = 540°. Or: the exterior angles add up to 360°.`, mode ? `Interior angles: A = ${a}°, B = ${b}°, D = ${d}°, E = 180° − ${y}° = ${e}°. What remains is C.` : `Interior angles: A = ${a}°, B = 180° − ${tb}° = ${b}°, C = ${c}°, D = 180° − ${dk}° = ${d}°. Find E first, then subtract from 180°.`]),
     sol: mode ? TL(`İç açılar: B = 180° − ${tb}° = ${b}°, D = 180° − ${dk}° = ${d}°, E = 180° − ${y}° = ${e}°. Toplam 540°: m(BCD) = 540° − ${a}° − ${b}° − ${d}° − ${e}° = ${c}°.`,
@@ -2576,9 +2587,11 @@ G.h39 = function (r) {
   const [A, B, C, D, E, F, K] = fitPts([A0, B0, C0, D0, E0, F0, K0].map(mm), 240, 160);
   const fig = svg(`<polygon points="${A} ${B} ${C} ${D}" fill="var(--fill)"/>` + `<polygon points="${B} ${E} ${F} ${K}" fill="none"/>` + seg(A, E) + angLbl(A, B, E, "θ", 34) + angLbl(B, C, E, "φ", 20) +
     lbl(A, C, "A", 10) + lbl(B, D, "B", 10) + lbl(C, A, "C", 10) + lbl(D, B, "D", 10) + lbl(E, K, "E", 10) + lbl(F, B, "F", 10) + lbl(K, E, "K", 10));
+  const hv = [E[0] - B[0], E[1] - B[1]], hl = (hv[0] * (A[0] - B[0]) + hv[1] * (A[1] - B[1])) / (hv[0] * hv[0] + hv[1] * hv[1]), H = [B[0] + hv[0] * hl, B[1] + hv[1] * hl];
   return { text: TL(`Şekilde ABCD ve BEFK birer karedir. m(CBE) = φ = ${ph}° ve m(EAB) = θ = ${th}° ise BEFK karesinin alanının ABCD karesinin alanına oranı kaçtır?`,
       `In the figure, ABCD and BEFK are squares. If m(CBE) = φ = ${ph}° and m(EAB) = θ = ${th}°, what is the ratio of the area of square BEFK to the area of square ABCD?`), unit: "", ans,
-    wrong: W, fig, aux: "",
+    wrong: W, fig, aux: `<path d="M${B} L${H} L${A}"/>` + rmk(H, A, B, 7),
+    solv: svBis(B, A, E, `${90 + ph}°`, 20) + svBis(E, A, B, `${90 - ph - th}°`, 32) + svBis(B, A, H, `${90 - ph}°`, 22) + svIn(A, H, B, "H?".slice(0, 0)) + sv(H[0], H[1] - 6, "H") + svIn(A, B, D, "a", 10),
     hints: TL([`ABE üçgenine bak: m(ABE) = 90° + ${ph}° = ${90 + ph}°, m(AEB) = 180° − ${90 + ph}° − ${th}° = ${90 - ph - th}°.`, `A’dan EB doğrusunun uzantısına AH dikmesini in. ABH’de m(ABH) = ${90 - ph}°: özel bir dik üçgen.`, `|AB| = a de. |AH|, |BH| ve AHE’den |HE|’yi bul; |BE| = |HE| − |BH|. Oran = |BE|² / a².`],
       [`Look at triangle ABE: m(ABE) = 90° + ${ph}° = ${90 + ph}°, m(AEB) = 180° − ${90 + ph}° − ${th}° = ${90 - ph - th}°.`, `Drop the perpendicular AH from A to the extension of line EB. In ABH, m(ABH) = ${90 - ph}°: a special right triangle.`, `Let |AB| = a. Find |AH|, |BH| and, from AHE, |HE|; |BE| = |HE| − |BH|. The ratio is |BE|² / a².`]),
     sol: TL(`|AB| = a. m(ABE) = ${90 + ph}°, m(AEB) = ${90 - ph - th}°. A’dan EB uzantısına AH dikmesi: m(ABH) = ${90 - ph}°. ${sT} Oran = ${ans}.`,
@@ -2618,7 +2631,8 @@ const inkList = () => target === "pg" ? page().ink : S.ink[cur];
 let pen = matchMedia("(pointer:fine)").matches, penColor = "r";
 const PC = { p: "var(--pencil)", r: "#d0455a", b: "#3b82f6" };
 const SS = "fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke";
-const showAux = q => (q.aux && (S.hints[cur] >= 2 || S.st[cur])) ? q.fig.replace("</svg>", `<g stroke="var(--pencil)" stroke-width="3" stroke-dasharray="7 5" fill="none">${q.aux}</g></svg>`) : q.fig;
+// Yardımcı çizim 2. ipucundan sonra; çözüm etiketleri (solv) soru bitince görselin üzerinde
+const showAux = q => { const ax = q.aux && (S.hints[cur] >= 2 || S.st[cur]) ? `<g stroke="var(--pencil)" stroke-width="3" stroke-dasharray="7 5" fill="none">${q.aux}</g>` : "", so = q.solv && S.st[cur] ? `<g stroke="var(--pencil)" stroke-width="1.6" fill="none">${q.solv}</g>` : ""; return ax || so ? q.fig.replace("</svg>", ax + so + "</svg>") : q.fig; };
 let streak = load(SKEY, { last: "", count: 0 });
 const yest = new Date(now); yest.setDate(yest.getDate() - 1);
 const yKey = `${yest.getFullYear()}-${pad(yest.getMonth() + 1)}-${pad(yest.getDate())}`;
